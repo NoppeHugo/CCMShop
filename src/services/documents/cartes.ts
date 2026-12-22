@@ -181,3 +181,6 @@ export async function pdfCartesA4(c: Campagne): Promise<Buffer> {
 
 /** Le QR code seul, pour une affiche ou une étiquette faite ailleurs. */
 export const qrSvg = (c: Campagne) => QRCode.toString(lienAbsolu(`/c/${c.slug}`), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: P.mure, light: "#ffffff" } });
+
+/** De quoi montrer le QR code sur l'écran du téléphone, à un client du marché. */
+export const aMontrer = async (c: Campagne) => ({ svg: await qrSvg(c), promesse: `${decrireRemise(c)} sur votre prochaine commande`, code: c.code });

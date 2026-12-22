@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cheminPhoto } from "@/outils/photo";
 import { annoncer } from "@/ui/Bulle";
 import { Icone } from "@/ui/icones";
-import { envoyerPhoto, type PhotoPrete } from "./photo";
+import { envoyerPhoto, type PhotoPrete } from "./envoiPhoto";
 import s from "./Photos.module.css";
 
 /** Ce que le téléphone sait donner. Demander ces trois formats fait convertir les photos HEIC par l'iPhone. */

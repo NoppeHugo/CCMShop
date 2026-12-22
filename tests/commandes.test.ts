@@ -258,6 +258,22 @@ describe("vente au marché", () => {
     expect(stockDe(variante.id)).toBe(2);
   });
 
+  it("garde le prix encaissé et le nom du bijou, même si la fiche a changé depuis", () => {
+    const { variante } = creerBijou({ stock: 3 });
+    const c = vendreAuMarche({
+      articles: [
+        { varianteId: variante.id, quantite: 2, prixCents: 3000 },
+        { varianteId: 999_999, quantite: 1, prixCents: 1500, nom: "Coquelicot, Rouge" },
+      ],
+      libres: [],
+      paiement: "especes",
+      remiseCents: 500,
+    });
+    expect(c.totalCents).toBe(7000);
+    expect(c.lignes[1]).toMatchObject({ genre: "libre", varianteId: null, nom: "Coquelicot, Rouge", prixCents: 1500 });
+    expect(stockDe(variante.id)).toBe(1);
+  });
+
   it("refuse une vente vide", () => {
     expect(() => vendreAuMarche({ articles: [], libres: [], paiement: "especes", remiseCents: 0 })).toThrow(/encaisser/);
   });

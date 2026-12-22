@@ -1,0 +1,63 @@
+.compteur {
+  display: inline-grid;
+  grid-template-columns: 52px minmax(58px, auto) 52px;
+  width: max-content;
+  min-height: 52px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 10px;
+}
+
+.compteur[data-bas] {
+  background: #ffe9e4;
+  border-color: var(--fraise-fonce);
+}
+
+.compteur button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.compteur button:active:not(:disabled),
+.compteur button:hover:not(:disabled) {
+  background: var(--mirabelle);
+}
+
+.compteur button:disabled {
+  opacity: 0.28;
+}
+
+.nombre {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nombre input {
+  width: 58px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font: 700 1.3rem/1 var(--police-texte), sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.nombre:has(span) input {
+  width: 52px;
+  text-align: right;
+}
+
+.nombre span {
+  padding: 0 6px 0 3px;
+  font-weight: 700;
+}

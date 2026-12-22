@@ -286,7 +286,17 @@ export function enregistrerRemboursement(id: number, montantCents: number, { mot
 /* ---------- Vente sur un marché ---------- */
 
 export const schemaVente = z.object({
-  articles: z.array(z.object({ varianteId: z.number().int().positive(), quantite: z.number().int().min(1).max(50) })).max(40),
+  articles: z
+    .array(
+      z.object({
+        varianteId: z.number().int().positive(),
+        quantite: z.number().int().min(1).max(50),
+        /** Ce que le téléphone affichait à ce moment-là : c'est ce prix qui a été payé, même s'il a changé depuis. */
+        prixCents: z.number().int().min(0).max(1_000_000).optional(),
+        nom: court(140).optional(),
+      }),
+    )
+    .max(40),
   /** Pièce qui n'est pas au catalogue : un nom et un prix suffisent. */
   libres: z.array(z.object({ nom: court(80).min(1), prixCents: z.number().int().min(1).max(200_000) })).max(20).default([]),
   paiement: z.enum(["especes", "carte", "autre"]),
@@ -307,8 +317,20 @@ export function vendreAuMarche(v: z.output<typeof schemaVente>): CommandeComplet
   const deja = v.cle ? commandeParJeton(jeton) : undefined;
   if (deja) return deja;
   return bd().transaction((tx) => {
-    const lues = relireArticles(v.articles.map((a) => ({ genre: "bijou" as const, ...a })), tx);
-    const sousTotalCents = lues.reduce((s, l) => s + l.prixCents * l.quantite, 0) + v.libres.reduce((s, l) => s + l.prixCents, 0);
+    const connus = new Map(relireArticles(v.articles.map((a) => ({ genre: "bijou" as const, varianteId: a.varianteId, quantite: a.quantite })), tx).map((l) => [l.varianteId, l]));
+    const vendus = v.articles.map((a) => {
+      const l = connus.get(a.varianteId);
+      // Une fiche effacée pendant que le téléphone attendait le réseau : la vente a bien eu lieu.
+      return {
+        genre: l ? ("bijou" as const) : ("libre" as const),
+        varianteId: l?.varianteId ?? null,
+        nom: l ? [l.nom, l.detail].filter(Boolean).join(", ") : a.nom || "Bijou",
+        prixCents: a.prixCents ?? l?.prixCents ?? 0,
+        quantite: a.quantite,
+        photo: l?.photo ?? null,
+      };
+    });
+    const sousTotalCents = vendus.reduce((s, l) => s + l.prixCents * l.quantite, 0) + v.libres.reduce((s, l) => s + l.prixCents, 0);
     if (sousTotalCents === 0) throw new CommandeImpossible("Rien à encaisser.");
     const remiseCents = Math.min(v.remiseCents, sousTotalCents);
     const totalCents = sousTotalCents - remiseCents;
@@ -337,19 +359,11 @@ export function vendreAuMarche(v: z.output<typeof schemaVente>): CommandeComplet
       .get();
     tx.insert(t.lignes)
       .values([
-        ...lues.map((l) => ({
-          commandeId: c.id,
-          genre: "bijou" as const,
-          varianteId: l.varianteId,
-          nom: [l.nom, l.detail].filter(Boolean).join(", "),
-          prixCents: l.prixCents,
-          quantite: l.quantite,
-          photo: l.photo,
-        })),
+        ...vendus.map((l) => ({ commandeId: c.id, ...l })),
         ...v.libres.map((l) => ({ commandeId: c.id, genre: "libre" as const, nom: l.nom, prixCents: l.prixCents, quantite: 1 })),
       ])
       .run();
-    for (const b of regrouper(lues.flatMap((l) => l.besoins))) {
+    for (const b of regrouper(vendus.flatMap((l) => (l.varianteId ? [{ varianteId: l.varianteId, quantite: l.quantite }] : [])))) {
       if (!("varianteId" in b)) continue;
       const reste = tx.select({ s: t.variantes.stock }).from(t.variantes).where(eq(t.variantes.id, b.varianteId)).get()?.s ?? 0;
       retirer(tx, [{ ...b, quantite: Math.min(b.quantite, reste) }], "vente_marche", c.id);

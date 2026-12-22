@@ -36,5 +36,6 @@ export function verifier<T>(schema: ZodType<T>, valeurs: unknown): { ok: true; v
   const lu = schema.safeParse(valeurs);
   if (lu.success) return { ok: true, v: lu.data };
   const champs = erreursParChamp(lu.error);
-  return { ok: false, retour: refus(Object.values(champs)[0] ?? "Il manque quelque chose.", champs) };
+  const phrases = Object.values(champs);
+  return { ok: false, retour: refus(phrases.length === 1 ? phrases[0]! : "Il reste des champs à corriger, en rouge.", champs) };
 }

@@ -3,6 +3,7 @@ import { nombreNonLus } from "@/metier/relations";
 import { exigerAdmin } from "@/securite/session";
 import { modeDemonstration } from "@/services/paiement";
 import { Menu, Veille } from "@/ui/gestion/Menu";
+import { Veilleur } from "@/ui/gestion/Veilleur";
 
 export default async function MiseEnPagePrivee({ children }: { children: React.ReactNode }) {
   await exigerAdmin();
@@ -19,6 +20,7 @@ export default async function MiseEnPagePrivee({ children }: { children: React.R
         <main id="contenu">{children}</main>
       </div>
       <Veille aPreparer={aPreparer} />
+      <Veilleur />
     </>
   );
 }

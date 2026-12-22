@@ -1,0 +1,51 @@
+.recherche {
+  margin-bottom: 14px;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 10px 14px;
+}
+
+.quoi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+}
+
+.quoi:hover strong {
+  text-decoration: underline;
+}
+
+.quoi strong,
+.quoi > span:last-child > span {
+  display: block;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.quoi > span:last-child > span {
+  font-size: 0.95rem;
+}
+
+.piece {
+  background: var(--papier);
+}
+
+/* Sur un petit écran, le nom passe au-dessus : les gros boutons gardent leur place. */
+@media (max-width: 430px) {
+  .quoi :global(.g-vignette) {
+    width: 46px;
+    height: 46px;
+  }
+
+  .ligne {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+}

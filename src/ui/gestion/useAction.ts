@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow, useRouter } from "next/navigation";
-import { startTransition, useState, useTransition } from "react";
+import { startTransition, useEffect, useState, useTransition } from "react";
 import type { Retour } from "@/actions/gestion/commun";
 import { annoncer } from "@/ui/Bulle";
 
@@ -13,6 +13,15 @@ export function useAction<A extends unknown[]>(action: (...a: A) => Promise<Reto
   const [enCours, commencer] = useTransition();
   const [champs, setChamps] = useState<Record<string, string>>({});
   const routeur = useRouter();
+
+  // On amène la personne devant le premier champ à corriger, même s'il est dans un tiroir fermé.
+  useEffect(() => {
+    if (Object.keys(champs).length === 0) return;
+    const fautif = document.querySelector<HTMLElement>('.g-page [aria-invalid="true"]');
+    fautif?.closest("details")?.setAttribute("open", "");
+    fautif?.focus({ preventScroll: true });
+    fautif?.scrollIntoView({ block: "center" });
+  }, [champs]);
 
   const lancer = (...a: A) =>
     commencer(async () => {

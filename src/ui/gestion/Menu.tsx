@@ -63,7 +63,9 @@ export function Veille({ aPreparer }: { aPreparer: number }) {
     lu.current = Date.now();
     const relire = () => {
       const saisie = document.activeElement?.matches("input, textarea, select");
-      if (document.visibilityState !== "visible" || saisie || Date.now() - lu.current < 20_000) return;
+      // Au marché, le réseau va et vient : la caisse se relit elle-même, après une vente bien envoyée.
+      const caisse = location.pathname === "/admin/marche";
+      if (document.visibilityState !== "visible" || saisie || caisse || Date.now() - lu.current < 20_000) return;
       lu.current = Date.now();
       routeur.refresh();
     };

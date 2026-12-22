@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t, type Transaction } from "@/db";
 import type { STATUTS_BIJOU } from "@/db/schema";
@@ -11,7 +11,7 @@ import { fixerStock } from "./stock";
 
 export type StatutBijou = (typeof STATUTS_BIJOU)[number];
 
-const texte = (max: number) => z.string().trim().max(max, `${max} signes au maximum.`);
+export const texte = (max: number) => z.string().trim().max(max, `${max} signes au maximum.`);
 
 /** Un prix comme on l'écrit : « 34,50 », « 34.5 », « 34 € ». */
 export const champPrix = (vide = "Écrivez un prix, par exemple 34,50.") =>
@@ -93,6 +93,8 @@ export function enregistrerBijou(id: number | null, b: z.output<typeof schemaBij
       seuilAlerte: b.seuilAlerte,
       poidsGrammes: b.poidsGrammes,
       statut: futur,
+      // Un exemple qu'on a repris à son compte n'en est plus un : il ne part pas avec les autres.
+      exemple: false,
       majLe: new Date(),
       publieLe: avant?.publieLe ?? (futur === "en_ligne" ? new Date() : null),
       // Une adresse déjà partagée ou imprimée ne change plus, même si le nom change.
@@ -159,10 +161,10 @@ export function copierBijou(id: number) {
 
 /* ---------- Rayons ---------- */
 
-export function renommerRayon(id: number, nom: string) {
-  const propre = texte(40).min(1).parse(nom);
-  bd().update(t.categories).set({ nom: propre }).where(eq(t.categories.id, id)).run();
-}
+export const ajouterRayon = (nom: string) => bd().transaction((tx) => rayon(tx, nom));
+
+/** Le nom change, l'adresse reste : un lien déjà partagé continue de marcher. */
+export const renommerRayon = (id: number, nom: string) => bd().update(t.categories).set({ nom }).where(eq(t.categories.id, id)).run();
 
 export const supprimerRayon = (id: number) => bd().delete(t.categories).where(eq(t.categories.id, id)).run();
 
@@ -170,5 +172,14 @@ export function rangerRayons(ids: number[]) {
   bd().transaction((tx) => ids.forEach((id, ordre) => tx.update(t.categories).set({ ordre }).where(eq(t.categories.id, id)).run()));
 }
 
-/** Les bijoux et couleurs à compter, pour l'écran du stock et la caisse du marché. */
-export const variantesDe = (ids: number[]) => (ids.length ? bd().select().from(t.variantes).where(inArray(t.variantes.bijouId, ids)).all() : []);
+/** Combien de pièces de ce bijou sont parties, sur le site et au marché. */
+export function piecesVendues(id: number) {
+  const r = bd()
+    .select({ n: sql<number>`coalesce(sum(${t.lignes.quantite}), 0)` })
+    .from(t.lignes)
+    .innerJoin(t.variantes, eq(t.variantes.id, t.lignes.varianteId))
+    .innerJoin(t.commandes, eq(t.commandes.id, t.lignes.commandeId))
+    .where(and(eq(t.variantes.bijouId, id), inArray(t.commandes.statut, ["payee", "prete", "expediee", "livree"])))
+    .get();
+  return r?.n ?? 0;
+}

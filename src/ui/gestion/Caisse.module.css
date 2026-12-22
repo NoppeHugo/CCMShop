@@ -1,0 +1,274 @@
+.jour {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--mure-claire);
+  text-decoration: none;
+}
+
+.jour :global(.prix) {
+  color: var(--framboise);
+  font-size: 1.7rem;
+}
+
+.jour:hover {
+  text-decoration: underline;
+}
+
+.avis {
+  margin-bottom: 14px;
+}
+
+.haut {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin: 0 calc(var(--marge) * -1);
+  padding: 8px var(--marge) 12px;
+  background: var(--papier);
+}
+
+.haut :global(.bouton) {
+  min-height: 52px;
+  padding-inline: 0.9em;
+  font-size: 1rem;
+}
+
+.autre {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+}
+
+.etal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px 10px;
+}
+
+.etal button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+  background: var(--reineclaude-pale);
+  border: var(--bord);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.etal button:active .image {
+  transform: scale(0.96);
+}
+
+.etal strong {
+  font-size: 0.98rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.couleur {
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  line-height: 1.3;
+}
+
+.bas :global(.discret) {
+  font-size: 0.84rem;
+}
+
+.etal [data-vide] .image {
+  filter: grayscale(0.85) opacity(0.6);
+}
+
+/* Le nombre sur le ticket, comme une perle posée sur la photo. */
+.pris {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(circle at 32% 24%, #fff 0 8%, transparent 11%), var(--framboise);
+  border: 3px solid var(--mure);
+  border-radius: 50%;
+  color: var(--papier);
+  font: 900 1.7rem/1 var(--police-titre), sans-serif;
+  animation: poser 0.22s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+@keyframes poser {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.pret {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 26px;
+}
+
+/* ---------- Encaisser ---------- */
+
+.retour {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ticket > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 74px;
+  gap: 8px 12px;
+  align-items: center;
+  min-height: 70px;
+  padding: 10px 14px;
+}
+
+.ticket :global(.prix) {
+  text-align: right;
+}
+
+.ticket strong {
+  line-height: 1.25;
+}
+
+@media (max-width: 460px) {
+  .ticket > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ticket strong {
+    grid-column: 1 / -1;
+  }
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.total :global(.prix) {
+  font-size: clamp(2.9rem, 14vw, 4rem);
+  line-height: 0.9;
+}
+
+.voulu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 18px;
+}
+
+.voulu > :first-child {
+  flex: 0 1 220px;
+}
+
+.voulu :global(.lien-simple) {
+  min-height: 52px;
+}
+
+.paiements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  margin-top: 10px;
+}
+
+.paiements :global(.languette) {
+  min-height: 54px;
+  padding-inline: 1.1em;
+  font-size: 1.08rem;
+}
+
+.rendre {
+  min-height: 66px;
+  padding-top: 18px;
+  font-size: 1.25rem;
+}
+
+.rendre strong {
+  margin-left: 8px;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--framboise);
+}
+
+/* ---------- Vendu ---------- */
+
+.vendu {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.vendu h1 {
+  font-size: clamp(3rem, 16vw, 4.6rem);
+}
+
+.monnaie {
+  display: grid;
+  gap: 4px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.monnaie strong {
+  font-size: clamp(4rem, 23vw, 6.4rem);
+  line-height: 0.86;
+  color: var(--framboise);
+}
+
+.carte {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 460px);
+  padding: 22px 18px 26px;
+  background: var(--mirabelle-pale);
+  border: var(--bord);
+  border-radius: 14px;
+  corner-shape: bevel;
+}
+
+.ticket [role="group"],
+.ticket :global(.lien-simple) {
+  justify-self: start;
+}

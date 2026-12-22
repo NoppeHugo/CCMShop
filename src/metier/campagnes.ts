@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, inArray, ne, sql, sum } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne, sql, sum } from "drizzle-orm";
 import { bd, t, type Lien } from "@/db";
 import { dateLongue, jourCivil, prix } from "@/outils/format";
 import type { Remise } from "./prix";
@@ -68,6 +68,12 @@ export function verifierCampagne(
     campagne,
     remise: { genre: campagne.genre, valeur: campagne.valeur, minimumCents: campagne.minimumCents },
   };
+}
+
+/** La carte à montrer au client du marché : valable aujourd'hui, celle du marché d'abord, la plus récente ensuite. */
+export function campagneAMontrer(): Campagne | undefined {
+  const valables = bd().select().from(t.campagnes).where(eq(t.campagnes.actif, true)).orderBy(desc(t.campagnes.id)).all().filter((c) => verifierCampagne(c).ok);
+  return valables.find((c) => c.support === "marche") ?? valables.find((c) => c.support === "colis");
 }
 
 /** « 20 % offerts », « 5 € offerts », « Livraison offerte » */

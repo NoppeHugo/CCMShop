@@ -124,8 +124,8 @@ export const classerRetractation = async (id: number) =>
     return { ok: true, message: "C'est classé." };
   });
 
-export const annulerVente = async (id: number) =>
-  gerer(() => (annulerVenteMarche(numero.parse(id)) ? { ok: true, message: "La vente est annulée, le stock est revenu.", vers: "/admin/commandes?liste=marche" } : refus(DEJA_FAIT)));
+export const annulerVente = async (id: number, vers = "/admin/commandes?liste=marche") =>
+  gerer(() => (annulerVenteMarche(numero.parse(id)) ? { ok: true, message: "La vente est annulée, le stock est revenu.", vers: vers.startsWith("/admin/") ? vers : undefined } : refus(DEJA_FAIT)));
 
 export const noterPourMoi = async (id: number, f: FormData) =>
   gerer(() => {
