@@ -1,0 +1,871 @@
+/* La table de travail à gauche, le meuble à tiroirs à droite. Au téléphone, la table reste sous les yeux. */
+.atelier,
+.attente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.attente {
+  min-height: 90dvh;
+}
+
+.table {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  min-width: 0;
+  margin-inline: calc(var(--marge) * -1);
+  background: var(--papier);
+  border-block: var(--bord);
+}
+
+/* ---------- La scène ---------- */
+
+.scene {
+  position: relative;
+  height: clamp(186px, 30dvh, 420px);
+  overflow: hidden;
+  transition: background-color 0.5s;
+}
+
+.toile {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.toile[hidden] {
+  display: none;
+}
+
+.toile:active {
+  cursor: grabbing;
+}
+
+.toile:focus-visible {
+  outline-offset: -5px;
+}
+
+.dessin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dessin[data-charge="true"] {
+  opacity: 0.55;
+}
+
+.vues {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  border: var(--bord);
+  border-radius: 9px;
+  corner-shape: bevel;
+  overflow: hidden;
+}
+
+.vues button {
+  min-height: 40px;
+  padding: 0 0.9em;
+  background: var(--papier);
+  border: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.vues button + button {
+  border-left: var(--bord);
+}
+
+.vues button[aria-pressed="true"] {
+  background: var(--mirabelle);
+}
+
+.reglages {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 50%;
+}
+
+.rond:hover {
+  background: var(--mirabelle);
+}
+
+.loupe {
+  display: none;
+}
+
+/* Au téléphone, un seul bouton passe d'une peau à l'autre : la rangée cacherait le collier. */
+.peauSuivante span {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--mure);
+  border-radius: 50%;
+}
+
+.peaux {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: none;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.peaux button {
+  width: 38px;
+  height: 38px;
+  background-clip: content-box !important;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  /* Un vrai rond de peau, cerclé, dans une zone assez grande pour le doigt. */
+  box-shadow: inset 0 0 0 4px transparent;
+}
+
+.peaux button::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+}
+
+.peaux button[aria-pressed="true"]::after {
+  border-color: var(--papier);
+  outline: 3px solid var(--mure);
+}
+
+.depart {
+  position: absolute;
+  inset: auto 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Le fil déroulé ---------- */
+
+.fil {
+  position: relative;
+  height: 62px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-top: var(--bord);
+}
+
+/* Le fil passe derrière les perles, sur toute la largeur, sans défiler avec elles. */
+.fil:has(ol) {
+  background:
+    linear-gradient(var(--couleur-fil), var(--couleur-fil)) 0 50% / 100% 3px no-repeat,
+    linear-gradient(var(--mure), var(--mure)) 0 50% / 100% 7px no-repeat;
+}
+
+.definitions {
+  position: absolute;
+}
+
+.vide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+}
+
+.fil ol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  justify-content: center;
+  padding-inline: 40px;
+}
+
+.fil li {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.fil li button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  animation: enfiler 0.34s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+@keyframes enfiler {
+  from {
+    transform: translateY(-20px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.fil li svg {
+  display: block;
+  overflow: visible;
+  transition: transform 0.15s;
+}
+
+.fil li button:hover svg {
+  transform: translateY(-3px);
+}
+
+.fil li button[aria-pressed="true"] {
+  z-index: 1;
+}
+
+.fil li button[aria-pressed="true"]::before,
+.fil li button[data-reflet="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 4px -3px;
+  background: var(--mirabelle);
+  border: var(--bord);
+  border-radius: 8px;
+}
+
+.fil li button[data-reflet="true"]::before {
+  background: var(--mirabelle-pale);
+  border-style: dashed;
+}
+
+.fil li button svg {
+  position: relative;
+}
+
+.fil li button[aria-pressed="true"] svg {
+  transform: scale(1.12);
+}
+
+.accroche {
+  margin-inline: 4px;
+}
+
+/* ---------- Le mètre ruban ---------- */
+
+.metre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  border-top: var(--bord);
+}
+
+.metre p {
+  flex: none;
+  min-width: 7.2em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.ruban {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, var(--mure) 0 1.5px, transparent 1.5px calc(100% / var(--cm))) 0 100% / 100% 6px no-repeat,
+    var(--mirabelle);
+  border: 2px solid var(--mure);
+  border-radius: 4px;
+}
+
+.ruban i {
+  position: absolute;
+  top: 0;
+  height: 9px;
+  box-shadow: inset 0 -1.5px 0 var(--mure), inset -0.5px 0 0 var(--mure);
+}
+
+.ruban b {
+  display: none;
+  position: absolute;
+  bottom: 1px;
+  padding-inline: 2px;
+  transform: translateX(-50%);
+  background: var(--mirabelle);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+/* ---------- Les outils ---------- */
+
+.outils {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: var(--bord);
+}
+
+.outils[data-choisie] {
+  background: var(--mirabelle-pale);
+}
+
+.outils p {
+  flex: 1 1 104px;
+  align-self: center;
+  min-width: 104px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.outils p strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.outil {
+  flex: 1 0 auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 54px;
+  min-height: 50px;
+  padding: 3px;
+  background: none;
+  border: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.outil:hover {
+  background: var(--mirabelle-pale);
+}
+
+.outils[data-choisie] .outil:hover,
+.outil[aria-pressed="true"] {
+  background: var(--mirabelle);
+}
+
+.outil:disabled {
+  background: none;
+  color: var(--mure-claire);
+  opacity: 0.5;
+}
+
+/* ---------- Le meuble à tiroirs ---------- */
+
+.meuble {
+  position: relative;
+  min-width: 0;
+  padding-top: 14px;
+}
+
+.tiroirs {
+  display: flex;
+  gap: 4px;
+  margin-inline: calc(var(--marge) * -1);
+  padding-inline: var(--marge);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tiroirs button {
+  position: relative;
+  flex: none;
+  min-height: 46px;
+  padding: 0 0.5em;
+  background: none;
+  border: 0;
+  font: 900 1.2rem/1 var(--police-titre), sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--mure-claire);
+}
+
+.tiroirs button:hover {
+  color: var(--mure);
+}
+
+.tiroirs button:focus-visible {
+  outline-offset: -4px;
+}
+
+.tiroirs button[aria-selected="true"] {
+  color: var(--framboise);
+}
+
+/* Le bouton du tiroir ouvert : une perle. */
+.tiroirs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  background: radial-gradient(circle at 35% 30%, #fff 0 15%, transparent 19%), var(--framboise);
+  border: 2px solid var(--mure);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.tiroir {
+  padding-block: 20px 8px;
+}
+
+.familles {
+  display: flex;
+  gap: 8px;
+  margin-inline: calc(var(--marge) * -1);
+  padding: 2px var(--marge) 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.familles button {
+  flex: none;
+}
+
+.familles button[aria-pressed="true"] {
+  background: var(--mirabelle);
+}
+
+.couleurs {
+  display: flex;
+  margin: 0 -5px 14px;
+}
+
+.couleurs button {
+  flex: 0 1 42px;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.couleurs span {
+  width: 28px;
+  height: 28px;
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.85) 0 13%, transparent 17%), var(--teinte);
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+
+.couleurs button:hover span {
+  transform: scale(1.12);
+}
+
+.couleurs [aria-pressed="true"] span {
+  transform: scale(1.22);
+  outline: 3px solid var(--mirabelle);
+}
+
+/* ---------- Les bocaux ---------- */
+
+.bocaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  row-gap: 18px;
+}
+
+.bocaux li {
+  --nom: 54px;
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 90px 160px;
+}
+
+/* Chaque bocal porte son bout de planche : ensemble, ils font une étagère, quelle que soit la largeur. */
+.bocaux li::before {
+  content: "";
+  position: absolute;
+  inset: auto -1px calc(var(--nom) - 4px);
+  height: 14px;
+  background: var(--mirabelle);
+  border-block: var(--bord);
+}
+
+.bocaux button {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+}
+
+.bocal {
+  display: block;
+  max-width: 96px;
+  width: 100%;
+  justify-self: center;
+  padding-inline: 6%;
+  margin-bottom: -1px;
+  transform-origin: 50% 100%;
+  transition: transform 0.16s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.bocaux button:hover .bocal {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+.bocaux button:active .bocal {
+  transform: scale(0.95, 0.9);
+}
+
+.nom {
+  display: grid;
+  align-content: center;
+  height: var(--nom);
+  padding: 0 4px;
+  overflow: hidden;
+  background: var(--papier);
+  border: 2px solid var(--mure);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.18;
+}
+
+.nom strong {
+  overflow-wrap: anywhere;
+}
+
+.bocaux [data-empeche="true"] .bocal {
+  opacity: 0.4;
+}
+
+.compte {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 6px;
+  background: var(--framboise);
+  border: var(--bord);
+  border-radius: 99px;
+  color: var(--papier);
+  font: 900 0.95rem/23px var(--police-titre), sans-serif;
+}
+
+/* ---------- Fils, fermoirs, pendentifs ---------- */
+
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+}
+
+.piece {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 8px 12px;
+  border: var(--bord);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.piece input {
+  position: absolute;
+  opacity: 0;
+}
+
+.piece:hover {
+  background: var(--mirabelle-pale);
+}
+
+.piece:has(:checked) {
+  background: var(--mirabelle);
+}
+
+.piece:has(:focus-visible) {
+  outline: 3px solid var(--myrtille);
+  outline-offset: 3px;
+}
+
+.piece:has(:disabled) {
+  color: var(--mure-claire);
+  background: none;
+  cursor: default;
+}
+
+.piece:has(:disabled) .image {
+  opacity: 0.4;
+}
+
+.image {
+  width: 74px;
+}
+
+/* ---------- Longueur ---------- */
+
+.longueurs {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.62fr) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.longueurs > svg {
+  position: sticky;
+  top: 0;
+  width: 100%;
+}
+
+.longueurs > div {
+  display: grid;
+  gap: 8px;
+}
+
+.longueurs :global(.choix) {
+  padding-block: 0.65rem;
+}
+
+/* ---------- Idées ---------- */
+
+.idees {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.idees button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+
+.idees img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--bord);
+  border-radius: 12px;
+  transition: transform 0.15s;
+}
+
+.idees button:hover img {
+  transform: rotate(-1.5deg) scale(1.02);
+}
+
+.idees strong {
+  line-height: 1.25;
+}
+
+/* ---------- Pour finir ---------- */
+
+.fin {
+  display: grid;
+  gap: 16px;
+  padding-block: 28px 30px;
+}
+
+.petitNom {
+  font-size: 1.5rem !important;
+}
+
+.details {
+  border-block: 2px solid var(--mure);
+}
+
+.details summary {
+  padding-block: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details dl {
+  padding-bottom: 14px;
+}
+
+.details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 4px;
+}
+
+.details dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.partages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+.partages button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.caisse {
+  position: sticky;
+  z-index: 31;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 18px;
+  margin-inline: calc(var(--marge) * -1);
+  padding: 9px var(--marge) max(14px, env(safe-area-inset-bottom));
+  background: var(--papier);
+  border-top: var(--bord);
+}
+
+.caisse > p {
+  grid-column: 1 / -1;
+}
+
+.total {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--framboise);
+}
+
+@media (min-width: 1000px) {
+  .atelier {
+    grid-template-columns: minmax(0, 1.42fr) minmax(400px, 1fr);
+    gap: 34px;
+    align-items: start;
+  }
+
+  .table {
+    top: calc(var(--nappe) + 26px);
+    margin: 0;
+    border: var(--bord);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .scene {
+    height: clamp(280px, calc(100dvh - 422px), 640px);
+  }
+
+  .fil {
+    height: 74px;
+  }
+
+  .metre {
+    padding-block: 7px;
+  }
+
+  .ruban {
+    height: 26px;
+  }
+
+  .ruban b {
+    display: block;
+  }
+
+  .outil {
+    min-height: 56px;
+  }
+
+  .caisse {
+    padding-block: 12px 17px;
+  }
+
+  .loupe {
+    display: grid;
+  }
+
+  .peaux {
+    display: flex;
+  }
+
+  .peauSuivante {
+    display: none;
+  }
+
+  .meuble {
+    padding-top: 0;
+  }
+
+  .tiroirs,
+  .familles,
+  .caisse {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .tiroirs {
+    padding-bottom: 4px;
+  }
+
+  .tiroirs button {
+    padding-inline: 0.36em;
+    font-size: 1.12rem;
+  }
+
+  .tiroirs button:first-child {
+    padding-left: 0;
+  }
+
+  .tiroirs button:first-child::after {
+    left: calc(50% - 0.18em);
+  }
+
+  .bocaux {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+}
+
+/* Les petits mots passent au-dessus de la caisse. */
+:global(body):has(.atelier) {
+  --bulle: 92px;
+}
+
+/* Au téléphone, la nappe s'en va avec la page : la table prend sa place. */
+@media (max-width: 999px) {
+  :global(header):has(~ main .atelier) {
+    position: relative;
+  }
+}

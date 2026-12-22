@@ -71,6 +71,11 @@ export function PagePanier({ cadeau }: { cadeau: number | null }) {
                     {l.probleme && <p className="erreur">{l.probleme}</p>}
                     <div className={s.actions}>
                       {l.max > 1 && <Quantite valeur={l.quantite} max={l.max} changer={(n) => changerQuantite(l.cle, n)} libelle={l.nom} />}
+                      {l.genre === "creation" && (
+                        <Link href={l.lien} className="lien-simple" aria-label={`Changer ${l.nom}`}>
+                          Changer
+                        </Link>
+                      )}
                       <button type="button" className="lien-simple" onClick={() => changerQuantite(l.cle, 0)} aria-label={`Enlever ${l.nom}`}>
                         Enlever
                       </button>

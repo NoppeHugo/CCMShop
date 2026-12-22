@@ -99,7 +99,7 @@ export function relireArticles(articles: Article[], lien: Lien = bd()): LigneCom
         nom: creation.nom || "Mon collier composé",
         detail: `${creation.composition.longueurCm} cm, ${pluriel(creation.composition.perles.length, "perle")}`,
         photo: creation.apercu,
-        lien: `/composer?creation=${creation.jeton}`,
+        lien: `/composer?creation=${creation.jeton}&modifier=1`,
         prixCents: etat.prixCents,
         quantite: 1,
         max: etat.probleme ? 0 : 1,

@@ -55,3 +55,33 @@ export function teinte(c: string) {
   const t = max === r ? ((v - b) / ecart + 6) % 6 : max === v ? (b - r) / ecart + 2 : (r - v) / ecart + 4;
   return { t: t * 60, s, l };
 }
+
+/** Les couleurs comme on les nomme devant un bocal. L'ordre est celui de l'arc-en-ciel. */
+export const COULEURS = [
+  { cle: "rouge", nom: "Rouge", montre: "#E03A2B" },
+  { cle: "rose", nom: "Rose", montre: "#E4568F" },
+  { cle: "orange", nom: "Orange", montre: "#F0862A" },
+  { cle: "jaune", nom: "Jaune", montre: "#FFC21A" },
+  { cle: "vert", nom: "Vert", montre: "#7FA832" },
+  { cle: "bleu", nom: "Bleu", montre: "#4A7FC9" },
+  { cle: "violet", nom: "Violet", montre: "#8455B3" },
+  { cle: "brun", nom: "Brun", montre: "#8C5A35" },
+  { cle: "blanc", nom: "Blanc et gris", montre: "#F4F0EC" },
+  { cle: "noir", nom: "Noir", montre: "#2A2226" },
+] as const;
+
+export type CleCouleur = (typeof COULEURS)[number]["cle"];
+
+export function nommerCouleur(c: string): CleCouleur {
+  const { t, s, l } = teinte(c);
+  if (l < 0.15) return "noir";
+  if (l > 0.93 || s < 0.14) return "blanc";
+  if (t >= 12 && t < 48 && l < 0.55 && s < 0.68) return "brun";
+  if (t < 12 || t >= 346) return l > 0.72 ? "rose" : "rouge";
+  if (t < 40) return "orange";
+  if (t < 68) return "jaune";
+  if (t < 172) return "vert";
+  if (t < 252) return "bleu";
+  if (t < 296) return "violet";
+  return "rose";
+}

@@ -407,7 +407,7 @@ export class Vitrine {
       const courbe = courbePlate(longueur * 10);
       const [dx, dy] = [Math.max(...courbe.points.map((p) => p.x)) * CM, Math.max(...courbe.points.map((p) => p.y)) * CM];
       const cible = new Vector3(0, 0, 0.4 + pend / 2);
-      const d = this.distancePour(dx * 2 + 5.4, dy * 1.9 + 5.2 + pend);
+      const d = this.distancePour(dx * 2 + 4, dy * 1.9 + 3.4 + pend);
       this.camera.position.set(0, d * 0.93, d * 0.38);
       this.lampe.position.set(-15, 30, -9);
       this.lampe.target.position.set(0, 0, 0);

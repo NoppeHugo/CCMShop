@@ -1,7 +1,7 @@
 .zone {
   position: fixed;
   z-index: 90;
-  inset: auto 0 calc(18px + env(safe-area-inset-bottom));
+  inset: auto 0 calc(var(--bulle, 18px) + env(safe-area-inset-bottom));
   display: grid;
   justify-items: center;
   padding-inline: 14px;

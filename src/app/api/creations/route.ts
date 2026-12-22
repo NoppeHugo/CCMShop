@@ -19,5 +19,5 @@ export async function POST(req: Request) {
   if (raison) return reponseJson({ erreur: raison }, 409);
   const essai = enregistrerCreation(composition, { nom, apercu: await creerApercu(composition, atelier) });
   if (!essai.ok) return reponseJson({ erreur: essai.raison }, 409);
-  return reponseJson({ jeton: essai.creation.jeton, prixCents: essai.creation.prixCents });
+  return reponseJson({ jeton: essai.creation.jeton, prixCents: essai.creation.prixCents, apercu: essai.creation.apercu });
 }
