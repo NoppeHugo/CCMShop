@@ -1,0 +1,88 @@
+/** Mise en forme : utilisable côté serveur comme dans le navigateur. */
+
+const FUSEAU = "Europe/Brussels";
+const INSECABLE = "\u00a0";
+
+const euros = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" });
+const eurosRonds = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+/** Node et les navigateurs n'emploient pas tous la même espace : on n'en garde qu'une. */
+const uneEspace = (s: string) => s.replace(/\u202f/g, INSECABLE);
+
+/** 3450 devient « 34,50 € », 3000 devient « 30 € ». */
+export function prix(cents: number) {
+  return uneEspace((cents % 100 === 0 ? eurosRonds : euros).format(cents / 100));
+}
+
+/** Toujours deux décimales : factures et colonnes de chiffres. */
+export function prixExact(cents: number) {
+  return uneEspace(euros.format(cents / 100));
+}
+
+const enDate = (v: Date | string) => (typeof v === "string" ? new Date(`${v}T12:00:00Z`) : v);
+
+const ecrireDate = (v: Date | string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("fr-BE", { timeZone: FUSEAU, ...options }).format(enDate(v));
+
+export const dateLongue = (v: Date | string) => ecrireDate(v, { day: "numeric", month: "long", year: "numeric" });
+
+export const dateCourte = (v: Date | string) => ecrireDate(v, { day: "numeric", month: "short" });
+
+export const dateHeure = (v: Date) =>
+  ecrireDate(v, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+/** Jour civil à Bruxelles, AAAA-MM-JJ. */
+export function jourCivil(v: Date = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: FUSEAU }).format(v);
+}
+
+/** « du 5 au 7 décembre 2026 » */
+export function periode(debut: string, fin: string) {
+  if (debut === fin) return dateLongue(debut);
+  if (debut.slice(0, 7) === fin.slice(0, 7)) return `du ${ecrireDate(debut, { day: "numeric" })} au ${dateLongue(fin)}`;
+  if (debut.slice(0, 4) === fin.slice(0, 4))
+    return `du ${ecrireDate(debut, { day: "numeric", month: "long" })} au ${dateLongue(fin)}`;
+  return `du ${dateLongue(debut)} au ${dateLongue(fin)}`;
+}
+
+export function ilYa(v: Date, maintenant = new Date()) {
+  const min = Math.round((maintenant.getTime() - v.getTime()) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `il y a ${h} h`;
+  const j = Math.round(h / 24);
+  if (j === 1) return "hier";
+  return j < 30 ? `il y a ${j} jours` : `le ${dateLongue(v)}`;
+}
+
+export function pluriel(n: number, singulier: string, auPluriel = `${singulier}s`) {
+  return `${n}${INSECABLE}${Math.abs(n) >= 2 ? auPluriel : singulier}`;
+}
+
+/** « 34,50 », « 34.5 € » ou « 34 » donnent 3450, 3450 et 3400. Renvoie null si ce n'est pas un montant. */
+export function lirePrix(saisie: string): number | null {
+  const propre = saisie.replace(/[\s€]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(propre)) return null;
+  return Math.round(Number(propre) * 100);
+}
+
+export function slugifier(texte: string) {
+  const propre = texte
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 70);
+  return propre || "bijou";
+}
+
+export const NOMS_PAYS: Record<string, string> = {
+  BE: "Belgique",
+  FR: "France",
+  LU: "Luxembourg",
+  NL: "Pays-Bas",
+};
