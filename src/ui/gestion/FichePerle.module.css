@@ -1,0 +1,354 @@
+.fiche {
+  display: grid;
+  gap: 22px;
+  scroll-margin-top: 90px;
+}
+
+.fiche > * {
+  min-width: 0;
+}
+
+/* L'aperçu reste sous les yeux pendant qu'on choisit, et s'efface quand on écrit : le clavier prend déjà la moitié de l'écran. */
+.apercu {
+  position: sticky;
+  z-index: 5;
+  top: 10px;
+  height: 186px;
+  border: var(--bord);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: background-color 0.4s;
+}
+
+.fiche[data-cadre] .apercu,
+.fiche:has(:is(input:not([type="radio"], [type="color"], [type="checkbox"], [type="file"], [type="range"])):focus) .apercu {
+  position: relative;
+  top: 0;
+}
+
+.apercu canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.apercu canvas[hidden] {
+  display: none;
+}
+
+.apercu img {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.apercu img[data-charge="true"] {
+  opacity: 0.5;
+}
+
+/* ---------- Encodées à la suite ---------- */
+
+.enfilees {
+  display: grid;
+  gap: 8px;
+}
+
+.enfilees ul {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  overflow: hidden;
+}
+
+.enfilees ul::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 1.5px);
+  height: 3px;
+  background: var(--mure);
+}
+
+.enfilees li {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.enfilees li:last-child {
+  animation: enfiler 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.enfilees svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes enfiler {
+  from {
+    transform: translateX(120px);
+  }
+}
+
+/* ---------- Sa photo ---------- */
+
+.sienne {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sienne img {
+  width: 92px;
+  height: 92px;
+  border: var(--bord);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sienne img[data-part] {
+  opacity: 0.5;
+}
+
+.sienne > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* ---------- Nombre et prix ---------- */
+
+.duo {
+  display: grid;
+  gap: 16px;
+}
+
+.stock {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.alerte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.alerte > span {
+  flex: 1 1 200px;
+}
+
+.alerte > span > * {
+  display: block;
+  line-height: 1.4;
+}
+
+.resume {
+  display: block;
+  font-weight: 400;
+}
+
+.fiche legend {
+  margin-bottom: 8px;
+}
+
+/* ---------- La boîte à compartiments ---------- */
+
+.boite {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 2.5px;
+  padding: 2.5px;
+  background: var(--reineclaude-pale);
+  border: var(--bord);
+  border-radius: 12px;
+  overflow: clip;
+}
+
+.boite[data-large] {
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+
+.boite label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 9px 4px 8px;
+  background: var(--papier);
+  box-shadow: 0 0 0 2.5px var(--mure);
+  font-size: 0.84rem;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.boite label:hover {
+  background: var(--mirabelle-pale);
+}
+
+.boite label:has(:checked) {
+  background: var(--mirabelle);
+  font-weight: 700;
+}
+
+.boite label:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--myrtille);
+  outline-offset: 2px;
+}
+
+.boite input {
+  position: absolute;
+  opacity: 0;
+}
+
+.boite svg,
+.boite img {
+  width: 46px;
+  height: 46px;
+}
+
+.boite img {
+  border: 2px solid var(--mure);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------- Tailles ---------- */
+
+.tailles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tailles button {
+  min-width: 46px;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tailles button[aria-pressed="true"] {
+  background: var(--mirabelle);
+}
+
+.tailles > span {
+  flex: 0 1 112px;
+}
+
+.tailles input {
+  min-height: 48px;
+}
+
+/* ---------- Couleurs ---------- */
+
+.puits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.puits label {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  background-image: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.95) 0 11%, transparent 14%);
+  border: 3px solid var(--mure);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.puits label:has(:focus-visible) {
+  outline: 3px solid var(--myrtille);
+  outline-offset: 3px;
+}
+
+.puits input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.teintes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-left: -6px;
+}
+
+.teintes button {
+  width: 46px;
+  height: 46px;
+  background-clip: content-box;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+}
+
+.teintes button::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+}
+
+.teintes button[aria-pressed="true"]::after {
+  outline: 3px solid var(--framboise);
+  outline-offset: 1px;
+}
+
+@media (min-width: 620px) {
+  .duo {
+    grid-template-columns: 200px auto;
+    gap: 28px;
+  }
+
+  .boite {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+
+  .boite svg,
+  .boite img {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (min-width: 1240px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: 34px;
+  }
+
+  .apercu {
+    order: 2;
+    top: 40px;
+    height: 380px;
+  }
+}

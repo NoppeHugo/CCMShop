@@ -60,15 +60,20 @@ function rouleau(w: number, h: number, adouci: number, trou: number) {
   ]);
 }
 
-/** Remet la texture à plat : le motif suit la face, sans se tordre sur les côtés. */
-function projeter(g: BufferGeometry) {
+/**
+ * Remet la texture à plat : le motif suit la face, sans se tordre sur les côtés.
+ * `carree` garde les proportions de l'image : elle couvre le plus grand côté, comme sur le dessin.
+ */
+function projeter(g: BufferGeometry, carree = false) {
   g.computeBoundingBox();
   const { min, max } = g.boundingBox!;
+  const [large, haut] = [max.x - min.x || 1, max.y - min.y || 1];
+  const [l, h] = carree ? [Math.max(large, haut), Math.max(large, haut)] : [large, haut];
   const p = g.getAttribute("position");
   const uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
-    uv[i * 2] = (p.getX(i) - min.x) / (max.x - min.x || 1);
-    uv[i * 2 + 1] = (p.getY(i) - min.y) / (max.y - min.y || 1);
+    uv[i * 2] = 0.5 + (p.getX(i) - (min.x + max.x) / 2) / l;
+    uv[i * 2 + 1] = 0.5 + (p.getY(i) - (min.y + max.y) / 2) / h;
   }
   g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   return g;
@@ -222,7 +227,7 @@ export function volume(a: Apparence): BufferGeometry {
 }
 
 /** Pour une perle photographiée : la photo se plaque de face, et au dos en miroir. */
-export const volumePhoto = (a: Apparence) => projeter(volume(a));
+export const volumePhoto = (a: Apparence) => projeter(volume(a), true);
 
 /** Un maillon de chaîne, couché dans le plan XY. */
 export function maillon(epaisseurCm: number) {

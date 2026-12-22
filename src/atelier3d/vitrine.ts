@@ -200,6 +200,7 @@ export class Vitrine {
     this.monterFil();
     this.monterPendentif(pendentif);
     this.monterFermoir();
+    this.debarrasser();
     this.surligner(this.choisie);
 
     if (longueurChangee || premiere) {
@@ -249,6 +250,14 @@ export class Vitrine {
     this.recadrer(false);
     this.demander();
   }
+
+  /** Regarde de tout près le devant du collier, ou son fermoir. Sans rien : tout le collier. */
+  detailler(detail: { quoi: "devant" | "fermoir"; largeurCm: number } | null) {
+    this.detail = detail;
+    this.cadrer();
+    this.demander();
+  }
+  private detail: { quoi: "devant" | "fermoir"; largeurCm: number } | null = null;
 
   /** Fait tourner la scène d'un angle, pour les flèches du clavier. */
   pivoter(angle: number) {
@@ -407,13 +416,19 @@ export class Vitrine {
       const courbe = courbePlate(longueur * 10);
       const [dx, dy] = [Math.max(...courbe.points.map((p) => p.x)) * CM, Math.max(...courbe.points.map((p) => p.y)) * CM];
       const cible = new Vector3(0, 0, 0.4 + pend / 2);
-      const d = this.distancePour(dx * 2 + 4, dy * 1.9 + 3.4 + pend);
+      let d = this.distancePour(dx * 2 + 4, dy * 1.9 + 3.4 + pend);
       this.camera.position.set(0, d * 0.93, d * 0.38);
+      if (this.detail) {
+        const { quoi, largeurCm } = this.detail;
+        cible.set(0, largeurCm * 0.08, quoi === "devant" ? dy + pend * 0.62 : Math.min(...courbe.points.map((p) => p.y)) * CM);
+        d = this.distancePour(largeurCm, largeurCm * 0.5 + pend);
+        this.camera.position.set(cible.x + d * 0.2, cible.y + d * 0.8, cible.z + d * 0.57);
+      }
       this.lampe.position.set(-15, 30, -9);
       this.lampe.target.position.set(0, 0, 0);
       if (c) {
         c.target.copy(cible);
-        [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = [0.02, 1.35, d * 0.28, d * 1.2];
+        [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = [0.02, 1.35, Math.max(3, d * 0.28), d * 1.2];
       }
       this.camera.lookAt(cible);
     }
@@ -464,6 +479,27 @@ export class Vitrine {
       this.matieres.set(cle, m);
     }
     return m;
+  }
+
+  /** En choisissant une couleur au curseur, on en essaie cent : celles qui ne servent plus s'en vont. */
+  private debarrasser() {
+    if (this.matieres.size + this.volumes.size < 120) return;
+    const utiles = new Set<unknown>();
+    this.scene.traverse((o) => {
+      if (o instanceof Mesh) for (const x of [o.material, o.geometry]) utiles.add(x);
+    });
+    for (const [cle, m] of this.matieres) {
+      if (utiles.has(m)) continue;
+      // Les photos sont partagées entre plusieurs matières : on les garde.
+      if (m.map && ![...this.photos.values()].includes(m.map)) m.map.dispose();
+      m.dispose();
+      this.matieres.delete(cle);
+    }
+    for (const [cle, g] of this.volumes) {
+      if (utiles.has(g)) continue;
+      g.dispose();
+      this.volumes.delete(cle);
+    }
   }
 
   private photo(adresse: string) {

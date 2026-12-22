@@ -17,7 +17,8 @@ export function DessinPerle({ f, cle, taille }: { f: Apparence & { photo?: strin
 
 /** Un fil n'a pas de silhouette : on le montre enroulé. */
 function dessinerFilEnroule(f: Apparence, cote: number) {
-  const e = Math.max(cote * 0.05, Math.min(cote * 0.1, f.tailleMm));
-  const cercles = [0.38, 0.28, 0.18].map((r) => `<circle r="${cote * r}"/>`).join("");
-  return `<g fill="none" stroke="#2B0F1E" stroke-width="${e * 1.9}">${cercles}</g><g fill="none" stroke="${f.couleur1}" stroke-width="${e}"${f.forme === "chaine" ? ` stroke-dasharray="${e * 1.4} ${e * 0.5}"` : ""}>${cercles}</g>`;
+  const e = cote * (f.forme === "cable" ? 0.03 : 0.052);
+  const cercles = [0.4, 0.27, 0.14].map((r) => `<circle r="${cote * r}"/>`).join("");
+  const maillons = f.forme === "chaine" ? ` stroke-dasharray="${cote * 0.075} ${cote * 0.045}"` : "";
+  return `<g fill="none" stroke="#2B0F1E" stroke-width="${e + cote * 0.034}"${maillons}>${cercles}</g><g fill="none" stroke="${f.couleur1}" stroke-width="${e}"${maillons}>${cercles}</g>`;
 }
