@@ -1,0 +1,83 @@
+.pied {
+  position: relative;
+  margin-top: clamp(24px, 6vw, 72px);
+}
+
+.nappe {
+  position: relative;
+  padding: 74px clamp(10px, 3vw, 40px) calc(40px + env(safe-area-inset-bottom));
+  background: var(--vichy);
+}
+
+/* Le bord cranté de la nappe, retourné : elle remonte au lieu de pendre. */
+.nappe::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 40px;
+  background: url("/marque/nappe.svg") repeat-x 0 100%;
+  transform: scaleY(-1);
+}
+
+.etiquette {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.colonnes {
+  display: grid;
+  gap: 30px clamp(24px, 5vw, 72px);
+  padding: clamp(6px, 2vw, 22px) clamp(2px, 2vw, 26px);
+}
+
+.colonnes h2 {
+  margin-bottom: 0.45em;
+  font-size: 1.45rem;
+  color: var(--framboise);
+}
+
+.colonnes li a {
+  display: inline-block;
+  padding-block: 0.32em;
+}
+
+.nouvelles p {
+  margin-bottom: 0.9em;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 28px;
+  margin: 18px clamp(2px, 2vw, 26px) 4px;
+  padding-top: 14px;
+  border-top: 1.6px solid var(--framboise);
+  font-size: 0.95rem;
+}
+
+.legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+@media (min-width: 620px) {
+  .colonnes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nouvelles {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 980px) {
+  .colonnes {
+    grid-template-columns: 1fr 1fr 1.6fr;
+  }
+
+  .nouvelles {
+    grid-column: auto;
+  }
+}

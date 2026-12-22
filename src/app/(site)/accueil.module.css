@@ -1,0 +1,336 @@
+.accueil {
+  position: relative;
+}
+
+/* Tout le contenu passe devant le fil de perles, les fonds colorés passent derrière. */
+.grande,
+.sortis > *,
+.composer > div,
+.deux,
+.offrirDedans,
+.marches > :is(h2, ul) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- L'intérieur du pot ---------- */
+
+.bocal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(calc(100svh - var(--nappe) - 10px), 860px);
+  margin: 0 clamp(6px, 1vw, 14px);
+  padding: clamp(84px, 13vh, 120px) clamp(10px, 4vw, 60px) clamp(150px, 24vh, 220px);
+  overflow: clip;
+  background: var(--reineclaude);
+  border: 4px solid var(--mure);
+  border-top: 0;
+  border-radius: 0 0 clamp(44px, 7vw, 96px) clamp(44px, 7vw, 96px);
+}
+
+.ombre {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: clamp(54px, 17vw, 260px);
+  height: 100%;
+  color: var(--reineclaude-fonce);
+}
+
+.reflet,
+.reflet::after {
+  position: absolute;
+  left: clamp(12px, 3.4vw, 56px);
+  width: clamp(9px, 1.3vw, 20px);
+  background: var(--papier);
+  border-radius: 99px;
+}
+
+.reflet {
+  top: 17%;
+  height: 38%;
+}
+
+.reflet::after {
+  content: "";
+  left: 0;
+  top: calc(100% + 18px);
+  height: 22%;
+}
+
+.grande {
+  width: min(100%, 760px);
+  text-align: center;
+  filter: drop-shadow(0 9px 0 var(--mure));
+}
+
+.grande h1 {
+  font-size: clamp(2.5rem, 7.6vw, 5.1rem);
+}
+
+.cent {
+  margin-bottom: 0.18em;
+  font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+  color: var(--framboise);
+}
+
+.date {
+  margin: 0.35em 0 0.8em;
+  font-size: clamp(1.1rem, 4.9vw, 1.75rem);
+  white-space: nowrap;
+  transform: rotate(-1.6deg);
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 18px;
+  padding-bottom: 8px;
+}
+
+.annotation {
+  position: absolute;
+  right: clamp(30px, 6vw, 110px);
+  bottom: clamp(300px, 47%, 420px);
+  color: var(--mure);
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+
+.annotation svg {
+  width: 62px;
+  margin: 8px 0 0 34px;
+}
+
+@media (max-width: 1180px), (hover: none) {
+  .annotation {
+    display: none;
+  }
+}
+
+/* ---------- Sortis de l'atelier ---------- */
+
+.sortis {
+  padding-block: clamp(96px, 13vw, 170px) clamp(56px, 8vw, 110px);
+}
+
+.intitule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-bottom: clamp(26px, 4vw, 48px);
+}
+
+.intitule h2 {
+  max-width: 12em;
+}
+
+/* ---------- Composer ---------- */
+
+.composer {
+  position: relative;
+  padding-block: clamp(84px, 10vw, 140px);
+  color: var(--papier);
+}
+
+/* Un tissu coupé aux ciseaux crantés, comme la nappe du logo. */
+.composer::before {
+  --dent: 13px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--myrtille);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--dent) * 2) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--dent) * 2) 51% repeat-x;
+}
+
+.composer h2 {
+  max-width: 13em;
+  margin-inline: auto;
+  text-align: center;
+  color: var(--mirabelle);
+}
+
+.chapeau {
+  max-width: 36em;
+  margin: 1.1em auto 2.2em;
+  font-size: clamp(1.0625rem, 1.6vw, 1.2rem);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.composer :focus-visible {
+  outline-color: var(--mirabelle);
+}
+
+/* ---------- Histoire ---------- */
+
+.deux {
+  display: grid;
+  gap: 36px;
+  align-items: center;
+}
+
+.histoire {
+  padding-block: clamp(110px, 14vw, 190px) clamp(80px, 10vw, 140px);
+}
+
+.cahier {
+  padding: 40px clamp(20px, 4vw, 56px) 40px 82px;
+  background: var(--papier-ecolier), var(--papier);
+  border: var(--bord);
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: 0 7px 0 var(--mure);
+  transform: rotate(-0.8deg);
+}
+
+.cahier h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.cahier > p {
+  max-width: 34em;
+  margin-top: 20px;
+  font-size: 1.15rem;
+  line-height: 32px;
+}
+
+.cahier .signature {
+  margin: 12px 0 18px;
+  font-size: 2rem;
+  line-height: 1.5;
+}
+
+.cliche {
+  justify-self: center;
+  width: min(74vw, 340px);
+  padding: 12px 12px 46px;
+  background: var(--papier);
+  border: var(--bord);
+  box-shadow: 0 7px 0 var(--mure);
+  transform: rotate(2.6deg);
+}
+
+.cliche img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--reineclaude);
+}
+
+.potCliche {
+  padding: 13%;
+  object-fit: contain !important;
+}
+
+@media (min-width: 900px) {
+  .deux {
+    grid-template-columns: 1.7fr 1fr;
+    gap: 64px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cahier {
+    padding: 34px 18px 34px 74px;
+  }
+}
+
+/* ---------- À offrir ---------- */
+
+.offrir {
+  padding-block: clamp(72px, 9vw, 128px);
+  background: var(--mirabelle);
+  border-block: var(--bord);
+}
+
+.offrirDedans {
+  display: grid;
+  gap: 48px 72px;
+  align-items: center;
+}
+
+.promesses {
+  display: grid;
+  gap: 16px;
+  margin: 30px 0 34px;
+  font-size: 1.12rem;
+}
+
+.promesses li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.carte {
+  position: relative;
+  max-width: 480px;
+  padding: 34px 118px 40px 30px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 8px;
+  box-shadow: 0 7px 0 var(--mure);
+  transform: rotate(1.8deg);
+}
+
+.carte .main,
+.carte p {
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  line-height: 1.85;
+}
+
+.timbre {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 7px;
+  background: var(--papier);
+  border: 2.5px dotted var(--framboise);
+}
+
+@media (min-width: 900px) {
+  .offrirDedans {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .carte {
+    justify-self: end;
+  }
+}
+
+/* ---------- Marchés ---------- */
+
+.marches {
+  padding-top: clamp(100px, 13vw, 170px);
+}
+
+.marches ul {
+  margin-top: 30px;
+  border-top: var(--bord);
+}
+
+.marches li {
+  display: grid;
+  gap: 6px 40px;
+  padding-block: 20px;
+  border-bottom: var(--bord);
+}
+
+.quand {
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  color: var(--framboise);
+}
+
+@media (min-width: 760px) {
+  .marches li {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+}

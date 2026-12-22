@@ -68,7 +68,7 @@ const SECTIONS = {
     retractable: z.boolean().default(true),
   }),
   histoire: z.object({
-    titre: texte(120, "Du fil, des perles, une table de cuisine"),
+    titre: texte(120, "Du fil, des perles, deux mains"),
     texte: texte(
       4000,
       "Colliers-Colliers, c'est Sylvie, à Luingne, près de Mouscron. Elle choisit les perles, elle les enfile, elle pose le fermoir. Tout passe par ses mains.\n\nOn la croise surtout sur les marchés de la région. Ce site, c'est son étal ouvert toute l'année.",

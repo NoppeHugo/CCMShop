@@ -1,0 +1,44 @@
+.zone {
+  position: relative;
+  height: 130px;
+  margin: 8px 0 34px;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.zone svg {
+  position: absolute;
+  left: 50%;
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.clic {
+  position: absolute;
+  left: calc(50% + 46px);
+  top: 12px;
+  transform: rotate(-7deg);
+}
+
+.zone[data-cote="droite"] .clic {
+  left: calc(50% - 124px);
+  transform: rotate(6deg);
+}
+
+@media (min-width: 1600px) {
+  .zone svg {
+    width: 100%;
+  }
+}
+
+/* « clic ! » : le mot saute quand le fil arrive au fermoir. */
+.zone[data-ferme] .clic {
+  animation: clic 0.5s cubic-bezier(0.2, 2.4, 0.4, 1);
+}
+
+@keyframes clic {
+  0% {
+    transform: rotate(14deg) scale(0.2);
+    opacity: 0;
+  }
+}
