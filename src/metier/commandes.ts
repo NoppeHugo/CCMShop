@@ -8,7 +8,7 @@ import { emettreFacture, emettreNoteCredit, type Facture } from "./factures";
 import { calculerPanier, relireArticles, schemaArticles, schemaPays } from "./panier";
 import { tvaComprise } from "./prix";
 import { lireReglages } from "./reglages";
-import { remettre, retirer, StockInsuffisant, type Besoin } from "./stock";
+import { regrouper, remettre, retirer, StockInsuffisant, type Besoin } from "./stock";
 
 export type Commande = typeof t.commandes.$inferSelect;
 export type Ligne = typeof t.lignes.$inferSelect;
@@ -249,8 +249,24 @@ export const marquerLivree = (id: number) =>
 export const remettreAPreparer = (id: number) =>
   changerStatut(id, ["prete", "expediee", "livree"], { statut: "payee", preteLe: null, expedieeLe: null, livreeLe: null });
 
+/** Ce qu'il faut rendre quand des articles reviennent : leur prix remisé, et la livraison si tout revient. */
+export function montantARendre(c: CommandeComplete, rendues: { ligneId: number; quantite: number }[]) {
+  const combien = new Map(rendues.map((r) => [r.ligneId, r.quantite]));
+  const valeur = c.lignes.reduce((s, l) => s + l.prixCents * Math.min(l.quantite, combien.get(l.id) ?? 0), 0);
+  const remise = c.sousTotalCents > 0 ? Math.round((c.remiseCents * valeur) / c.sousTotalCents) : 0;
+  const tout = valeur === c.sousTotalCents;
+  return Math.max(0, Math.min(c.totalCents - c.rembourseCents, valeur - remise + (tout ? c.livraisonCents + c.emballageCents : 0)));
+}
+
+export type OptionsRemboursement = {
+  motif?: string;
+  remettreEnStock?: boolean;
+  /** Les lignes qui reviennent au stock. Sans précision, toutes. */
+  lignes?: number[];
+};
+
 /** Enregistre un remboursement déjà effectué : note de crédit, statut, et stock si la pièce revient. */
-export function enregistrerRemboursement(id: number, montantCents: number, { motif = "", remettreEnStock = false } = {}) {
+export function enregistrerRemboursement(id: number, montantCents: number, { motif = "", remettreEnStock = false, lignes }: OptionsRemboursement = {}) {
   return bd().transaction((tx) => {
     const c = lire(tx, id);
     if (!c || !c.numero) return null;
@@ -262,7 +278,7 @@ export function enregistrerRemboursement(id: number, montantCents: number, { mot
       .where(eq(t.commandes.id, id))
       .run();
     const note = c.factures.length > 0 ? emettreNoteCredit(tx, c, montant, motif) : null;
-    if (remettreEnStock) remettre(tx, besoinsDe(c.lignes), "retour", id);
+    if (remettreEnStock) remettre(tx, besoinsDe(lignes ? c.lignes.filter((l) => lignes.includes(l.id)) : c.lignes), "retour", id);
     return { commande: lire(tx, id)!, note };
   });
 }
@@ -275,69 +291,81 @@ export const schemaVente = z.object({
   libres: z.array(z.object({ nom: court(80).min(1), prixCents: z.number().int().min(1).max(200_000) })).max(20).default([]),
   paiement: z.enum(["especes", "carte", "autre"]),
   remiseCents: z.number().int().min(0).default(0),
+  /** Tirée par le téléphone : une vente renvoyée après une coupure de réseau ne compte qu'une fois. */
+  cle: z.uuid().optional(),
+  /** L'heure de la vente, quand elle a attendu le réseau dans le téléphone. */
+  faiteLe: z.number().int().positive().optional(),
 });
 
+/**
+ * Enregistre une vente faite de la main à la main. Le bijou est déjà parti avec son acheteur :
+ * si le stock disait zéro, c'est le stock qui avait tort, et la vente compte quand même.
+ */
 export function vendreAuMarche(v: z.output<typeof schemaVente>): CommandeComplete {
   const r = lireReglages();
-  try {
-    return bd().transaction((tx) => {
-      const lues = relireArticles(v.articles.map((a) => ({ genre: "bijou" as const, ...a })), tx);
-      const sousTotalCents =
-        lues.reduce((s, l) => s + l.prixCents * l.quantite, 0) + v.libres.reduce((s, l) => s + l.prixCents, 0);
-      if (sousTotalCents === 0) throw new CommandeImpossible("Rien à encaisser.");
-      const remiseCents = Math.min(v.remiseCents, sousTotalCents);
-      const totalCents = sousTotalCents - remiseCents;
-      const maintenant = new Date();
-      const c = tx
-        .insert(t.commandes)
-        .values({
-          jeton: jetonAleatoire(),
-          numero: numeroSuivant(tx),
-          statut: "livree",
-          canal: "marche",
-          paiement: v.paiement,
-          modeLivraison: "sur_place",
-          sousTotalCents,
-          remiseCents,
-          totalCents,
-          tauxTva: r.tva.taux,
-          tvaCents: tvaComprise(totalCents, r.tva.taux),
-          creeLe: maintenant,
-          payeeLe: maintenant,
-          livreeLe: maintenant,
-        })
-        .returning()
-        .get();
-      tx.insert(t.lignes)
-        .values([
-          ...lues.map((l) => ({
-            commandeId: c.id,
-            genre: "bijou" as const,
-            varianteId: l.varianteId,
-            nom: [l.nom, l.detail].filter(Boolean).join(", "),
-            prixCents: l.prixCents,
-            quantite: l.quantite,
-            photo: l.photo,
-          })),
-          ...v.libres.map((l) => ({ commandeId: c.id, genre: "libre" as const, nom: l.nom, prixCents: l.prixCents, quantite: 1 })),
-        ])
-        .run();
-      retirer(tx, lues.flatMap((l) => l.besoins), "vente_marche", c.id);
-      return lire(tx, c.id)!;
-    });
-  } catch (e) {
-    if (e instanceof StockInsuffisant) throw new CommandeImpossible("Le stock ne suffit pas pour cette vente. Corrigez d'abord le stock.");
-    throw e;
-  }
+  const jeton = v.cle?.replace(/-/g, "") ?? jetonAleatoire();
+  const deja = v.cle ? commandeParJeton(jeton) : undefined;
+  if (deja) return deja;
+  return bd().transaction((tx) => {
+    const lues = relireArticles(v.articles.map((a) => ({ genre: "bijou" as const, ...a })), tx);
+    const sousTotalCents = lues.reduce((s, l) => s + l.prixCents * l.quantite, 0) + v.libres.reduce((s, l) => s + l.prixCents, 0);
+    if (sousTotalCents === 0) throw new CommandeImpossible("Rien à encaisser.");
+    const remiseCents = Math.min(v.remiseCents, sousTotalCents);
+    const totalCents = sousTotalCents - remiseCents;
+    const maintenant = Date.now();
+    // Une horloge de téléphone mal réglée ne doit pas classer la vente l'an prochain.
+    const quand = new Date(v.faiteLe && v.faiteLe < maintenant && v.faiteLe > maintenant - 15 * 86_400_000 ? v.faiteLe : maintenant);
+    const c = tx
+      .insert(t.commandes)
+      .values({
+        jeton,
+        numero: numeroSuivant(tx),
+        statut: "livree",
+        canal: "marche",
+        paiement: v.paiement,
+        modeLivraison: "sur_place",
+        sousTotalCents,
+        remiseCents,
+        totalCents,
+        tauxTva: r.tva.taux,
+        tvaCents: tvaComprise(totalCents, r.tva.taux),
+        creeLe: quand,
+        payeeLe: quand,
+        livreeLe: quand,
+      })
+      .returning()
+      .get();
+    tx.insert(t.lignes)
+      .values([
+        ...lues.map((l) => ({
+          commandeId: c.id,
+          genre: "bijou" as const,
+          varianteId: l.varianteId,
+          nom: [l.nom, l.detail].filter(Boolean).join(", "),
+          prixCents: l.prixCents,
+          quantite: l.quantite,
+          photo: l.photo,
+        })),
+        ...v.libres.map((l) => ({ commandeId: c.id, genre: "libre" as const, nom: l.nom, prixCents: l.prixCents, quantite: 1 })),
+      ])
+      .run();
+    for (const b of regrouper(lues.flatMap((l) => l.besoins))) {
+      if (!("varianteId" in b)) continue;
+      const reste = tx.select({ s: t.variantes.stock }).from(t.variantes).where(eq(t.variantes.id, b.varianteId)).get()?.s ?? 0;
+      retirer(tx, [{ ...b, quantite: Math.min(b.quantite, reste) }], "vente_marche", c.id);
+    }
+    return lire(tx, c.id)!;
+  });
 }
 
-/** Annule une vente encodée par erreur au marché : le stock revient. */
+/** Annule une vente encodée par erreur au marché : ce qui était sorti du stock y revient. */
 export function annulerVenteMarche(id: number) {
   return bd().transaction((tx) => {
     const c = lire(tx, id);
     if (!c || c.canal !== "marche" || c.statut !== "livree") return false;
     tx.update(t.commandes).set({ statut: "annulee" }).where(eq(t.commandes.id, id)).run();
-    remettre(tx, besoinsDe(c.lignes), "annulation", id);
+    const sortis = tx.select().from(t.mouvements).where(and(eq(t.mouvements.commandeId, id), eq(t.mouvements.raison, "vente_marche"))).all();
+    remettre(tx, sortis.flatMap((m) => (m.varianteId ? [{ varianteId: m.varianteId, quantite: -m.delta }] : [])), "annulation", id);
     return true;
   });
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `bijoux` ADD `composition` text;

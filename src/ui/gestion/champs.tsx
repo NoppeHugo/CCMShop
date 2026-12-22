@@ -1,0 +1,73 @@
+"use client";
+
+import { useId } from "react";
+
+type Base = { libelle: string; aide?: string; erreur?: string; facultatif?: boolean };
+
+/** Un champ relié à son étiquette, à son aide et à son erreur. */
+function Habillage({ id, libelle, aide, erreur, facultatif, children }: Base & { id: string; children: React.ReactNode }) {
+  return (
+    <div className="champ">
+      <label htmlFor={id}>
+        {libelle}
+        {facultatif && <span className="discret"> (facultatif)</span>}
+      </label>
+      {children}
+      {aide && !erreur && (
+        <p className="aide" id={`${id}-a`}>
+          {aide}
+        </p>
+      )}
+      {erreur && (
+        <p className="erreur" id={`${id}-a`}>
+          {erreur}
+        </p>
+      )}
+    </div>
+  );
+}
+
+type Saisie = Base & { valeur: string; changer: (v: string) => void; unite?: string; long?: boolean } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "id">;
+
+/** Un champ dont la page tient la valeur. */
+export function Texte({ libelle, aide, erreur, facultatif, valeur, changer, unite, long, ...reste }: Saisie) {
+  const id = useId();
+  const commun = { id, value: valeur, "aria-invalid": Boolean(erreur) || undefined, "aria-describedby": aide || erreur ? `${id}-a` : undefined };
+  const champ = long ? (
+    <textarea {...commun} {...(reste as unknown as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} onChange={(e) => changer(e.target.value)} />
+  ) : (
+    <input {...commun} {...reste} onChange={(e) => changer(e.target.value)} />
+  );
+  return (
+    <Habillage id={id} libelle={libelle} aide={aide} erreur={erreur} facultatif={facultatif}>
+      {unite ? (
+        <span className="g-unite">
+          {champ}
+          <span>{unite}</span>
+        </span>
+      ) : (
+        champ
+      )}
+    </Habillage>
+  );
+}
+
+export function Choix({ libelle, aide, erreur, facultatif, valeur, changer, children }: Base & { valeur: string; changer: (v: string) => void; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <Habillage id={id} libelle={libelle} aide={aide} erreur={erreur} facultatif={facultatif}>
+      <select id={id} value={valeur} onChange={(e) => changer(e.target.value)}>
+        {children}
+      </select>
+    </Habillage>
+  );
+}
+
+/** Oui ou non, avec une perle qui glisse. */
+export const Interrupteur = ({ mot, aide, ...reste }: { mot: string; aide?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) => (
+  <label className="g-interrupteur">
+    <strong>{mot}</strong>
+    {aide && <span className="discret">{aide}</span>}
+    <input type="checkbox" role="switch" {...reste} />
+  </label>
+);

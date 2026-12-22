@@ -85,6 +85,8 @@ export const bijoux = sqliteTable(
     dimensions: text("dimensions").notNull().default(""),
     entretien: text("entretien").notNull().default(""),
     poidsGrammes: integer("poids_grammes").notNull().default(40),
+    /** Le même collier refait dans l'atelier : la fiche peut alors le montrer en 3D. */
+    composition: text("composition", { mode: "json" }).$type<Composition>(),
     /** Fiche de démonstration, à effacer avant l'ouverture. */
     exemple: booleen("exemple").notNull().default(false),
     creeLe: date("cree_le").notNull().default(maintenant),

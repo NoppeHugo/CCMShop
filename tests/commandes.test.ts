@@ -239,9 +239,26 @@ describe("vente au marché", () => {
     expect(annulerVenteMarche(c.id)).toBe(false);
   });
 
-  it("refuse de vendre plus que ce qu'il y a", () => {
+  it("garde la vente même si le stock était faux, et l'annule sans rien inventer", () => {
     const { variante } = creerBijou({ stock: 1 });
-    expect(() => vendreAuMarche({ articles: [{ varianteId: variante.id, quantite: 2 }], libres: [], paiement: "especes", remiseCents: 0 })).toThrow(/stock/);
+    const c = vendreAuMarche({ articles: [{ varianteId: variante.id, quantite: 2 }], libres: [], paiement: "especes", remiseCents: 0 });
+    expect(c.totalCents).toBe(7000);
+    expect(stockDe(variante.id)).toBe(0);
+    annulerVenteMarche(c.id);
     expect(stockDe(variante.id)).toBe(1);
+  });
+
+  it("ne compte qu'une fois une vente renvoyée après une coupure", () => {
+    const { variante } = creerBijou({ stock: 3 });
+    const hier = Date.now() - 86_400_000;
+    const vente = { articles: [{ varianteId: variante.id, quantite: 1 }], libres: [], paiement: "carte" as const, remiseCents: 0, cle: "0b8f1d7e-3f3a-4c63-9a53-0d2b8f6f1a11", faiteLe: hier };
+    const [a, b] = [vendreAuMarche(vente), vendreAuMarche(vente)];
+    expect(b.id).toBe(a.id);
+    expect(a.payeeLe!.getTime()).toBe(Math.floor(hier / 1000) * 1000);
+    expect(stockDe(variante.id)).toBe(2);
+  });
+
+  it("refuse une vente vide", () => {
+    expect(() => vendreAuMarche({ articles: [], libres: [], paiement: "especes", remiseCents: 0 })).toThrow(/encaisser/);
   });
 });

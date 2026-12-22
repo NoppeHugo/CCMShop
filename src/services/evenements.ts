@@ -12,6 +12,7 @@ import {
   marquerPrete,
   nombreAPreparer,
   type CommandeComplete,
+  type OptionsRemboursement,
 } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
 import type { Message, Retractation } from "@/metier/relations";
@@ -120,7 +121,7 @@ export function annoncerExpedition(id: number, suivi: Parameters<typeof marquerE
 }
 
 /** Note un remboursement déjà fait et envoie la note de crédit. */
-export function annoncerRemboursement(id: number, montantCents: number, options: { motif?: string; remettreEnStock?: boolean } = {}) {
+export function annoncerRemboursement(id: number, montantCents: number, options: OptionsRemboursement = {}) {
   const r = enregistrerRemboursement(id, montantCents, options);
   if (r) mailRemboursement(r.commande, r.note ? -r.note.donnees.totalCents : montantCents, r.note);
   return r?.commande ?? null;

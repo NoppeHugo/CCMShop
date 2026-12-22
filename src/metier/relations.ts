@@ -187,5 +187,7 @@ export const retractationsATraiter = () =>
     .orderBy(asc(t.retractations.id))
     .all();
 
+export const retractationParId = (id: number) => bd().select().from(t.retractations).where(eq(t.retractations.id, id)).get();
+
 export const traiterRetractation = (id: number) =>
   bd().update(t.retractations).set({ traiteeLe: new Date() }).where(eq(t.retractations.id, id)).run();

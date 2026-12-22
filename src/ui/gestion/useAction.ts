@@ -1,0 +1,45 @@
+"use client";
+
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { startTransition, useState, useTransition } from "react";
+import type { Retour } from "@/actions/gestion/commun";
+import { annoncer } from "@/ui/Bulle";
+
+/**
+ * Lance une action de gestion et raconte la suite : une bulle avec la réponse,
+ * les champs à corriger, ou la page suivante.
+ */
+export function useAction<A extends unknown[]>(action: (...a: A) => Promise<Retour>, { suite }: { suite?: (r: Extract<Retour, { ok: true }>) => void } = {}) {
+  const [enCours, commencer] = useTransition();
+  const [champs, setChamps] = useState<Record<string, string>>({});
+  const routeur = useRouter();
+
+  const lancer = (...a: A) =>
+    commencer(async () => {
+      let r: Retour;
+      try {
+        r = await action(...a);
+      } catch (e) {
+        unstable_rethrow(e);
+        r = { ok: false, message: "La boutique ne répond pas. Vérifiez le réseau, puis réessayez." };
+      }
+      if (r.message) annoncer({ texte: r.message, genre: r.ok ? "bien" : "souci" });
+      startTransition(() => {
+        setChamps(r.ok ? {} : (r.champs ?? {}));
+        if (!r.ok) return;
+        suite?.(r);
+        if (r.vers) routeur.push(r.vers);
+      });
+    });
+  return { lancer, enCours, champs };
+}
+
+/** Pour un formulaire : envoie les champs sans vider la page, même si une réponse est à corriger. */
+export function useEnvoi(action: (f: FormData) => Promise<Retour>, options?: Parameters<typeof useAction>[1]) {
+  const { lancer, enCours, champs } = useAction(action, options);
+  const envoyer = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!enCours) lancer(new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter));
+  };
+  return { envoyer, enCours, champs };
+}
