@@ -15,6 +15,9 @@ export const lignesAdresse = (a: Adresse | null) =>
     ? [`${a.rue} ${a.numero}${a.boite ? ` bte ${a.boite}` : ""}`, `${a.codePostal} ${a.ville}`, NOMS_PAYS[a.pays] ?? a.pays]
     : [];
 
+/** Le nom à écrire sur le colis : celui de la personne gâtée quand le cadeau part directement chez elle. */
+export const nomSurColis = (c: Pick<Commande, "prenom" | "nom" | "adresse">) => c.adresse?.destinataire || `${c.prenom} ${c.nom}`.trim();
+
 export const lignesRelais = (r: PointRelais | null) =>
   r ? [r.nom, `${r.rue} ${r.numero}`.trim(), `${r.codePostal} ${r.ville}`, NOMS_PAYS[r.pays] ?? r.pays] : [];
 
@@ -31,6 +34,12 @@ function numeroSuivant(tx: Lien, type: Facture["type"], date: Date) {
   return { annee, rang, numero: type === "facture" ? `${annee}-${suite}` : `NC-${annee}-${suite}` };
 }
 
+const client = (c: Commande): DonneesFacture["client"] => ({
+  nom: `${c.prenom} ${c.nom}`.trim(),
+  adresse: [...(c.adresse?.destinataire ? [`Livraison chez ${c.adresse.destinataire}`] : []), ...lignesAdresse(c.adresse)],
+  email: c.email,
+});
+
 function vendeur(): DonneesFacture["vendeur"] {
   const { entreprise: e } = lireReglages();
   return {
@@ -46,11 +55,7 @@ function vendeur(): DonneesFacture["vendeur"] {
 export function emettreFacture(tx: Lien, commande: Commande, lignes: Ligne[], date = new Date()): Facture {
   const donnees: DonneesFacture = {
     vendeur: vendeur(),
-    client: {
-      nom: `${commande.prenom} ${commande.nom}`.trim(),
-      adresse: lignesAdresse(commande.adresse),
-      email: commande.email,
-    },
+    client: client(commande),
     commande: commande.numero ?? 0,
     dateVente: jourCivil(date),
     lignes: lignes.map((l) => ({ nom: l.nom, quantite: l.quantite, prixCents: l.prixCents, totalCents: l.prixCents * l.quantite })),
@@ -79,11 +84,7 @@ export function emettreNoteCredit(tx: Lien, commande: Commande, montantCents: nu
     .get();
   const donnees: DonneesFacture = {
     vendeur: vendeur(),
-    client: origine?.donnees.client ?? {
-      nom: `${commande.prenom} ${commande.nom}`.trim(),
-      adresse: lignesAdresse(commande.adresse),
-      email: commande.email,
-    },
+    client: origine?.donnees.client ?? client(commande),
     commande: commande.numero ?? 0,
     dateVente: jourCivil(date),
     lignes: [{ nom: `Remboursement, commande n° ${commande.numero}`, quantite: 1, prixCents: -montantCents, totalCents: -montantCents }],

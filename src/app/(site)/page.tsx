@@ -7,6 +7,7 @@ import { marchesAVenir } from "@/metier/relations";
 import { teinte } from "@/outils/couleur";
 import { periode, prix } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
+import { Cahier } from "@/ui/Cahier";
 import { Etagere } from "@/ui/Etagere";
 import { SUITE } from "@/ui/Fermoir";
 import { FilDePerles, Passage } from "@/ui/FilDePerles";
@@ -112,7 +113,7 @@ export default function Accueil() {
       <section className={s.histoire}>
         <Passage x={103} />
         <div className={`contenu ${s.deux}`}>
-        <div className={s.cahier}>
+        <Cahier>
           <h2>{r.histoire.titre}</h2>
           <p>{premierParagraphe}</p>
           <p className={`main ${s.signature}`}>{r.entreprise.gerante.split(" ")[0]}</p>
@@ -120,7 +121,7 @@ export default function Accueil() {
             Visiter l'atelier
             <Icone nom="droite" taille={20} />
           </Link>
-        </div>
+        </Cahier>
         <figure className={s.cliche}>
           {r.histoire.photo ? (
             <img src={cheminPhoto(r.histoire.photo, 800)} alt={`${r.entreprise.gerante}, dans son atelier`} loading="lazy" />

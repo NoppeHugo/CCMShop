@@ -30,32 +30,6 @@
   justify-content: flex-end;
 }
 
-.languette {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 42px;
-  padding: 0.3em 0.95em;
-  background: var(--papier);
-  border: var(--bord);
-  border-radius: 9px;
-  corner-shape: bevel;
-  box-shadow: 0 3px 0 var(--mure);
-  font: 700 1rem/1.2 var(--police-texte), sans-serif;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    background-color 0.12s;
-}
-
-.languette:hover {
-  background: var(--mirabelle);
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--mure);
-}
-
 .pot {
   align-self: start;
   width: 104px;

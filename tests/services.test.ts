@@ -12,7 +12,8 @@ import { ajouterRappel, enregistrerRetractation, jetonDeRefus, refuserTout } fro
 import { jourCivil } from "@/outils/format";
 import { inviter } from "@/securite/comptes";
 import { traiterAvisSendcloud, traiterAvisStripe } from "@/services/avis";
-import { annulerEtiquette, chercherRelais, creerEtiquette, etapeDuColis, lireEtiquette, modesPossibles, optionsEnvoi, separerNumero } from "@/services/envois";
+import { annulerEtiquette, chercherRelais, creerEtiquette, etapeDuColis, lireEtiquette, modesPossibles, optionsEnvoi } from "@/services/envois";
+import { separerNumero } from "@/outils/adresse";
 import { annoncerExpedition, confirmerCommande } from "@/services/evenements";
 import { ouvrirPaiement, rembourser } from "@/services/paiement";
 import { classerLivraisons, envoyerMercis, envoyerRappels, menage, sauvegarder, trierPaiementsExpires } from "@/services/taches";

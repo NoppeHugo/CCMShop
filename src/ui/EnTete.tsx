@@ -22,7 +22,7 @@ export function EnTete({ composer, marches }: { composer: boolean; marches: bool
       <nav className={s.cote} aria-label="Boutique">
         <MenuMobile liens={menu} />
         {gauche.map((l) => (
-          <Link key={l.href} href={l.href} className={`${s.languette} ${s.bureau}`}>
+          <Link key={l.href} href={l.href} className={`languette ${s.bureau}`}>
             {l.nom}
           </Link>
         ))}
@@ -31,10 +31,10 @@ export function EnTete({ composer, marches }: { composer: boolean; marches: bool
         <img src="/marque/pot-decoupe.svg" alt="" width={972} height={1032} />
       </Link>
       <div className={`${s.cote} ${s.droite}`}>
-        <Link href="/atelier" className={`${s.languette} ${s.bureau}`}>
+        <Link href="/atelier" className={`languette ${s.bureau}`}>
           L'atelier
         </Link>
-        <BoutonPanier className={s.languette} icone={<Icone nom="panier" taille={22} />} />
+        <BoutonPanier className="languette" icone={<Icone nom="panier" taille={22} />} />
       </div>
     </header>
   );

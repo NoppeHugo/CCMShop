@@ -1,0 +1,47 @@
+.haut {
+  display: grid;
+  gap: 48px 64px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .haut {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.cliche {
+  justify-self: center;
+  width: min(80vw, 420px);
+  max-width: 100%;
+  padding: 12px 12px 52px;
+  background: var(--papier);
+  border: var(--bord);
+  box-shadow: 0 7px 0 var(--mure);
+  transform: rotate(2.6deg);
+}
+
+.cliche img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--reineclaude);
+}
+
+.cliche .pot {
+  padding: 14%;
+  object-fit: contain;
+}
+
+.suite {
+  display: grid;
+  gap: 4px;
+  margin-top: clamp(56px, 8vw, 96px);
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+}
+
+.suite a {
+  display: inline-block;
+  padding-block: 8px;
+}

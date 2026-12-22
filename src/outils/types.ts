@@ -1,6 +1,8 @@
 /** Formes de données partagées entre la base, le serveur et le navigateur. */
 
 export type Adresse = {
+  /** Pour un cadeau envoyé directement chez la personne : son nom, à mettre sur le colis. */
+  destinataire?: string;
   rue: string;
   numero: string;
   boite?: string;

@@ -5,7 +5,6 @@ import {
   abonner,
   abonnesActifs,
   ajouterRappel,
-  desabonner,
   jetonDeRefus,
   noterRappelEnvoye,
   rappelsAEnvoyer,
@@ -51,7 +50,7 @@ describe("abonnés", () => {
     const a = abonner({ email: "a@exemple.be", prenom: "A", origine: "site" });
     abonner({ email: "a@exemple.be", prenom: "A", origine: "site" });
     expect(abonnesActifs()).toHaveLength(1);
-    desabonner(a.jeton);
+    refuserTout(a.jeton);
     expect(abonnesActifs()).toHaveLength(0);
     abonner({ email: "a@exemple.be", prenom: "A", origine: "site" });
     expect(abonnesActifs()).toHaveLength(1);

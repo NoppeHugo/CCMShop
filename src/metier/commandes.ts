@@ -31,6 +31,7 @@ export const schemaCommande = z
     mode: z.enum(["domicile", "relais", "retrait"]),
     adresse: z
       .object({
+        destinataire: court(80).optional(),
         rue: court(120).min(1, "Votre rue"),
         numero: court(12).min(1, "Le numéro"),
         boite: court(12).optional(),

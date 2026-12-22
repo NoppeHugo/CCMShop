@@ -3,7 +3,7 @@ import type { Campagne } from "@/metier/campagnes";
 import { decrireRemise } from "@/metier/campagnes";
 import type { StockBas } from "@/metier/catalogue";
 import type { CommandeComplete, Ligne } from "@/metier/commandes";
-import { lignesAdresse, lignesRelais, type Facture } from "@/metier/factures";
+import { lignesAdresse, lignesRelais, nomSurColis, type Facture } from "@/metier/factures";
 import { lireReglages } from "@/metier/reglages";
 import { DELAI_RETRACTATION_JOURS, jetonDeRefus, type Abonne, type Message, type Rappel, type Retractation } from "@/metier/relations";
 import { dateHeure, dateLongue, pluriel, prix, prixExact } from "@/outils/format";
@@ -58,7 +58,7 @@ const totaux = (c: CommandeComplete) => ({
 function blocLivraison(c: CommandeComplete): Bloc {
   if (c.modeLivraison === "retrait") return { encadre: "À retirer à l'atelier", lignes: [lireReglages().livraison.retraitTexte] };
   if (c.modeLivraison === "relais") return { encadre: `En point relais (${c.relais?.transporteur ?? ""})`, lignes: lignesRelais(c.relais) };
-  return { encadre: "Livraison à", lignes: [`${c.prenom} ${c.nom}`, ...lignesAdresse(c.adresse)] };
+  return { encadre: "Livraison à", lignes: [nomSurColis(c), ...lignesAdresse(c.adresse)] };
 }
 
 /* ---------- Pour les clients ---------- */

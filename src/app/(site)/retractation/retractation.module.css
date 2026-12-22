@@ -1,0 +1,22 @@
+.partie {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+}
+
+.partie > div,
+.partie > fieldset {
+  width: 100%;
+}
+
+.lignes {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lignes legend {
+  margin-bottom: 14px;
+}

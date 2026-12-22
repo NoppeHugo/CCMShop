@@ -98,7 +98,7 @@ async function envoyer(c: EnAttente) {
     text: c.texte,
     attachments: await pieceJointe(c.factureId),
     headers: c.desinscription
-      ? { "List-Unsubscribe": `<${c.desinscription}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+      ? { "List-Unsubscribe": `<${c.desinscription.replace("/desinscription/", "/api/desinscription/")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
       : undefined,
   });
 }

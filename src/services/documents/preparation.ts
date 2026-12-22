@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import type { CommandeComplete } from "@/metier/commandes";
 import { lireAtelier } from "@/metier/creations";
-import { lignesAdresse, lignesRelais } from "@/metier/factures";
+import { lignesAdresse, lignesRelais, nomSurColis } from "@/metier/factures";
 import { PARFUMS as P } from "@/outils/couleur";
 import { dateLongue } from "@/outils/format";
 import { dessinDeCollier } from "../apercus";
@@ -37,12 +37,12 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
       : c.modeLivraison === "relais"
         ? [`Point relais ${c.relais?.transporteur ?? ""}`, ...lignesRelais(c.relais)]
         : lignesAdresse(c.adresse);
-  doc.font("gras").fontSize(13).text(`${c.prenom} ${c.nom}`, GAUCHE, y);
+  doc.font("gras").fontSize(13).text(nomSurColis(c), GAUCHE, y);
   doc.font("texte").fontSize(11).text([...destination, c.telephone].filter(Boolean).join("\n"), GAUCHE, y + mm(6), { lineGap: 1 });
   y = Math.max(doc.y, y) + mm(6);
 
   for (const [titre, texte] of [
-    ["CADEAU", c.emballageCadeau ? "À emballer. Pas de facture dans le colis." : ""],
+    ["CADEAU", [c.emballageCadeau ? "À emballer." : "", c.adresse?.destinataire ? `Offert par ${c.prenom} ${c.nom}, envoyé directement.` : "", c.emballageCadeau || c.adresse?.destinataire ? "Pas de facture dans le colis." : ""].filter(Boolean).join(" ")],
     ["LE MOT À RECOPIER", c.messageCadeau],
     ["LE CLIENT A ÉCRIT", c.noteClient],
   ] as const) {

@@ -14,10 +14,12 @@ export type PanierGarde = {
   offre: string;
   emballage: boolean;
   messageCadeau: string;
+  /** Jeton d'une commande partie au paiement, tant qu'on ne sait pas si elle est payée. */
+  enAttente: string;
 };
 
 const CLE = "panier-v1";
-const VIDE: PanierGarde = { articles: [], code: "", offre: "", emballage: false, messageCadeau: "" };
+const VIDE: PanierGarde = { articles: [], code: "", offre: "", emballage: false, messageCadeau: "", enAttente: "" };
 
 let texteLu: string | null = null;
 let garde: PanierGarde = VIDE;
@@ -46,6 +48,7 @@ export function lirePanier(): PanierGarde {
       offre: typeof v.offre === "string" ? v.offre : "",
       emballage: v.emballage === true,
       messageCadeau: typeof v.messageCadeau === "string" ? v.messageCadeau : "",
+      enAttente: typeof v.enAttente === "string" ? v.enAttente : "",
     };
   } catch {
     garde = VIDE;

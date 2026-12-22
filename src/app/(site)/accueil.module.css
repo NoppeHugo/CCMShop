@@ -180,30 +180,9 @@
   padding-block: clamp(110px, 14vw, 190px) clamp(80px, 10vw, 140px);
 }
 
-.cahier {
-  padding: 40px clamp(20px, 4vw, 56px) 40px 82px;
-  background: var(--papier-ecolier), var(--papier);
-  border: var(--bord);
-  border-radius: 6px 14px 14px 6px;
-  box-shadow: 0 7px 0 var(--mure);
-  transform: rotate(-0.8deg);
-}
-
-.cahier h2 {
-  font-size: clamp(1.9rem, 4vw, 3rem);
-}
-
-.cahier > p {
-  max-width: 34em;
-  margin-top: 20px;
-  font-size: 1.15rem;
-  line-height: 32px;
-}
-
-.cahier .signature {
-  margin: 12px 0 18px;
-  font-size: 2rem;
-  line-height: 1.5;
+.signature {
+  font-size: 2rem !important;
+  line-height: 1.5 !important;
 }
 
 .cliche {
@@ -232,12 +211,6 @@
   .deux {
     grid-template-columns: 1.7fr 1fr;
     gap: 64px;
-  }
-}
-
-@media (max-width: 560px) {
-  .cahier {
-    padding: 34px 18px 34px 74px;
   }
 }
 

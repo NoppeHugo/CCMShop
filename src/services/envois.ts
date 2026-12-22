@@ -5,8 +5,10 @@ import path from "node:path";
 import { eq, inArray } from "drizzle-orm";
 import { bd, t } from "@/db";
 import { commandeParId, type Commande, type CommandeComplete } from "@/metier/commandes";
+import { nomSurColis } from "@/metier/factures";
 import type { ModeLivraison, Pays } from "@/metier/panier";
 import { lireReglages } from "@/metier/reglages";
+import { separerNumero } from "@/outils/adresse";
 import { dossierEtiquettes } from "@/outils/chemins";
 import type { PointRelais } from "@/outils/types";
 
@@ -198,12 +200,6 @@ export function poidsColis(c: CommandeComplete) {
   return contenu + lireReglages().livraison.emballageGrammes;
 }
 
-/** « Rue du Test 12 bte 3 » devient une rue et un numéro : Sendcloud les veut séparés. */
-export function separerNumero(rue: string) {
-  const m = /^(.*?)[\s,]+(\d+\s?[a-z]?(?:\s*(?:bte|boîte|boite|\/)\s*\w+)?)$/i.exec(rue.trim());
-  return m ? { rue: m[1]!, numero: m[2]! } : { rue: rue.trim(), numero: "" };
-}
-
 type ColisBrut = {
   id: number | string;
   tracking_number?: string;
@@ -260,7 +256,7 @@ export async function creerEtiquette(commandeId: number): Promise<CommandeComple
           ...(e.email ? { email: e.email } : {}),
         },
         to_address: {
-          name: `${c.prenom} ${c.nom}`,
+          name: nomSurColis(c),
           address_line_1: c.adresse.rue,
           house_number: c.adresse.numero,
           ...(c.adresse.boite ? { address_line_2: `Boîte ${c.adresse.boite}` } : {}),

@@ -29,9 +29,6 @@ export function abonner(v: z.output<typeof schemaAbonne>): Abonne {
 
 export const abonneParJeton = (jeton: string) => bd().select().from(t.abonnes).where(eq(t.abonnes.jeton, jeton)).get();
 
-export const desabonner = (jeton: string) =>
-  bd().update(t.abonnes).set({ desinscritLe: new Date() }).where(eq(t.abonnes.jeton, jeton)).returning().get();
-
 export const abonnesActifs = () =>
   bd().select().from(t.abonnes).where(isNull(t.abonnes.desinscritLe)).orderBy(desc(t.abonnes.id)).all();
 

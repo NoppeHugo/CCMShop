@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { LienMenu } from "./EnTete";
-import s from "./EnTete.module.css";
 import { Icone } from "./icones";
 import m from "./MenuMobile.module.css";
 
@@ -15,13 +14,13 @@ export function MenuMobile({ liens }: { liens: LienMenu[] }) {
   const fermer = () => boite.current?.close();
   return (
     <>
-      <button type="button" className={s.languette} onClick={() => boite.current?.showModal()} aria-haspopup="dialog">
+      <button type="button" className="languette" onClick={() => boite.current?.showModal()} aria-haspopup="dialog">
         <Icone nom="menu" taille={22} />
         Menu
       </button>
       <dialog ref={boite} className={m.feuille} aria-label="Menu" onClick={(e) => e.target === e.currentTarget && fermer()}>
         <div className={m.dedans}>
-          <button type="button" className={s.languette} onClick={fermer}>
+          <button type="button" className="languette" onClick={fermer}>
             <Icone nom="croix" taille={22} />
             Fermer
           </button>

@@ -1,0 +1,72 @@
+.page {
+  display: grid;
+  gap: 32px clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+.photo {
+  overflow: hidden;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 18px;
+}
+
+.photo img {
+  width: 100%;
+}
+
+.texte {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.texte h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.2rem);
+  overflow-wrap: anywhere;
+}
+
+.phrase {
+  max-width: 30em;
+  font-size: 1.15rem;
+}
+
+.prix {
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--framboise);
+}
+
+.recette {
+  max-width: 820px;
+  margin: clamp(56px, 8vw, 100px) auto 0;
+}
+
+.recette h2 {
+  margin: 6px 0 18px;
+  text-align: center;
+  color: var(--framboise);
+}
+
+.recette dl > div {
+  display: grid;
+  gap: 2px 26px;
+  padding-block: 12px;
+  border-top: 1.6px solid var(--framboise);
+}
+
+.recette dt {
+  font-weight: 700;
+}
+
+@media (min-width: 620px) {
+  .recette dl > div {
+    grid-template-columns: 10rem 1fr;
+  }
+}
