@@ -11,8 +11,8 @@
     "types": "tsc --noEmit",
     "test": "vitest run",
     "db:generer": "drizzle-kit generate",
-    "exemples": "tsx scripts/exemples.ts",
-    "inviter": "tsx scripts/inviter.ts"
+    "exemples": "tsx --conditions=react-server scripts/exemples.ts",
+    "inviter": "tsx --conditions=react-server scripts/inviter.ts"
   },
   "engines": {
     "node": ">=22"

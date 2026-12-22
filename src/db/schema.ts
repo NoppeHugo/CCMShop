@@ -266,7 +266,9 @@ export const commandes = sqliteTable(
     stripeSession: text("stripe_session").unique(),
     stripePaiement: text("stripe_paiement"),
 
+    /** Références Sendcloud : l'envoi sert à annuler, le colis à suivre. */
     envoiId: text("envoi_id"),
+    colisId: text("colis_id"),
     transporteur: text("transporteur"),
     numeroSuivi: text("numero_suivi"),
     lienSuivi: text("lien_suivi"),
@@ -283,7 +285,7 @@ export const commandes = sqliteTable(
   (t) => [
     index("commandes_statut").on(t.statut, t.payeeLe),
     index("commandes_email").on(t.email),
-    index("commandes_envoi").on(t.envoiId),
+    index("commandes_colis").on(t.colisId),
   ],
 );
 
@@ -420,6 +422,8 @@ export const courriels = sqliteTable(
     texte: text("texte").notNull(),
     commandeId: integer("commande_id").references(() => commandes.id, { onDelete: "set null" }),
     factureId: integer("facture_id").references(() => factures.id, { onDelete: "set null" }),
+    /** Lien « ne plus m'écrire » : les messageries en font un bouton. */
+    desinscription: text("desinscription"),
     statut: text("statut", { enum: ["a_envoyer", "envoye", "echec"] }).notNull().default("a_envoyer"),
     essais: integer("essais").notNull().default(0),
     prochainEssaiLe: date("prochain_essai_le").notNull().default(maintenant),

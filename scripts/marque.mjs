@@ -235,6 +235,37 @@ export function potMini() {
   ].join("");
 }
 
+/**
+ * La nappe : une bande de vichy au bord cranté qui ondule à peine, faite pour se répéter à l'infini
+ * vers la droite. Le même tissu que sur le pot, posé en haut des pages et des mails.
+ */
+export function nappe({ largeur = 480, hauteur = 132, maille = 12, vague = 3.5, cran = 11 } = {}) {
+  const bas = hauteur - cran - vague - 5;
+  const dents = largeur / (maille * 2);
+  const onde = (x) => bas + vague * Math.sin((x / largeur) * Math.PI * 2);
+  const bord = [];
+  for (let i = -1; i <= dents * 2 + 1; i++) {
+    const x = i * maille;
+    bord.push(`${n(x)} ${n(onde(x) + (i % 2 === 0 ? 0 : cran))}`);
+  }
+  const trait = `M${bord.join("L")}`;
+  const cases = [];
+  // Mêmes règles que sur le logo : deux fils foncés, deux fils clairs, le rouge entre les deux.
+  for (let y = 0, j = 0; y < hauteur; y += maille, j++)
+    for (let i = 0; i < largeur / maille; i++)
+      if (i % 2 === j % 2) cases.push(`<path fill="${i % 2 ? P.mirabelle : P.fraiseFonce}" d="M${i * maille} ${y}h${maille}v${maille}h-${maille}z"/>`);
+  const plis = [[86, 22], [203, 15], [338, 24], [427, 14]]
+    .map(([x, l]) => `<path d="M${x} ${n(onde(x) - l - 4)}q-3 ${n(l * 0.5)} -7 ${l}"/>`)
+    .join("");
+  return (
+    `<defs><clipPath id="t"><path d="${trait}V-9H-${maille}Z"/></clipPath></defs>` +
+    `<path d="${trait}" fill="none" stroke="${P.mure}" stroke-width="6" stroke-linejoin="round" transform="translate(1 2.5)"/>` +
+    `<g clip-path="url(#t)"><rect width="${largeur}" height="${hauteur}" fill="${P.fraise}"/>${cases.join("")}</g>` +
+    `<path d="${trait}" fill="none" stroke="${P.mure}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    `<g fill="none" stroke="${P.mure}" stroke-width="2.2" stroke-linecap="round">${plis}</g>`
+  );
+}
+
 const svg = (contenu, boite, attrs = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${boite}" ${attrs}>${contenu}</svg>`;
 
@@ -249,6 +280,8 @@ if (process.argv[1] === import.meta.filename) {
   ecrire("pot-mini.svg", svg(`<title>Colliers-Colliers Maison</title>${potMini()}`, "0 0 64 64"));
   fs.writeFileSync(path.join(RACINE, "src/app/icon.svg"), svg(potMini(), "0 0 64 64"));
 
+  ecrire("nappe.svg", svg(nappe(), "0 0 480 132", 'width="480" height="132"'));
+
   const icone = (taille, fond, marge) =>
     sharp(Buffer.from(svg(`${fond ? `<rect width="1000" height="1000" fill="${fond}"/>` : ""}<g transform="translate(${500 - 500 * marge} ${500 - 525 * marge}) scale(${marge})">${pot({ texte: false })}</g>`, "0 0 1000 1000", `width="${taille}" height="${taille}"`)))
       .resize(taille, taille)
@@ -260,6 +293,13 @@ if (process.argv[1] === import.meta.filename) {
     icone(512, P.mirabelle, 0.82).toFile(path.join(SORTIE, "icone-512.png")),
     icone(512, P.mirabelle, 0.62).toFile(path.join(SORTIE, "icone-512-masque.png")),
     icone(180, P.mirabelle, 0.82).toFile(path.join(RACINE, "src/app/apple-icon.png")),
+    // Pour les mails : beaucoup de messageries n'affichent pas le SVG.
+    sharp(Buffer.from(svg(pot({ decoupe: true }), "14 8 972 1032", 'width="372" height="395"')))
+      .png({ palette: true, quality: 90 })
+      .toFile(path.join(SORTIE, "mail-pot.png")),
+    sharp(Buffer.from(svg(`${[0, 480, 960].map((x) => `<svg x="${x}" width="480" height="132">${nappe().replaceAll('"t"', `"t${x}"`).replaceAll("#t)", `#t${x})`)}</svg>`).join("")}`, "0 52 1200 80", 'width="1200" height="80"')))
+      .png({ palette: true })
+      .toFile(path.join(SORTIE, "mail-nappe.png")),
     // Pastille monochrome des notifications Android : seule la silhouette compte.
     sharp(Buffer.from(svg(`<path fill="#fff" d="${DOME}"/><path fill="#fff" d="${JUPE}"/><path fill="#fff" fill-rule="evenodd" d="${CORPS}${ETIQUETTE(0)}"/>`, "0 0 1000 1040", 'width="96" height="96"')))
       .png()

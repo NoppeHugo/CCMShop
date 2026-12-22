@@ -4,6 +4,7 @@
  */
 import type { Fourniture } from "@/metier/composition";
 import { clarte, eclaircir, foncer, melanger, PARFUMS } from "@/outils/couleur";
+import { echapper } from "@/outils/format";
 import type { Composition } from "@/outils/types";
 import { courbePlate, pointPlat, repartir } from "./courbes";
 
@@ -389,9 +390,6 @@ export function dessinerPiece(a: Apparence, { cle = "p", photo, marge = 0.16 }: 
   const cote = taille * (1 + marge * 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[-cote / 2, -cote / 2, cote, cote].map(n).join(" ")}">${contenu}</svg>`;
 }
-
-export const echapper = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Adresse utilisable dans une balise image. */
 export const enAdresse = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;

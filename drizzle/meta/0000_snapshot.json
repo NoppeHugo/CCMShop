@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5a2c9d7a-8a60-4140-9aca-e622a370f0fa",
+  "id": "e619723d-42ad-41a0-99e7-dca779f7d0df",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "abonnements_push": {
@@ -768,6 +768,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "colis_id": {
+          "name": "colis_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "transporteur": {
           "name": "transporteur",
           "type": "text",
@@ -884,10 +891,10 @@
           ],
           "isUnique": false
         },
-        "commandes_envoi": {
-          "name": "commandes_envoi",
+        "commandes_colis": {
+          "name": "commandes_colis",
           "columns": [
-            "envoi_id"
+            "colis_id"
           ],
           "isUnique": false
         }
@@ -966,6 +973,13 @@
         "facture_id": {
           "name": "facture_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "desinscription": {
+          "name": "desinscription",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

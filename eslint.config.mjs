@@ -11,6 +11,8 @@ export default defineConfig([
       "@next/next/no-img-element": "off",
       // Les textes sont en français : les apostrophes sont partout et ne posent aucun problème.
       "react/no-unescaped-entities": "off",
+      // Un nom qui commence par « _ » est écarté volontairement.
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "donnees/**", "public/sw.js"]),

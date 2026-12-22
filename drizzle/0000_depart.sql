@@ -106,6 +106,7 @@ CREATE TABLE `commandes` (
 	`stripe_session` text,
 	`stripe_paiement` text,
 	`envoi_id` text,
+	`colis_id` text,
 	`transporteur` text,
 	`numero_suivi` text,
 	`lien_suivi` text,
@@ -125,7 +126,7 @@ CREATE UNIQUE INDEX `commandes_jeton_unique` ON `commandes` (`jeton`);--> statem
 CREATE UNIQUE INDEX `commandes_stripe_session_unique` ON `commandes` (`stripe_session`);--> statement-breakpoint
 CREATE INDEX `commandes_statut` ON `commandes` (`statut`,`payee_le`);--> statement-breakpoint
 CREATE INDEX `commandes_email` ON `commandes` (`email`);--> statement-breakpoint
-CREATE INDEX `commandes_envoi` ON `commandes` (`envoi_id`);--> statement-breakpoint
+CREATE INDEX `commandes_colis` ON `commandes` (`colis_id`);--> statement-breakpoint
 CREATE TABLE `courriels` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`destinataire` text NOT NULL,
@@ -135,6 +136,7 @@ CREATE TABLE `courriels` (
 	`texte` text NOT NULL,
 	`commande_id` integer,
 	`facture_id` integer,
+	`desinscription` text,
 	`statut` text DEFAULT 'a_envoyer' NOT NULL,
 	`essais` integer DEFAULT 0 NOT NULL,
 	`prochain_essai_le` integer DEFAULT (unixepoch()) NOT NULL,

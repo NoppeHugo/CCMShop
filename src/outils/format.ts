@@ -86,3 +86,11 @@ export const NOMS_PAYS: Record<string, string> = {
   LU: "Luxembourg",
   NL: "Pays-Bas",
 };
+
+/** Un texte venu de l'extérieur, prêt à entrer dans du HTML ou du SVG. */
+export const echapper = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** « Anne, Paul et Zoé » */
+export const enumerer = (mots: string[]) =>
+  mots.length < 2 ? (mots[0] ?? "") : `${mots.slice(0, -1).join(", ")} et ${mots.at(-1)}`;

@@ -1,0 +1,400 @@
+import "server-only";
+import type { Campagne } from "@/metier/campagnes";
+import { decrireRemise } from "@/metier/campagnes";
+import type { StockBas } from "@/metier/catalogue";
+import type { CommandeComplete, Ligne } from "@/metier/commandes";
+import { lignesAdresse, lignesRelais, type Facture } from "@/metier/factures";
+import { lireReglages } from "@/metier/reglages";
+import { DELAI_RETRACTATION_JOURS, jetonDeRefus, type Abonne, type Message, type Rappel, type Retractation } from "@/metier/relations";
+import { dateHeure, dateLongue, pluriel, prix, prixExact } from "@/outils/format";
+import { cheminPartage } from "@/outils/photo";
+import { lienAbsolu } from "@/outils/site";
+import type { DetailsCreation } from "@/outils/types";
+import { adressesAtelier, mettreEnFile } from "./file";
+import { composer, type Bloc, type Pied } from "./gabarit";
+
+const lienCommande = (c: { jeton: string }) => lienAbsolu(`/commande/${c.jeton}`);
+const lienDesinscription = (jeton: string) => lienAbsolu(`/desinscription/${jeton}`);
+
+function pied(desinscription?: string): Pied {
+  const { entreprise: e } = lireReglages();
+  return {
+    lignes: [
+      `${e.nom}, ${e.gerante}`,
+      [e.rue, `${e.codePostal} ${e.ville}`].filter((l) => l.trim()).join(", "),
+      ...(e.bce ? [`TVA BE ${e.bce}`] : []),
+    ],
+    desinscription,
+  };
+}
+
+const PIED_ATELIER = { lignes: ["Message automatique de votre boutique."] };
+
+/** « 3 × Rouge, 1 × Nacre » : l'ordre exact des perles, de gauche à droite. */
+export const decrireSuite = (d: DetailsCreation) => d.suite.map((s) => `${s.nombre} × ${s.nom}`).join(", ");
+
+const articles = (lignes: Ligne[], { recette = false } = {}) => ({
+  articles: lignes.map((l) => ({
+    nom: l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom,
+    detail:
+      recette && l.details
+        ? `Fil : ${l.details.fil}\nFermoir : ${l.details.fermoir}${l.details.pendentif ? `\nPendentif : ${l.details.pendentif}` : ""}\nDe gauche à droite : ${decrireSuite(l.details)}`
+        : undefined,
+    montant: prix(l.prixCents * l.quantite),
+    photo: l.photo ? lienAbsolu(cheminPartage(l.photo)) : null,
+  })),
+});
+
+const totaux = (c: CommandeComplete) => ({
+  totaux: [
+    ...(c.remiseCents > 0 ? [{ libelle: `Remise ${c.code ?? ""}`.trim(), montant: `−${prix(c.remiseCents)}` }] : []),
+    ...(c.emballageCents > 0 ? [{ libelle: "Emballage cadeau", montant: prix(c.emballageCents) }] : []),
+    { libelle: c.modeLivraison === "retrait" ? "Retrait à l'atelier" : "Livraison", montant: c.livraisonCents ? prix(c.livraisonCents) : "offerte" },
+    { libelle: "Total", montant: prixExact(c.totalCents), fort: true },
+    { libelle: `dont TVA ${c.tauxTva / 100} %`, montant: prixExact(c.tvaCents) },
+  ],
+});
+
+function blocLivraison(c: CommandeComplete): Bloc {
+  if (c.modeLivraison === "retrait") return { encadre: "À retirer à l'atelier", lignes: [lireReglages().livraison.retraitTexte] };
+  if (c.modeLivraison === "relais") return { encadre: `En point relais (${c.relais?.transporteur ?? ""})`, lignes: lignesRelais(c.relais) };
+  return { encadre: "Livraison à", lignes: [`${c.prenom} ${c.nom}`, ...lignesAdresse(c.adresse)] };
+}
+
+/* ---------- Pour les clients ---------- */
+
+export function mailConfirmation(c: CommandeComplete) {
+  const r = lireReglages();
+  const facture = c.factures.find((f) => f.type === "facture");
+  const surMesure = c.lignes.some((l) => l.genre === "creation");
+  mettreEnFile(
+    c.email,
+    composer({
+      sujet: `Commande n° ${c.numero} bien reçue`,
+      titre: `Merci ${c.prenom} !`,
+      apercu: `Sylvie prépare votre commande n° ${c.numero}.`,
+      blocs: [
+        {
+          p: r.boutique.vacances
+            ? r.boutique.vacancesMessage
+            : `Votre commande n° ${c.numero} est arrivée à l'atelier. ${surMesure ? "Sylvie monte votre collier, puis" : "Sylvie l'emballe et"} ${c.modeLivraison === "retrait" ? "vous écrit dès qu'elle est prête" : "l'envoie"}, en général sous ${pluriel(r.boutique.delaiJours, "jour ouvrable", "jours ouvrables")}.`,
+        },
+        articles(c.lignes),
+        totaux(c),
+        blocLivraison(c),
+        ...(c.messageCadeau ? [{ sousTitre: "Votre mot, recopié à la main" }, { citation: c.messageCadeau }] : []),
+        { bouton: "Suivre ma commande", lien: lienCommande(c) },
+        ...(facture ? [{ p: "Votre facture est jointe à ce mail." }] : []),
+        {
+          petit: `Vous changez d'avis ? Vous avez ${DELAI_RETRACTATION_JOURS} jours après la réception pour vous rétracter, sans donner de raison : ${lienAbsolu("/retractation")}. Les conditions de vente sont ici : ${lienAbsolu("/conditions")}`,
+        },
+        ...(r.marketing.merciActif ? [{ petit: `Sylvie vous écrira une dernière fois, une dizaine de jours après la livraison, avec un petit cadeau. Si vous n'en voulez pas : ${lienDesinscription(jetonDeRefus(c.email).jeton)}` }] : []),
+      ],
+      pied: pied(),
+    }),
+    { commandeId: c.id, factureId: facture?.id },
+  );
+}
+
+export function mailExpedition(c: CommandeComplete) {
+  mettreEnFile(
+    c.email,
+    composer({
+      sujet: `Votre colis est parti (commande n° ${c.numero})`,
+      titre: "C'est parti !",
+      apercu: c.modeLivraison === "relais" ? "Il vous attend bientôt au point relais." : "Il arrive bientôt chez vous.",
+      blocs: [
+        { p: `Bonjour ${c.prenom}, votre commande n° ${c.numero} vient de quitter l'atelier.` },
+        blocLivraison(c),
+        ...(c.numeroSuivi ? [{ p: `Numéro de suivi${c.transporteur ? ` (${c.transporteur})` : ""} : ${c.numeroSuivi}` }] : []),
+        c.lienSuivi ? { bouton: "Suivre le colis", lien: c.lienSuivi } : { bouton: "Voir ma commande", lien: lienCommande(c) },
+        { p: "Un collier se garde longtemps s'il évite l'eau, le parfum et les nœuds. Le mieux : le poser à plat ou le suspendre." },
+      ],
+      pied: pied(),
+    }),
+    { commandeId: c.id },
+  );
+}
+
+export function mailPrete(c: CommandeComplete) {
+  const { livraison, entreprise } = lireReglages();
+  mettreEnFile(
+    c.email,
+    composer({
+      sujet: `Votre commande n° ${c.numero} vous attend`,
+      titre: "C'est prêt !",
+      apercu: "Vous pouvez passer la chercher.",
+      blocs: [
+        { p: `Bonjour ${c.prenom}, votre commande n° ${c.numero} est prête.` },
+        { encadre: "Pour venir la chercher", lignes: [livraison.retraitTexte, ...(entreprise.telephone ? [`Téléphone : ${entreprise.telephone}`] : [])] },
+        { p: "Répondez à ce mail pour convenir d'un moment avec Sylvie." },
+        { bouton: "Voir ma commande", lien: lienCommande(c) },
+      ],
+      pied: pied(),
+    }),
+    { commandeId: c.id },
+  );
+}
+
+export function mailRemboursement(c: CommandeComplete, montantCents: number, note: Facture | null) {
+  mettreEnFile(
+    c.email,
+    composer({
+      sujet: `Remboursement de ${prix(montantCents)} (commande n° ${c.numero})`,
+      titre: "Votre remboursement est parti",
+      apercu: `${prix(montantCents)} repartent vers votre moyen de paiement.`,
+      blocs: [
+        { p: `Bonjour ${c.prenom}, nous venons de vous rembourser ${prixExact(montantCents)} pour la commande n° ${c.numero}. L'argent revient sur le moyen de paiement utilisé à l'achat, en général sous cinq à dix jours ouvrables.` },
+        ...(note ? [{ p: `La note de crédit ${note.numero} est jointe à ce mail.` }] : []),
+        { bouton: "Voir ma commande", lien: lienCommande(c) },
+      ],
+      pied: pied(),
+    }),
+    { commandeId: c.id, factureId: note?.id },
+  );
+}
+
+/** Accusé de réception prévu par la loi : contenu, date et heure de la rétractation. */
+export function mailAccuseRetractation(r: Retractation, c: CommandeComplete) {
+  const { entreprise: e } = lireReglages();
+  mettreEnFile(
+    r.email,
+    composer({
+      sujet: `Rétractation enregistrée (commande n° ${c.numero})`,
+      titre: "Votre rétractation est enregistrée",
+      apercu: `Reçue le ${dateHeure(r.recueLe)}.`,
+      blocs: [
+        { p: `Bonjour ${r.nom}, nous confirmons la réception de votre rétractation pour la commande n° ${c.numero}, le ${dateHeure(r.recueLe)} (heure de Bruxelles).` },
+        { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
+        ...(["payee", "prete"].includes(c.statut)
+          ? [{ p: "Le colis n'est pas encore parti : vous n'avez rien à renvoyer." }]
+          : [
+              { p: "Renvoyez les articles dans les 14 jours, bien protégés, à cette adresse :" },
+              { encadre: e.nom, lignes: [e.gerante, e.rue, `${e.codePostal} ${e.ville}`, "Belgique"].filter((l) => l.trim()) },
+              { p: "Les frais de retour sont à votre charge." },
+            ]),
+        { p: "Le remboursement part dans les 14 jours, frais de livraison standard compris si vous rendez toute la commande. Nous pouvons attendre d'avoir reçu les articles, ou la preuve de leur envoi." },
+      ],
+      pied: pied(),
+    }),
+    { commandeId: c.id },
+  );
+}
+
+export function mailMerci(c: CommandeComplete, campagne: Campagne | null) {
+  const { jeton } = jetonDeRefus(c.email);
+  mettreEnFile(
+    c.email,
+    composer({
+      sujet: "Il vous va bien ?",
+      titre: `Alors ${c.prenom}, il vous va bien ?`,
+      apercu: campagne ? `${decrireRemise(campagne)} sur la prochaine commande.` : "Un mot de Sylvie.",
+      blocs: [
+        { p: "Votre collier est arrivé il y a quelques jours. S'il vous plaît, dites-le à Sylvie en répondant à ce mail, ça lui fait toujours plaisir. S'il y a le moindre souci, dites-le aussi : elle répare." },
+        ...(campagne
+          ? [
+              {
+                code: campagne.code,
+                offre: decrireRemise(campagne),
+                note: ["Sur votre prochaine commande", campagne.finLe ? `jusqu'au ${dateLongue(campagne.finLe)}` : ""].filter(Boolean).join(", "),
+              },
+              { bouton: "Choisir le prochain", lien: lienAbsolu(`/c/${campagne.slug}`) },
+            ]
+          : [{ bouton: "Voir les nouveaux colliers", lien: lienAbsolu("/boutique") }]),
+        { p: "C'était pour offrir ? Notez la date du prochain anniversaire, on vous le rappellera deux semaines avant." },
+        { petit: `Pense-bête cadeau : ${lienAbsolu("/cadeaux")}` },
+      ],
+      pied: pied(lienDesinscription(jeton)),
+    }),
+    { commandeId: c.id, desinscription: lienDesinscription(jeton) },
+  );
+}
+
+export function mailRappelInscrit(r: Rappel) {
+  const lien = lienAbsolu(`/cadeaux/${r.jeton}`);
+  mettreEnFile(
+    r.email,
+    composer({
+      sujet: `C'est noté : ${r.occasion} de ${r.pourQui}`,
+      titre: "C'est noté !",
+      apercu: "On vous écrira deux semaines avant.",
+      blocs: [
+        { p: `On vous écrira deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}, chaque année. Votre adresse ne sert à rien d'autre.` },
+        { p: "Vous n'avez rien demandé, ou vous changez d'avis ? Un clic suffit pour l'effacer :" },
+        { bouton: "Effacer ce rappel", lien },
+      ],
+      pied: pied(),
+    }),
+  );
+}
+
+export function mailRappelCadeau(r: Rappel, date: string) {
+  const lien = lienAbsolu(`/cadeaux/${r.jeton}`);
+  mettreEnFile(
+    r.email,
+    composer({
+      sujet: `Dans deux semaines : ${r.occasion} de ${r.pourQui}`,
+      titre: `${r.pourQui}, c'est bientôt`,
+      apercu: `${r.occasion}, le ${dateLongue(date)}.`,
+      blocs: [
+        { p: `Vous nous aviez demandé de vous le rappeler : ${r.occasion.toLowerCase()} de ${r.pourQui}, c'est le ${dateLongue(date)}.` },
+        { p: "En commandant cette semaine, le collier arrive à temps, avec un mot écrit à la main si vous voulez." },
+        { bouton: "Voir les colliers", lien: lienAbsolu("/boutique") },
+        { bouton: "Composer le collier moi-même", lien: lienAbsolu("/composer") },
+      ],
+      pied: pied(lien),
+    }),
+    { desinscription: lien },
+  );
+}
+
+export function mailBienvenueAbonne(a: Abonne) {
+  mettreEnFile(
+    a.email,
+    composer({
+      sujet: "Bienvenue à l'atelier",
+      titre: "Bienvenue à l'atelier",
+      apercu: "Quelques mails par an, pas plus.",
+      blocs: [
+        { p: "Vous recevrez les nouveaux colliers et les dates des marchés, quelques fois par an." },
+        { bouton: "Voir la boutique", lien: lienAbsolu("/boutique") },
+        { petit: "Vous n'avez rien demandé ? Le lien « Ne plus recevoir ces mails » est juste en dessous." },
+      ],
+      pied: pied(lienDesinscription(a.jeton)),
+    }),
+    { desinscription: lienDesinscription(a.jeton) },
+  );
+}
+
+export type Nouvelle = { sujet: string; titre: string; texte: string; bouton: string; lien: string };
+
+export function mailNouvelle(n: Nouvelle, a: Pick<Abonne, "email" | "jeton">) {
+  mettreEnFile(
+    a.email,
+    composer({
+      sujet: n.sujet,
+      titre: n.titre,
+      apercu: n.texte.split("\n")[0]!.slice(0, 120),
+      blocs: [
+        ...n.texte.split(/\n{2,}/).filter((p) => p.trim()).map((p) => ({ p: p.trim() })),
+        ...(n.bouton && n.lien ? [{ bouton: n.bouton, lien: n.lien.startsWith("/") ? lienAbsolu(n.lien) : n.lien }] : []),
+      ],
+      pied: pied(lienDesinscription(a.jeton)),
+    }),
+    { desinscription: lienDesinscription(a.jeton) },
+  );
+}
+
+/* ---------- Pour l'atelier ---------- */
+
+export function mailNouvelleCommande(c: CommandeComplete) {
+  const pieces = c.lignes.reduce((s, l) => s + l.quantite, 0);
+  mettreEnFile(
+    adressesAtelier(),
+    composer({
+      sujet: `Commande n° ${c.numero} : ${pluriel(pieces, "article")}, ${prix(c.totalCents)}`,
+      titre: "Une nouvelle commande !",
+      apercu: `${c.prenom} ${c.nom}, ${c.lignes.map((l) => l.nom).join(", ")}`,
+      blocs: [
+        { p: `${c.prenom} ${c.nom} vient de commander pour ${prix(c.totalCents)}. C'est payé, vous pouvez préparer.` },
+        articles(c.lignes, { recette: true }),
+        ...(c.emballageCadeau ? [{ encadre: "Emballage cadeau", lignes: ["À emballer. Ne pas glisser la facture dans le colis."] }] : []),
+        ...(c.messageCadeau ? [{ sousTitre: "Mot à recopier" }, { citation: c.messageCadeau }] : []),
+        ...(c.noteClient ? [{ sousTitre: "Message du client" }, { citation: c.noteClient }] : []),
+        blocLivraison(c),
+        { bouton: "Ouvrir la commande", lien: lienAbsolu(`/admin/commandes/${c.id}`) },
+        { petit: `Mail : ${c.email}${c.telephone ? `\nTéléphone : ${c.telephone}` : ""}` },
+      ],
+      pied: PIED_ATELIER,
+    }),
+    { commandeId: c.id, repondreA: c.email },
+  );
+}
+
+export function mailNouveauMessage(m: Message) {
+  mettreEnFile(
+    adressesAtelier(),
+    composer({
+      sujet: `Message de ${m.nom} : ${m.sujet}`,
+      titre: `${m.nom} vous écrit`,
+      apercu: m.message.slice(0, 120),
+      blocs: [
+        { sousTitre: m.sujet },
+        { citation: m.message },
+        { p: `Répondez simplement à ce mail : votre réponse part chez ${m.nom} (${m.email}).` },
+      ],
+      pied: PIED_ATELIER,
+    }),
+    { repondreA: m.email },
+  );
+}
+
+export function mailRetractationRecue(r: Retractation, c: CommandeComplete) {
+  mettreEnFile(
+    adressesAtelier(),
+    composer({
+      sujet: `Rétractation sur la commande n° ${c.numero}`,
+      titre: "Un client change d'avis",
+      apercu: `Commande n° ${c.numero}, à rembourser dans les 14 jours.`,
+      blocs: [
+        { p: `${r.nom} s'est rétracté le ${dateHeure(r.recueLe)} pour la commande n° ${c.numero}. L'accusé de réception lui a été envoyé.` },
+        { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
+        ...(r.motif ? [{ sousTitre: "Sa raison" }, { citation: r.motif }] : []),
+        { p: "Vous avez 14 jours pour rembourser. Vous pouvez attendre le retour du colis, ou la preuve de son envoi." },
+        { bouton: "Ouvrir la commande", lien: lienAbsolu(`/admin/commandes/${c.id}`) },
+      ],
+      pied: PIED_ATELIER,
+    }),
+    { commandeId: c.id, repondreA: r.email },
+  );
+}
+
+export function mailStockBas(liste: StockBas[]) {
+  mettreEnFile(
+    adressesAtelier(),
+    composer({
+      sujet: `Stock : ${pluriel(liste.length, "chose")} à regarder`,
+      titre: "Il en reste peu",
+      apercu: liste.slice(0, 4).map((l) => l.nom).join(", "),
+      blocs: [
+        { articles: liste.slice(0, 30).map((l) => ({ nom: l.nom, detail: l.detail || undefined, montant: l.unite === "cm" ? `${l.reste} cm` : String(l.reste) })) },
+        { bouton: "Voir le stock", lien: lienAbsolu("/admin/stock") },
+      ],
+      pied: PIED_ATELIER,
+    }),
+  );
+}
+
+export function mailInvitation(compte: { email: string; nom: string }, lien: string) {
+  mettreEnFile(
+    compte.email,
+    composer({
+      sujet: "Votre accès à la boutique",
+      titre: `Bonjour ${compte.nom}`,
+      apercu: "Choisissez votre mot de passe.",
+      blocs: [
+        { p: "Voici votre accès à l'espace de gestion de la boutique. Choisissez un mot de passe, puis installez l'application sur votre téléphone : tout est expliqué à l'écran." },
+        { bouton: "Choisir mon mot de passe", lien },
+        { petit: "Ce lien sert une seule fois. Ne le transférez à personne." },
+      ],
+      pied: PIED_ATELIER,
+    }),
+  );
+}
+
+export function mailMotDePasseOublie(compte: { email: string; nom: string }, lien: string) {
+  mettreEnFile(
+    compte.email,
+    composer({
+      sujet: "Choisir un nouveau mot de passe",
+      titre: "Un nouveau mot de passe",
+      apercu: "Le lien est valable deux heures.",
+      blocs: [
+        { p: `Bonjour ${compte.nom}, vous avez demandé à changer votre mot de passe.` },
+        { bouton: "Choisir un mot de passe", lien },
+        { petit: "Ce lien est valable deux heures. Si vous n'avez rien demandé, ne faites rien : votre mot de passe actuel reste le bon." },
+      ],
+      pied: PIED_ATELIER,
+    }),
+  );
+}
