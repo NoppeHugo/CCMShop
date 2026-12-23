@@ -323,12 +323,12 @@ export async function lireEtiquette(c: Pick<Commande, "id" | "etiquette" | "coli
   return pdf;
 }
 
-export const jeterEtiquette = (c: Pick<Commande, "id">) => fs.rm(path.join(dossierEtiquettes(), fichierEtiquette(c)), { force: true });
+export const effacerFichierEtiquette = (c: Pick<Commande, "id">) => fs.rm(path.join(dossierEtiquettes(), fichierEtiquette(c)), { force: true });
 
 /** Annule l'étiquette, tant que le transporteur n'a pas pris le colis. */
 export async function annulerEtiquette(c: Pick<Commande, "id" | "envoiId">) {
   if (c.envoiId) await appeler(`/shipments/${encodeURIComponent(c.envoiId)}/cancel`, { methode: "POST" });
-  await jeterEtiquette(c);
+  await effacerFichierEtiquette(c);
   bd()
     .update(t.commandes)
     .set({ envoiId: null, colisId: null, transporteur: null, numeroSuivi: null, lienSuivi: null, etiquette: null, essaiEnvoi: unDePlus })

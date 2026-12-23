@@ -13,7 +13,9 @@ export default defineConfig([
       "react/no-unescaped-entities": "off",
       // Un nom qui commence par « _ » est écarté volontairement.
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
+      "no-restricted-imports": ["error", { paths: [{ name: "zod", importNames: ["z"], message: "Importez z depuis @/outils/zod : ses réponses par défaut sont en français." }] }],
     },
   },
+  { files: ["src/outils/zod.ts"], rules: { "no-restricted-imports": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "donnees/**", "public/sw.js"]),
 ]);

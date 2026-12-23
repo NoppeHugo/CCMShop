@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/outils/zod";
 
 /** On nettoie avant de vérifier : le clavier du téléphone ajoute souvent une espace ou une majuscule. */
 export const champEmail = z

@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, lt, min, notInArray, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { jetonAleatoire } from "@/securite/jetons";
 import type { Composition } from "@/outils/types";

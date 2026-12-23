@@ -1,6 +1,6 @@
 import "server-only";
 import { and, count, desc, eq, inArray, ne, sql, sum } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t, type Lien } from "@/db";
 import { GENRES_CODE, SUPPORTS } from "@/db/schema";
 import { dateLongue, enFrancais, finDuJour, jourCivil, lirePrix, minuit, prix } from "@/outils/format";

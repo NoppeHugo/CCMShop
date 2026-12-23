@@ -4,6 +4,7 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import { startTransition, useEffect, useState, useTransition } from "react";
 import type { Retour } from "@/actions/gestion/commun";
 import { annoncer } from "@/ui/Bulle";
+import { pageDepassee } from "@/ui/miseAJour";
 
 /** Une action qui ne répond pas (réseau coupé, serveur qui redémarre) devient une réponse qu'on peut lire. */
 export async function tenter(travail: () => Promise<Retour>): Promise<Retour> {
@@ -11,13 +12,17 @@ export async function tenter(travail: () => Promise<Retour>): Promise<Retour> {
     return await travail();
   } catch (e) {
     unstable_rethrow(e);
+    if (pageDepassee(e)) {
+      setTimeout(() => location.reload(), 2500);
+      return { ok: false, message: "La boutique vient d’être mise à jour. La page se recharge, refaites ce geste juste après." };
+    }
     return { ok: false, message: "La boutique ne répond pas. Vérifiez le réseau, puis réessayez." };
   }
 }
 
 /**
  * Lance une action de gestion et raconte la suite : une bulle avec la réponse,
- * les champs à corriger, ou la page suivante.
+ * les champs à corriger, ou la page suivante. `signaler` montre un champ à corriger sans rien envoyer.
  */
 export function useAction<A extends unknown[]>(action: (...a: A) => Promise<Retour>, { suite }: { suite?: (r: Extract<Retour, { ok: true }>) => void } = {}) {
   const [enCours, commencer] = useTransition();
@@ -44,7 +49,7 @@ export function useAction<A extends unknown[]>(action: (...a: A) => Promise<Reto
         if (r.vers) routeur.push(r.vers);
       });
     });
-  return { lancer, enCours, champs };
+  return { lancer, enCours, champs, signaler: setChamps };
 }
 
 /** Pour un formulaire : envoie les champs sans vider la page, même si une réponse est à corriger. */

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { fixerStock } from "@/metier/stock";
 import { lireCorps, reponseJson } from "@/outils/requetes";

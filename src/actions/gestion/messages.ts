@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { marquerLu, supprimerMessage } from "@/metier/relations";
 import { gerer } from "./commun";
 

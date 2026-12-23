@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { panierPublic, schemaArticles, schemaPays } from "@/metier/panier";
 import { lireCorps, reponseJson, TROP_DE_DEMANDES } from "@/outils/requetes";
 import { adresseIp, autoriser, MINUTE } from "@/securite/limites";

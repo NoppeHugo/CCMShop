@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t, type Lien } from "@/db";
 import { pluriel } from "@/outils/format";
 import type { DetailsCreation } from "@/outils/types";

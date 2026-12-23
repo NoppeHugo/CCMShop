@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { generateVAPIDKeys, sendNotification } from "web-push";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { lireReglages } from "@/metier/reglages";
 import { dossierDonnees } from "@/outils/chemins";

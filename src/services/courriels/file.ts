@@ -10,6 +10,7 @@ import { dossierDonnees } from "@/outils/chemins";
 import { nomDomaine } from "@/outils/site";
 import { pdfConditions } from "../documents/conditions";
 import { pdfFacture } from "../documents/facture";
+import { modeDemonstration } from "../paiement";
 import type { Courriel } from "./gabarit";
 
 type EnAttente = typeof t.courriels.$inferSelect;
@@ -76,7 +77,7 @@ async function piecesJointes(factureId: number | null) {
   return f.type === "facture" ? [pdf(`facture-${f.numero}`, await pdfFacture(f)), pdf("conditions-de-vente", await pdfConditions())] : [pdf(`note-de-credit-${f.numero}`, await pdfFacture(f))];
 }
 
-/** Sans serveur de mail, en développement : le mail devient un fichier qu'on peut ouvrir. */
+/** Sans serveur de mail, en développement ou en démonstration : le mail devient un fichier qu'on peut ouvrir. */
 async function deposer(c: EnAttente) {
   const dossier = path.join(dossierDonnees(), "courriels");
   await fs.mkdir(dossier, { recursive: true });
@@ -87,7 +88,8 @@ async function deposer(c: EnAttente) {
 
 async function envoyer(c: EnAttente) {
   if (!smtpRegle()) {
-    if (process.env.NODE_ENV === "production" && process.env.PAIEMENT_DEMO !== "1") throw new Error("Aucun serveur de mail n’est réglé (SMTP_HOTE).");
+    // Dès que Stripe est branché, un mail attend son serveur au lieu de finir dans un fichier que personne ne lit.
+    if (process.env.NODE_ENV === "production" && !modeDemonstration()) throw new Error("Aucun serveur de mail n’est réglé (SMTP_HOTE).");
     return deposer(c);
   }
   await transport().sendMail({

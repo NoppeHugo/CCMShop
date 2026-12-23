@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dateHeureComplete, dateLongue, decalerJour, enFrancais, finDuJour, jourAnnuel, jourCivil, minuit, nommer, periode, pluriel, prix, quantiteDe } from "@/outils/format";
 import { decrireConditions, decrireRemise } from "@/outils/offre";
+import { z } from "@/outils/zod";
 
 describe("dates, à Bruxelles", () => {
   it("lit un jour civil et un instant complet", () => {
@@ -71,5 +72,18 @@ describe("textes", () => {
     expect(decrireConditions({ unParClient: true, finLe: new Date("2027-01-31T22:59:59Z"), minimumCents: 3000 })).toBe("Une fois par personne, jusqu’au 31 janvier 2027, dès 30\u00a0€ d’achat.");
     expect(decrireConditions({ unParClient: true, finLe: "2027-01-31T22:59:59.000Z", minimumCents: 0 })).toBe("Une fois par personne, jusqu’au 31 janvier 2027.");
     expect(decrireConditions({ unParClient: false, finLe: null, minimumCents: 0 })).toBe("");
+  });
+});
+
+describe("contrôles des formulaires", () => {
+  const dire = (schema: z.ZodType, valeur: unknown) => schema.safeParse(valeur).error?.issues[0]?.message;
+
+  it("répondent en français, même quand aucune phrase n'est prévue", () => {
+    expect(dire(z.string().min(1), "")).toBe("À remplir.");
+    expect(dire(z.object({ nom: z.string() }), {})).toBe("À remplir.");
+    expect(dire(z.string().max(3), "abcd")).toBe("3 signes au maximum.");
+    expect(dire(z.number().max(5), 9)).toBe("Pas plus de 5.");
+    expect(dire(z.number(), "neuf")).toBe("Cette valeur ne convient pas.");
+    expect(dire(z.string().min(1, "Votre nom"), "")).toBe("Votre nom");
   });
 });

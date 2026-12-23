@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { STATUTS_BIJOU } from "@/db/schema";
 import { changerStatutBijou, copierBijou, enregistrerBijou, rangerRayons, renommerRayon, schemaBijou, supprimerBijou, supprimerRayon, ajouterRayon, type SaisieBijou, type StatutBijou } from "@/metier/bijoux";
 import { bijouParId } from "@/metier/catalogue";

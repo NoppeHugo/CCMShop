@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { enregistrerFourniture, fournitureParId, schemaFourniture, supprimerFourniture, utiliseeDansUnCollier, type SaisieFourniture } from "@/metier/fournitures";
 import { gerer, refus, Souci, verifier } from "./commun";
 

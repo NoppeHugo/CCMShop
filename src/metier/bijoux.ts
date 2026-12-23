@@ -1,6 +1,6 @@
 import "server-only";
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t, type Transaction } from "@/db";
 import type { STATUTS_BIJOU } from "@/db/schema";
 import { lirePrix, slugifier } from "@/outils/format";

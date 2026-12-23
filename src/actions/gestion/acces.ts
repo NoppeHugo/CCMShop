@@ -2,7 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { champEmail } from "@/outils/champs";
 import { choisirMotDePasse, compteParEmail, creerLien, inviter, retirerCompte, schemaMotDePasse, verifierConnexion } from "@/securite/comptes";

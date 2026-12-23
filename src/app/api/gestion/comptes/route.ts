@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { exporterCsv } from "@/metier/statistiques";
 import { fichier, reserve } from "@/securite/porte";
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { FINITIONS, FORMES, MOTIFS, TYPES_FOURNITURE } from "@/db/schema";
 import { champPrix, texte } from "./bijoux";

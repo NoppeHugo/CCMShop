@@ -1,10 +1,10 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { campagneParId, etatCampagne } from "@/metier/campagnes";
 import { bijouParId } from "@/metier/catalogue";
 import { abonneParId, abonner, abonnesActifs, noterNouvelle, refuserTout, schemaAbonne } from "@/metier/relations";
-import { DESTINATIONS, type SaisieNouvelle } from "@/outils/nouvelle";
+import { DESTINATIONS, manquesDeLettre, type SaisieNouvelle } from "@/outils/nouvelle";
 import { pluriel } from "@/outils/format";
 import { smtpRegle } from "@/services/courriels/file";
 import { mailNouvelle, type Nouvelle } from "@/services/courriels/messages";
@@ -13,13 +13,17 @@ import { gerer, refus, Souci, verifier } from "./commun";
 
 const numero = z.number().int().positive();
 
-const schemaNouvelle = z.object({
-  sujet: z.string().trim().min(1, "Il faut un titre.").max(90, "90 signes au maximum."),
-  texte: z.string().trim().min(10, "Écrivez-leur quelques mots.").max(6000, "C’est trop long pour un mail."),
-  bijoux: z.array(numero).max(6),
-  campagneId: numero.nullable(),
-  bouton: z.enum(["boutique", "atelier", "marches", "aucun"]),
-});
+const schemaNouvelle = z
+  .object({
+    sujet: z.string().trim().max(90, "90 signes au maximum."),
+    texte: z.string().trim().max(6000, "C’est trop long pour un mail."),
+    bijoux: z.array(numero).max(6),
+    campagneId: numero.nullable(),
+    bouton: z.enum(["boutique", "atelier", "marches", "aucun"]),
+  })
+  .superRefine((v, ctx) => {
+    for (const [champ, message] of Object.entries(manquesDeLettre(v))) ctx.addIssue({ code: "custom", path: [champ], message });
+  });
 
 function preparer(v: z.output<typeof schemaNouvelle>): Nouvelle {
   if (!smtpRegle() && !modeDemonstration()) throw new Souci("Les mails ne sont pas encore branchés. Demandez à Hugo.");

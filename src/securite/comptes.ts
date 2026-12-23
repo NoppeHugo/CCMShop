@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, eq, gt, lt, ne } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { champEmail } from "@/outils/champs";
 import { adresseSite } from "@/outils/site";

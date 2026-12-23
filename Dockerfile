@@ -7,7 +7,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm run outils
+# La clé des boutons reste la même d'une construction à l'autre : une page ouverte pendant
+# une mise à jour continue de marcher. Le cache de Next raccourcit les constructions suivantes.
+RUN --mount=type=cache,id=colliers-cle,target=/cle --mount=type=cache,id=colliers-next,target=/app/.next/cache \
+    [ -s /cle/actions ] || node -p "require('crypto').randomBytes(32).toString('base64')" > /cle/actions; \
+    NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /cle/actions)" npm run build && npm run outils
 
 FROM node:22-bookworm-slim AS boutique
 WORKDIR /app

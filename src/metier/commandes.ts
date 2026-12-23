@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, gt, inArray, lt, max, ne, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t, type Transaction } from "@/db";
 import { champEmail } from "@/outils/champs";
 import { enFrancais } from "@/outils/format";

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { envoyerNouvelle, essayerNouvelle } from "@/actions/gestion/nouvelles";
 import { enFrancais, pluriel, prix } from "@/outils/format";
-import { DESTINATIONS, type SaisieNouvelle } from "@/outils/nouvelle";
+import { DESTINATIONS, manquesDeLettre, type SaisieNouvelle } from "@/outils/nouvelle";
 import { decrireConditions, decrireRemise, type Offre } from "@/outils/offre";
 import { cheminPhoto } from "@/outils/photo";
 import { annoncer } from "@/ui/Bulle";
@@ -48,6 +48,15 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
   useEffect(() => {
     if (v !== depart && v !== repris?.v) garderBrouillon(nomBrouillon, { cle, v } satisfies Brouillon);
   }, [cle, depart, nomBrouillon, repris, v]);
+
+  // On regarde s'il manque quelque chose avant de demander « Envoyer à 40 personnes ? ».
+  const demander = () => {
+    const manques = manquesDeLettre(v);
+    essai.signaler({});
+    envoi.signaler(manques);
+    if (Object.keys(manques).length > 0) return annoncer({ texte: "Il reste des champs à corriger, en rouge.", genre: "souci" });
+    setDemande(true);
+  };
 
   const choisis = v.bijoux.flatMap((id) => bijoux.find((b) => b.id === id) ?? []);
   const reduction = reductions.find((r) => r.id === v.campagneId) ?? null;
@@ -132,10 +141,10 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
           </div>
         ) : (
           <>
-            <button type="button" className="bouton clair" aria-busy={essai.enCours} disabled={essai.enCours} onClick={() => essai.lancer(v)}>
+            <button type="button" className="bouton clair" aria-busy={essai.enCours} disabled={essai.enCours} onClick={() => (envoi.signaler({}), essai.lancer(v))}>
               Essai pour moi
             </button>
-            <button type="button" className="bouton" aria-busy={envoi.enCours} disabled={envoi.enCours || inscrits === 0} onClick={() => setDemande(true)}>
+            <button type="button" className="bouton" aria-busy={envoi.enCours} disabled={envoi.enCours || inscrits === 0} onClick={demander}>
               {inscrits === 0 ? "Personne n’est inscrit" : "Envoyer à tous"}
             </button>
           </>

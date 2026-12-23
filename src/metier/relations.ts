@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 import { champEmail } from "@/outils/champs";
 import { enFrancais, jourCivil } from "@/outils/format";
@@ -114,7 +114,7 @@ export type Message = typeof t.messages.$inferSelect;
 export const schemaMessage = z.object({
   nom: z.string().trim().min(1, "Votre nom").max(80),
   email: champEmail,
-  sujet: z.string().trim().min(1).max(120).transform(enFrancais),
+  sujet: z.string().trim().min(1, "Quelques mots suffisent").max(120).transform(enFrancais),
   message: z.string().trim().min(5, "Écrivez-nous quelques mots.").max(4000).transform(enFrancais),
 });
 

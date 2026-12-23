@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { changerVue3d } from "@/metier/bijoux";
 import { bijouParId } from "@/metier/catalogue";
 import { problemeComposition } from "@/metier/composition";

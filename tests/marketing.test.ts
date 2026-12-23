@@ -9,6 +9,7 @@ import { abonner, abonnesActifs, noterNouvelle, nouvellesEnvoyees } from "@/meti
 import { bilanAnnee } from "@/metier/statistiques";
 import { numeroEntreprise } from "@/outils/champs";
 import { jourCivil } from "@/outils/format";
+import { manquesDeLettre } from "@/outils/nouvelle";
 import { envoyerCourriels, mettreEnFile } from "@/services/courriels/file";
 import { mailNouvelle } from "@/services/courriels/messages";
 import { qrPng } from "@/services/documents/cartes";
@@ -86,6 +87,12 @@ describe("mails aux inscrits", () => {
     expect(a.desinscription).toBe(`https://boutique.test/desinscription/${anne.jeton}`);
     expect(a.html).toContain(a.desinscription!);
     expect(q.html).not.toContain(anne.jeton);
+  });
+
+  it("refuse une lettre restée au modèle, mais pas une lettre courte", () => {
+    expect(manquesDeLettre({ sujet: " ", texte: "Bonjour,\n\n\n\nÀ bientôt,\nSylvie" })).toEqual({ sujet: "Il faut un titre.", texte: "Écrivez-leur quelques mots." });
+    expect(manquesDeLettre({ sujet: "Coucou", texte: "Bonjour,\n\nDe nouveaux colliers sont là.\n\nÀ bientôt,\nSylvie" })).toEqual({});
+    expect(manquesDeLettre({ sujet: "Coucou", texte: "L’atelier est fermé jusqu’à lundi." })).toEqual({});
   });
 
   it("n'écrit pas deux fois la même nouvelle", () => {

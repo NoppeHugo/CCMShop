@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { nombreAPreparer } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
 import { pluriel } from "@/outils/format";

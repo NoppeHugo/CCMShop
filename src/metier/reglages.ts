@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import { z } from "@/outils/zod";
 import { bd, t } from "@/db";
 
 const texte = (max = 200, defaut = "") => z.string().trim().max(max).default(defaut);
