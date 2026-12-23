@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
+import { tirerCle } from "@/outils/cle";
 
 /**
  * Les ventes du marché vivent d'abord dans le téléphone, puis partent vers la boutique.
@@ -69,7 +70,7 @@ export const changerTicket = (f: (t: Ticket) => Ticket) => ticket.ecrire(f(ticke
 const modifier = (cle: string, change: Partial<Vente>) => ventes.ecrire(ventes.lire().map((v) => (v.cle === cle ? { ...v, ...change } : v)));
 
 export function garderVente(v: Omit<Vente, "cle" | "faiteLe" | "etat">): string {
-  const cle = crypto.randomUUID();
+  const cle = tirerCle();
   ventes.ecrire([...ventes.lire(), { ...v, cle, faiteLe: Date.now(), etat: "attente" }]);
   return cle;
 }

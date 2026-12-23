@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tirerCle } from "@/outils/cle";
 import { dateHeureComplete, dateLongue, decalerJour, enFrancais, finDuJour, jourAnnuel, jourCivil, minuit, nommer, periode, pluriel, prix, quantiteDe } from "@/outils/format";
 import { decrireConditions, decrireRemise } from "@/outils/offre";
 import { z } from "@/outils/zod";
@@ -85,5 +86,13 @@ describe("contrôles des formulaires", () => {
     expect(dire(z.number().max(5), 9)).toBe("Pas plus de 5.");
     expect(dire(z.number(), "neuf")).toBe("Cette valeur ne convient pas.");
     expect(dire(z.string().min(1, "Votre nom"), "")).toBe("Votre nom");
+  });
+});
+
+describe("numéro tiré par le téléphone", () => {
+  it("a la forme que la caisse envoie au serveur, et ne sort jamais deux fois", () => {
+    const cles = Array.from({ length: 500 }, tirerCle);
+    expect(cles.every((c) => z.uuid().safeParse(c).success)).toBe(true);
+    expect(new Set(cles).size).toBe(500);
   });
 });
