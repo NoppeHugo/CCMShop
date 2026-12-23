@@ -4,13 +4,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { eq, inArray, sql } from "drizzle-orm";
 import { bd, t } from "@/db";
-import { commandeParId, type Commande, type CommandeComplete } from "@/metier/commandes";
+import { commandeParId, SANS_ENVOI, type Commande, type CommandeComplete } from "@/metier/commandes";
 import { nomSurColis } from "@/metier/factures";
 import type { ModeLivraison, Pays } from "@/metier/panier";
 import { lireReglages } from "@/metier/reglages";
 import { separerNumero } from "@/outils/adresse";
 import { dossierEtiquettes } from "@/outils/chemins";
-import type { PointRelais } from "@/outils/types";
+import { telephoneInternational } from "@/outils/telephone";
+import type { CodePays, PointRelais } from "@/outils/types";
 
 /**
  * Le branchement Sendcloud (API v3) : options d'envoi, points relais, étiquettes, suivi.
@@ -31,7 +32,25 @@ export class EnvoiRefuse extends Error {
   }
 }
 
-type Souci = { detail?: string; title?: string; message?: string; code?: string };
+type Souci = { detail?: string; title?: string; message?: string; code?: string; source?: { pointer?: string } };
+
+/** Ce que Sendcloud refuse, dans les mots de la page où ça se corrige. Du plus précis au plus vague : « to_address » est partout. */
+const A_CORRIGER: [RegExp, string][] = [
+  [/house.?number/i, "le numéro de la maison"],
+  [/postal|zip/i, "le code postal"],
+  [/phone/i, "le téléphone"],
+  [/service.?point/i, "le point relais"],
+  [/e-?mail/i, "l’adresse mail"],
+  [/city/i, "la ville"],
+  [/address|street/i, "l’adresse"],
+];
+
+function quoiCorriger(soucis: Souci[]) {
+  const texte = soucis.map((s) => [s.source?.pointer, s.detail, s.message, s.title].join(" ")).join(" ");
+  const quoi = A_CORRIGER.find(([mot]) => mot.test(texte))?.[1];
+  if (!quoi) return "";
+  return /from_address|sender/i.test(texte) ? `Corrigez ${quoi} de l’atelier, dans Réglages, Entreprise. ` : `Corrigez ${quoi} plus bas sur la commande, puis redemandez l’étiquette. `;
+}
 
 function expliquer(corps: unknown, statut: number) {
   const c = corps as { errors?: Souci[]; error?: { message?: string }; detail?: string } | null;
@@ -40,7 +59,7 @@ function expliquer(corps: unknown, statut: number) {
   if (statut === 409 || /duplicate|already exists/i.test(details.join(" ")))
     return "Sendcloud a déjà une étiquette pour cette commande. Imprimez-la depuis votre compte Sendcloud, puis notez ici le numéro de suivi.";
   if (statut === 402) return "Sendcloud demande de régler le paiement de votre compte avant de créer des étiquettes.";
-  return details.length > 0 ? `Sendcloud répond\u00a0: ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
+  return details.length > 0 ? `${quoiCorriger(c?.errors ?? [])}Sendcloud répond\u00a0: ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
 }
 
 async function appeler(chemin: string, { methode = "GET", corps, accepte = "application/json" }: { methode?: string; corps?: unknown; accepte?: string } = {}) {
@@ -214,6 +233,12 @@ type EnvoiBrut = { id: number | string; carrier?: { code?: string; name?: string
 
 const fichierEtiquette = (c: Pick<Commande, "id">) => `commande-${c.id}.pdf`;
 
+/** Avec son indicatif, un portable belge reste belge même vers la France. Illisible, on s'en passe : l'étiquette compte plus. */
+function numeroPour(telephone: string, pays: CodePays) {
+  const numero = telephoneInternational(telephone, pays);
+  return numero ? { phone_number: numero } : {};
+}
+
 async function telechargerEtiquette(colis: ColisBrut) {
   if (colis.label_file) return Buffer.from(colis.label_file, "base64");
   const reponse = await appeler(`/parcels/${colis.id}/documents/label?paper_size=A6`, { accepte: "application/pdf" });
@@ -221,6 +246,8 @@ async function telechargerEtiquette(colis: ColisBrut) {
 }
 
 const enCours = new Set<number>();
+/** L'étiquette est en train de se faire : elle part avec l'adresse d'avant. */
+export const etiquetteEnCours = (commandeId: number) => enCours.has(commandeId);
 const unDePlus = sql`${t.commandes.essaiEnvoi} + 1`;
 
 /**
@@ -256,7 +283,7 @@ export async function creerEtiquette(commandeId: number): Promise<CommandeComple
           postal_code: e.codePostal,
           city: e.ville,
           country_code: "BE",
-          ...(e.telephone ? { phone_number: e.telephone } : {}),
+          ...numeroPour(e.telephone, "BE"),
           ...(e.email ? { email: e.email } : {}),
         },
         to_address: {
@@ -267,7 +294,7 @@ export async function creerEtiquette(commandeId: number): Promise<CommandeComple
           postal_code: c.adresse.codePostal,
           city: c.adresse.ville,
           country_code: c.adresse.pays,
-          ...(c.telephone ? { phone_number: c.telephone } : {}),
+          ...numeroPour(c.telephone, c.adresse.pays),
           email: c.email,
         },
         ship_with: { type: "shipping_option_code", properties: { shipping_option_code: option } },
@@ -325,15 +352,25 @@ export async function lireEtiquette(c: Pick<Commande, "id" | "etiquette" | "coli
 
 export const effacerFichierEtiquette = (c: Pick<Commande, "id">) => fs.rm(path.join(dossierEtiquettes(), fichierEtiquette(c)), { force: true });
 
-/** Annule l'étiquette, tant que le transporteur n'a pas pris le colis. */
+/**
+ * Annule l'étiquette. Renvoie faux si Sendcloud ne peut plus la reprendre, parce qu'elle a servi ou qu'elle
+ * n'existe plus chez lui : on l'oublie quand même, sinon la commande ne pourrait plus jamais partir.
+ */
 export async function annulerEtiquette(c: Pick<Commande, "id" | "envoiId">) {
-  if (c.envoiId) await appeler(`/shipments/${encodeURIComponent(c.envoiId)}/cancel`, { methode: "POST" });
+  let reprise = true;
+  try {
+    if (c.envoiId) await appeler(`/shipments/${encodeURIComponent(c.envoiId)}/cancel`, { methode: "POST" });
+  } catch (e) {
+    if (!(e instanceof EnvoiRefuse) || ![400, 404, 409, 410, 422].includes(e.statut)) throw e;
+    reprise = false;
+  }
   await effacerFichierEtiquette(c);
   bd()
     .update(t.commandes)
-    .set({ envoiId: null, colisId: null, transporteur: null, numeroSuivi: null, lienSuivi: null, etiquette: null, essaiEnvoi: unDePlus })
+    .set({ ...SANS_ENVOI, essaiEnvoi: unDePlus })
     .where(eq(t.commandes.id, c.id))
     .run();
+  return reprise;
 }
 
 /* ---------- Suivi ---------- */

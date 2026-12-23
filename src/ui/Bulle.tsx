@@ -33,7 +33,8 @@ export function Bulle() {
     afficher = (a) => {
       window.clearTimeout(minuterie);
       montrer({ ...a, cle: Date.now() });
-      minuterie = window.setTimeout(() => montrer(null), a.lien ? 7000 : 4500);
+      // Une longue explication reste le temps de la lire.
+      minuterie = window.setTimeout(() => montrer(null), Math.max(a.lien ? 7000 : 4500, a.texte.length * 75));
     };
     // Un lecteur d'écran n'annonce que ce qui change dans une zone déjà là : on laisse la page se poser.
     const reprise = reprendre();

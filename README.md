@@ -34,7 +34,7 @@ Tout est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md) : serveur, nginx, S
 | --- | --- |
 | Catalogue, couleurs, pièces uniques, vue 3D d'un collier | Ajouter un bijou depuis le téléphone : photo, nom, prix |
 | Atelier 3D : perles, pendentif, fil, fermoir, prix en direct, collier partageable | Encoder ses perles en les photographiant, les couleurs se lisent toutes seules |
-| Paiement Stripe, livraison à domicile, en point relais, ou retrait | Mail et notification à chaque commande, recette du collier à enfiler, étiquette Sendcloud |
+| Paiement Stripe, livraison à domicile, en point relais, ou retrait | Mail et notification à chaque commande, recette du collier à enfiler, étiquette Sendcloud, adresse à corriger |
 | Emballage cadeau, mot recopié à la main, envoi direct chez la personne gâtée | Stock qui descend tout seul, sur le site comme au marché |
 | Codes et cartes à QR code, pense-bête des anniversaires | Caisse du marché, même sans réseau |
 | Rétractation en ligne, factures et notes de crédit | Cartes de visite et affichette prêtes à imprimer, nouvelles par mail, chiffres et export comptable |

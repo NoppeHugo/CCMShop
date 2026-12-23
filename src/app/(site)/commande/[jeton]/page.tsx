@@ -99,7 +99,8 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
         <p className={s.phrase}>{resume(c)}</p>
         {merci && (
           <p>
-            C’est la commande n°&nbsp;{c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.
+            C’est la commande n°&nbsp;{c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.{" "}
+            <Link href={`/contact?sujet=${encodeURIComponent(`Commande n°\u00a0${c.numero}\u00a0: corriger mon adresse mail`)}`}>Ce n’est pas la bonne adresse&nbsp;?</Link>
           </p>
         )}
       </header>

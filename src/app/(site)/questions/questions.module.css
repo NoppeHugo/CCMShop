@@ -18,10 +18,17 @@
   border-collapse: collapse;
 }
 
+/* Avec les points relais, quatre colonnes doivent tenir sur un petit téléphone. */
 .tableau :is(th, td) {
-  padding: 12px 16px;
+  padding: 12px clamp(5px, 2.2vw, 16px);
   text-align: left;
   vertical-align: top;
+}
+
+@media (max-width: 400px) {
+  .tableau {
+    font-size: 0.92rem;
+  }
 }
 
 .tableau thead {

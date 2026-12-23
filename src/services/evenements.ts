@@ -5,6 +5,7 @@ import type { StockBas } from "@/metier/catalogue";
 import { stocksBas } from "@/metier/catalogue";
 import {
   commandeParId,
+  corrigerCommande,
   enregistrerRemboursement,
   marquerExpediee,
   marquerLivree,
@@ -12,10 +13,11 @@ import {
   marquerPrete,
   nombreAPreparer,
   type CommandeComplete,
+  type Correction,
   type OptionsRemboursement,
 } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
-import type { Message, Retractation } from "@/metier/relations";
+import { deplacerAbonne, type Message, type Retractation } from "@/metier/relations";
 import { enumerer, nommer, prix } from "@/outils/format";
 import {
   mailAccuseRetractation,
@@ -117,6 +119,18 @@ export function annoncerPrete(id: number) {
 export function annoncerExpedition(id: number, suivi: Parameters<typeof marquerExpediee>[1] = {}) {
   const c = marquerExpediee(id, suivi);
   if (c && c.modeLivraison !== "retrait") mailExpedition(c);
+  return c;
+}
+
+/** Le client s'était trompé. Si c'est de mail, ce qu'il n'a jamais reçu repart à la bonne adresse. */
+export function corrigerCoordonnees(id: number, v: Correction) {
+  const avant = commandeParId(id);
+  const c = corrigerCommande(id, v);
+  if (!c || !avant || c.email === avant.email) return c;
+  deplacerAbonne(avant.email, c.email);
+  mailConfirmation(c);
+  if (c.statut === "prete" && c.modeLivraison === "retrait") mailPrete(c);
+  if (c.statut === "expediee" && c.modeLivraison !== "retrait") mailExpedition(c);
   return c;
 }
 

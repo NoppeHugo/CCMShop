@@ -258,8 +258,9 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   const ouvrir = (t: Tiroir) => {
     setTiroir(t);
     if (t !== "perles") setChoisie(null);
-    // Porté, le fermoir est dans la nuque.
+    // Porté, le fermoir est dans la nuque. La longueur, elle, se juge au cou.
     if (t === "fermoir") setVue("plat");
+    if (t === "longueur") setVue("porte");
   };
   const changerTiroirAuClavier = (ev: React.KeyboardEvent) => {
     const pas = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];

@@ -23,6 +23,18 @@ export const recettes = ({ sendcloud }: { sendcloud: boolean }): Recette[] => [
     ],
   },
   {
+    cle: "corriger",
+    icone: "crayon",
+    titre: "Un client s’est trompé",
+    ou: { href: "/admin/commandes", nom: "Voir les commandes" },
+    etapes: [
+      <>Son adresse est fausse&nbsp;? Ouvrez sa commande, et sous son nom, touchez <strong>Corriger l’adresse, le mail ou le téléphone</strong>.</>,
+      ...(sendcloud ? [<>L’étiquette est déjà faite&nbsp;? Touchez d’abord <strong>Annuler l’étiquette</strong>. Corrigez, puis refaites-la.</>] : []),
+      <>Il n’a rien reçu par mail&nbsp;? Corrigez son adresse mail au même endroit. La confirmation et la facture repartent toutes seules.</>,
+      <>Le transporteur vous rapporte le colis&nbsp;? Tout en bas de la commande, touchez <strong>Le colis est revenu, je le renvoie</strong>, et corrigez l’adresse avant de le reposter.</>,
+    ],
+  },
+  {
     cle: "bijou",
     icone: "photo",
     titre: "Mettre un bijou en vente",

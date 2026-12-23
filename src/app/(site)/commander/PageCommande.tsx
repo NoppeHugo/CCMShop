@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ModeLivraison, Panier, Pays } from "@/metier/panier";
 import { separerNumero } from "@/outils/adresse";
 import { NOMS_PAYS, prix } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
 import type { PointRelais } from "@/outils/types";
+import { ChoixRelais } from "@/ui/ChoixRelais";
 import { envoyer } from "@/ui/envoyer";
 import { Icone } from "@/ui/icones";
 import { changerPanier, lirePanier } from "@/ui/panier";
@@ -70,7 +71,8 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
     const demenage = (valeurs.codePostal ?? f.codePostal) !== f.codePostal || (valeurs.pays ?? f.pays) !== f.pays;
     const suite = { ...f, ...(demenage ? { relais: null } : {}), ...valeurs };
     setF(suite);
-    oublierErreurs(Object.keys(valeurs));
+    // En changeant de livraison, on n'attend plus la même chose du téléphone ni du point relais.
+    oublierErreurs(valeurs.mode ? ["mode", "telephone", "relais"] : Object.keys(valeurs));
     try {
       sessionStorage.setItem(CLE, JSON.stringify(suite));
     } catch {
@@ -158,7 +160,12 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
             </div>
             <div className="rangee deux">
               {champ("email", "Adresse mail", { type: "email", autoComplete: "email", aide: "Pour la confirmation et la facture." })}
-              {champ("telephone", "Téléphone", { type: "tel", autoComplete: "tel", facultatif: true, aide: "Si le livreur vous cherche." })}
+              {champ("telephone", f.mode === "relais" ? "Téléphone portable" : "Téléphone", {
+                type: "tel",
+                autoComplete: "tel",
+                facultatif: f.mode !== "relais",
+                aide: f.mode === "relais" ? "Pour vous prévenir quand le colis vous attend." : f.mode === "retrait" ? "Pour convenir d’un moment." : "Si le livreur vous cherche.",
+              })}
             </div>
           </fieldset>
 
@@ -191,7 +198,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                   <input type="radio" name="mode" checked={f.mode === mode} onChange={() => changer({ mode })} />
                   <span>
                     <strong>{NOMS_MODES[mode]}</strong>
-                    {mode === "retrait" && <span className={s.precision}>{retraitTexte}</span>}
+                    {mode === "retrait" && <span className="precision">{retraitTexte}</span>}
                   </span>
                   <span className="prix">{cents === 0 || (f.mode === mode && aJour && panier?.total.livraisonCents === 0) ? "Offert" : prix(cents)}</span>
                 </label>
@@ -229,7 +236,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                 </div>
               </>
             )}
-            {f.mode === "relais" && <ChoixRelais pays={f.pays} codePostal={f.codePostal} ville={f.ville} choisi={f.relais} choisir={(relais) => changer({ relais })} erreur={champs.relais} />}
+            {f.mode === "relais" && <ChoixRelais pays={f.pays} codePostal={f.codePostal} ville={f.ville} choisi={f.relais} choisir={(relais) => changer({ relais })} erreur={champs.relais} sinon="Choisissez la livraison à domicile." />}
           </fieldset>
 
           <fieldset>
@@ -352,52 +359,6 @@ function Champ({ libelle, valeur, changer, erreur, aide, facultatif, quitter, ..
           </p>
         )
       )}
-    </div>
-  );
-}
-
-function ChoixRelais({ pays, codePostal, ville, choisi, choisir, erreur }: { pays: Pays; codePostal: string; ville: string; choisi: PointRelais | null; choisir: (r: PointRelais | null) => void; erreur?: string }) {
-  const complet = (pays === "FR" ? /^\d{5}$/ : /^\d{4}/).test(codePostal.trim());
-  const cle = complet ? new URLSearchParams({ pays, codePostal: codePostal.trim(), ville: ville.trim() }).toString() : "";
-  const [lu, setLu] = useState<{ cle: string; liste: PointRelais[]; erreur: string } | null>(null);
-  /** Celui qu'on avait choisi n'est plus proposé : mieux vaut redemander que d'envoyer le colis ailleurs. */
-  const comparer = useEffectEvent((liste: PointRelais[]) => {
-    if (choisi && !liste.some((r) => r.id === choisi.id)) choisir(null);
-  });
-
-  useEffect(() => {
-    if (!cle) return;
-    const arret = new AbortController();
-    const minuterie = window.setTimeout(async () => {
-      const r = await envoyer<{ relais: PointRelais[] }>(`/api/relais?${cle}`, undefined, arret.signal);
-      if (arret.signal.aborted) return;
-      setLu({ cle, liste: r.ok ? r.donnees.relais : [], erreur: r.ok ? "" : r.erreur });
-      if (r.ok) comparer(r.donnees.relais);
-    }, 450);
-    return () => {
-      window.clearTimeout(minuterie);
-      arret.abort();
-    };
-  }, [cle]);
-
-  if (!complet) return <p className="avis soleil">Tapez votre code postal&nbsp;: les points relais les plus proches s’affichent ici.</p>;
-  if (lu?.cle !== cle) return <p className="discret">On cherche les points relais autour de chez vous…</p>;
-  return (
-    <div className={s.relais} role="radiogroup" aria-label="Point relais" aria-invalid={Boolean(erreur) || undefined} tabIndex={erreur ? -1 : undefined}>
-      {erreur && <p className="erreur">{erreur}</p>}
-      {lu.erreur && <p className="erreur">{lu.erreur}</p>}
-      {!lu.erreur && lu.liste.length === 0 && <p>Aucun point relais près d’ici. Choisissez la livraison à domicile.</p>}
-      {lu.liste.map((r) => (
-        <label key={r.id} className="choix">
-          <input type="radio" name="relais" checked={choisi?.id === r.id} onChange={() => choisir(r)} />
-          <span>
-            <strong>{r.nom}</strong>
-            <span className={s.precision}>
-              {r.rue} {r.numero}, {r.codePostal} {r.ville}
-            </span>
-          </span>
-        </label>
-      ))}
     </div>
   );
 }

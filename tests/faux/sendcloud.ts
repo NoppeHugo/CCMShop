@@ -27,6 +27,7 @@ export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number;
   const references = new Set<string>();
   let refuser = "";
   let suite = 500;
+  const parties = new Set<string>();
 
   async function envoyerAvis(colisId: string, message: string) {
     const corps = JSON.stringify({ action: "parcel_status_changed", timestamp: Date.now(), parcel: { id: Number(colisId), tracking_number: "SUIVI1", tracking_url: "https://suivi.exemple/SUIVI1", status: { message } } });
@@ -65,6 +66,9 @@ export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number;
         });
       if (url.pathname.endsWith("/shipments/announce")) {
         const annonce = JSON.parse(corps) as Annonce;
+        const { phone_number: portable = "" } = annonce.to_address as { phone_number?: string };
+        if (annonce.to_service_point && !/^\+(324|33[67])\d{8}$/.test(portable))
+          return json({ errors: [{ status: "400", code: "validation_error", detail: "A valid mobile number is required.", source: { pointer: "/to_address/phone_number" } }] }, 400);
         if (references.has(annonce.external_reference_id)) return json({ errors: [{ detail: "Duplicate reference" }] }, 409);
         references.add(annonce.external_reference_id);
         if (refuser) return json({ data: { id: "x", errors: [{ detail: refuser }], parcels: [{ id: 1, status: { code: "ANNOUNCEMENT_FAILED" } }] } }, 201);
@@ -84,6 +88,7 @@ export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number;
         return reponse.end(PDF);
       }
       const annulation = /\/shipments\/([\w-]+)\/cancel$/.exec(url.pathname);
+      if (annulation && parties.has(annulation[1]!)) return json({ errors: [{ detail: "The shipment can no longer be cancelled." }] }, 409);
       if (annulation) {
         annulations.push(annulation[1]!);
         return json({ data: { status: "queued" } }, 202);
@@ -98,6 +103,8 @@ export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number;
     annonces,
     annulations,
     refuserAvec: (raison: string) => (refuser = raison),
+    /** Le transporteur a pris le colis : son étiquette ne s'annule plus. */
+    emporter: (envoiId: string) => parties.add(envoiId),
     envoyerAvis,
     fermer: () => new Promise((ok) => serveur.close(ok)),
   };

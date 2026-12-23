@@ -27,6 +27,19 @@ export function abonner(v: z.output<typeof schemaAbonne>): Abonne {
     .get();
 }
 
+/**
+ * Le client s'était trompé d'adresse mail en commandant : son inscription le suit.
+ * Elle change de jeton : le lien « ne plus m'écrire » déjà parti chez un inconnu ne doit pas désinscrire le client.
+ */
+export function deplacerAbonne(ancienne: string, nouvelle: string) {
+  const [a] = bd()
+    .delete(t.abonnes)
+    .where(and(eq(t.abonnes.email, ancienne), eq(t.abonnes.origine, "commande"), isNull(t.abonnes.desinscritLe)))
+    .returning()
+    .all();
+  if (a) abonner({ email: nouvelle, prenom: a.prenom, origine: "commande" });
+}
+
 export const abonneParJeton = (jeton: string) => bd().select().from(t.abonnes).where(eq(t.abonnes.jeton, jeton)).get();
 
 export const abonnesActifs = () =>

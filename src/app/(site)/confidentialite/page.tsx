@@ -17,7 +17,7 @@ export default function Confidentialite() {
       <h2>Ce qu’on garde, et pourquoi</h2>
       <ul>
         <li>
-          <strong>Quand vous commandez&nbsp;:</strong> nom, adresse, mail, téléphone si vous le donnez, contenu de la commande, mot du cadeau. On en a besoin pour préparer, envoyer et facturer (exécution du contrat). Les factures se gardent aussi longtemps que la loi fiscale le demande, jusqu’à dix ans.
+          <strong>Quand vous commandez&nbsp;:</strong> nom, adresse, mail, contenu de la commande, mot du cadeau, et votre téléphone si vous le donnez. Il n’est obligatoire qu’en point relais, où le transporteur le demande. On en a besoin pour préparer, envoyer et facturer (exécution du contrat). Les factures se gardent aussi longtemps que la loi fiscale le demande, jusqu’à dix ans.
         </li>
         <li>
           <strong>Après une commande&nbsp;:</strong> un seul mail de remerciement, avec un lien pour ne plus en recevoir (intérêt légitime). Vous pouvez le refuser avant même qu’il parte, depuis votre mail de confirmation.

@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import { inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { annulerVente, direPrete, faireEtiquette, jeterEtiquette, remettre, revenirEnArriere } from "@/actions/gestion/commandes";
+import { annulerVente, colisRevenu, direPrete, faireEtiquette, jeterEtiquette, remettre, revenirEnArriere } from "@/actions/gestion/commandes";
 import { bd, t } from "@/db";
-import { commandeParId, montantARendre, type CommandeComplete } from "@/metier/commandes";
+import { colisCorrigeable, commandeParId, montantARendre, type CommandeComplete } from "@/metier/commandes";
 import { lignesAdresse, lignesRelais, nomSurColis } from "@/metier/factures";
 import { lireReglages } from "@/metier/reglages";
 import { retractationsDe } from "@/metier/relations";
 import { dateHeure, dateLongue, ilYa, nommer, prix, prixExact, quantiteDe } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
+import { telephoneInternational } from "@/outils/telephone";
 import { exigerAdmin } from "@/securite/session";
 import { nomTransporteur, sendcloudBranche } from "@/services/envois";
 import { Bouton } from "@/ui/gestion/Bouton";
 import { Cocher } from "@/ui/gestion/Cocher";
 import { enRetard, Etat } from "@/ui/gestion/Commande";
 import { Copier } from "@/ui/gestion/Copier";
+import { Corriger } from "@/ui/gestion/Corriger";
 import { DessinPerle } from "@/ui/gestion/DessinPerle";
 import { ClasserRetractation, Expedier, NotePourMoi, RendreArgent } from "@/ui/gestion/GestesCommande";
 import { Papier } from "@/ui/gestion/Papier";
@@ -129,6 +131,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                     ))}
                   </address>
                   {c.modeLivraison === "domicile" && <Copier texte={[nomSurColis(c), ...lignesAdresse(c.adresse)].join("\n")}>Copier l’adresse</Copier>}
+                  {c.modeLivraison === "relais" && <p className="discret">Son adresse à la maison&nbsp;: {lignesAdresse(c.adresse).join(", ")}.</p>}
                 </>
               )}
             </section>
@@ -143,7 +146,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                   Écrire
                 </a>
                 {c.telephone && (
-                  <a className="bouton petit clair" href={`tel:${c.telephone.replace(/[^+\d]/g, "")}`}>
+                  <a className="bouton petit clair" href={`tel:${telephoneInternational(c.telephone, c.adresse?.pays ?? "BE") ?? c.telephone.replace(/[^+\d]/g, "")}`}>
                     <Icone nom="telephone" taille={22} />
                     {c.telephone}
                   </a>
@@ -152,6 +155,8 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
             </section>
           </div>
         )}
+
+        {!auMarche && <ACorriger c={c} />}
 
         <div className="g-colonnes deux">
           <section className="g-bloc">
@@ -200,6 +205,12 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
           </details>
         )}
 
+        {!auMarche && c.modeLivraison !== "retrait" && ["expediee", "livree"].includes(c.statut) && attendues.length === 0 && (
+          <Bouton action={colisRevenu.bind(null, c.id)} className="lien-simple" question="Le transporteur vous l’a rapporté&nbsp;? La commande revient dans «&nbsp;À préparer&nbsp;», et vous ferez une nouvelle étiquette." oui="Oui, le renvoyer">
+            Le colis est revenu, je le renvoie
+          </Bouton>
+        )}
+
         {!auMarche && ["prete", "expediee", "livree"].includes(c.statut) && (
           <Bouton action={revenirEnArriere.bind(null, c.id)} className="lien-simple" question="Remettre cette commande dans «&nbsp;À préparer&nbsp;»&nbsp;? Aucun mail ne part.">
             Fausse manœuvre&nbsp;: la remettre à préparer
@@ -207,6 +218,40 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
         )}
       </div>
     </div>
+  );
+}
+
+/** Le tiroir où l'on corrige ce que le client a mal écrit. */
+function ACorriger({ c }: { c: CommandeComplete }) {
+  const { email, telephone, prenom, nom, adresse, relais } = c;
+  const modifiable = colisCorrigeable(c);
+  const enPreparation = c.statut === "payee" || c.statut === "prete";
+  return (
+    <Corriger
+      id={c.id}
+      valeurs={{
+        email,
+        telephone,
+        prenom,
+        nom,
+        destinataire: adresse?.destinataire ?? "",
+        rue: adresse?.rue ?? "",
+        numero: adresse?.numero ?? "",
+        boite: adresse?.boite ?? "",
+        codePostal: adresse?.codePostal ?? "",
+        ville: adresse?.ville ?? "",
+      }}
+      colis={adresse && modifiable ? { pays: adresse.pays, enRelais: c.modeLivraison === "relais", relais, cadeau: Boolean(adresse.destinataire) } : null}
+      pourquoi={
+        !adresse || modifiable
+          ? undefined
+          : enPreparation
+            ? "L’étiquette porte déjà l’adresse. Pour la changer, annulez d’abord l’étiquette."
+            : c.statut === "expediee"
+              ? "Le colis est parti\u00a0: son adresse ne change plus."
+              : undefined
+      }
+    />
   );
 }
 

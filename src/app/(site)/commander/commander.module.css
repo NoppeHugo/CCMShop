@@ -52,23 +52,9 @@
   max-width: 260px;
 }
 
-.modes,
-.relais {
+.modes {
   display: grid;
   gap: 10px;
-}
-
-.relais {
-  max-height: 430px;
-  padding: 4px;
-  overflow-y: auto;
-}
-
-.precision {
-  display: block;
-  color: var(--mure-claire);
-  font-size: 0.97rem;
-  line-height: 1.45;
 }
 
 .resume {

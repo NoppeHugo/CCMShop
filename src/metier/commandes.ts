@@ -4,6 +4,8 @@ import { z } from "@/outils/zod";
 import { bd, t, type Transaction } from "@/db";
 import { champEmail } from "@/outils/champs";
 import { enFrancais } from "@/outils/format";
+import { estPortable, telephoneInternational } from "@/outils/telephone";
+import type { CodePays } from "@/outils/types";
 import { jetonAleatoire } from "@/securite/jetons";
 import { emettreFacture, emettreNoteCredit, type Facture } from "./factures";
 import { calculerPanier, relireArticles, schemaArticles, schemaPays } from "./panier";
@@ -22,6 +24,41 @@ const PREMIER_NUMERO = 1001;
 
 const court = (max: number) => z.string().trim().max(max);
 
+const schemaAdresse = z
+  .object({
+    destinataire: court(80).optional(),
+    rue: court(120).min(1, "La rue"),
+    numero: court(12).min(1, "Le numéro"),
+    boite: court(12).optional(),
+    codePostal: court(10).min(4, "Le code postal"),
+    ville: court(80).min(1, "La ville"),
+    pays: schemaPays,
+  })
+  .superRefine((a, ctx) => {
+    if (a.pays === "BE" && !/^\d{4}$/.test(a.codePostal)) ctx.addIssue({ code: "custom", path: ["codePostal"], message: "Un code postal belge a 4 chiffres." });
+    if (a.pays === "FR" && !/^\d{5}$/.test(a.codePostal)) ctx.addIssue({ code: "custom", path: ["codePostal"], message: "Un code postal français a 5 chiffres." });
+  });
+
+const schemaRelais = z.object({
+  id: court(40).min(1),
+  nom: court(120),
+  rue: court(120),
+  numero: court(12),
+  codePostal: court(10),
+  ville: court(80),
+  pays: schemaPays,
+  transporteur: court(60),
+});
+
+/** Facultatif, sauf en point relais : les transporteurs y préviennent par SMS, et refusent un fixe. */
+function verifierTelephone(telephone: string, mode: Commande["modeLivraison"], pays: CodePays, ctx: z.RefinementCtx) {
+  const dire = (message: string) => ctx.addIssue({ code: "custom", path: ["telephone"], message });
+  if (!telephone) return mode === "relais" ? dire("Un numéro de portable, pour prévenir quand le colis arrive.") : undefined;
+  const numero = telephoneInternational(telephone, pays);
+  if (!numero) return dire("Ce numéro n’a pas l’air juste. S’il est étranger, écrivez aussi son indicatif, comme +44.");
+  if (mode === "relais" && !estPortable(numero)) dire("Pour un point relais, il faut un numéro de portable.");
+}
+
 export const schemaCommande = z
   .object({
     articles: schemaArticles.min(1, "Votre panier est vide."),
@@ -30,44 +67,20 @@ export const schemaCommande = z
     email: champEmail,
     telephone: court(30).default(""),
     mode: z.enum(["domicile", "relais", "retrait"]),
-    adresse: z
-      .object({
-        destinataire: court(80).optional(),
-        rue: court(120).min(1, "Votre rue"),
-        numero: court(12).min(1, "Le numéro"),
-        boite: court(12).optional(),
-        codePostal: court(10).min(4, "Le code postal"),
-        ville: court(80).min(1, "La ville"),
-        pays: schemaPays,
-      })
-      .nullable(),
-    relais: z
-      .object({
-        id: court(40).min(1),
-        nom: court(120),
-        rue: court(120),
-        numero: court(12),
-        codePostal: court(10),
-        ville: court(80),
-        pays: schemaPays,
-        transporteur: court(60),
-      })
-      .nullable(),
+    adresse: schemaAdresse.nullable(),
+    relais: schemaRelais.nullable(),
     code: court(40).optional(),
     emballage: z.boolean().default(false),
     messageCadeau: court(300).default("").transform(enFrancais),
     note: court(500).default("").transform(enFrancais),
-    conditions: z.literal(true, "Il faut accepter les conditions de vente."),
+    conditions: z.boolean().refine((oui) => oui, "Il faut accepter les conditions de vente."),
     nouvelles: z.boolean().default(false),
   })
   .superRefine((c, ctx) => {
     // L'adresse sert à la livraison à domicile et à la facture d'un envoi en point relais.
     if (c.mode !== "retrait" && !c.adresse) ctx.addIssue({ code: "custom", path: ["adresse"], message: "Votre adresse" });
     if (c.mode === "relais" && !c.relais) ctx.addIssue({ code: "custom", path: ["relais"], message: "Choisissez un point relais." });
-    if (c.adresse && c.adresse.pays === "BE" && !/^\d{4}$/.test(c.adresse.codePostal))
-      ctx.addIssue({ code: "custom", path: ["adresse", "codePostal"], message: "Un code postal belge a 4 chiffres." });
-    if (c.adresse && c.adresse.pays === "FR" && !/^\d{5}$/.test(c.adresse.codePostal))
-      ctx.addIssue({ code: "custom", path: ["adresse", "codePostal"], message: "Un code postal français a 5 chiffres." });
+    verifierTelephone(c.telephone, c.mode, c.adresse?.pays ?? "BE", ctx);
   });
 export type DemandeCommande = z.output<typeof schemaCommande>;
 
@@ -246,9 +259,54 @@ export const marquerExpediee = (id: number, suivi: { transporteur?: string; nume
 export const marquerLivree = (id: number) =>
   changerStatut(id, ["payee", "prete", "expediee"], { statut: "livree", livreeLe: new Date() });
 
-/** Revenir à « à préparer » après une fausse manœuvre. */
-export const remettreAPreparer = (id: number) =>
-  changerStatut(id, ["prete", "expediee", "livree"], { statut: "payee", preteLe: null, expedieeLe: null, livreeLe: null });
+/** Une commande dont l'étiquette et le suivi sont oubliés. */
+export const SANS_ENVOI = { envoiId: null, colisId: null, etiquette: null, transporteur: null, numeroSuivi: null, lienSuivi: null } satisfies Partial<Commande>;
+
+/**
+ * Revenir à « à préparer », après une fausse manœuvre ou quand le colis est revenu.
+ * Une étiquette Sendcloud qui n'a pas servi reste bonne. Un suivi tapé à la main se retape avec le prochain envoi.
+ */
+export function remettreAPreparer(id: number, { colisRevenu = false } = {}) {
+  const c = commandeParId(id);
+  if (!c) return null;
+  return changerStatut(id, ["prete", "expediee", "livree"], {
+    statut: "payee",
+    preteLe: null,
+    expedieeLe: null,
+    livreeLe: null,
+    ...(colisRevenu || !c.colisId ? SANS_ENVOI : {}),
+    // Sendcloud veut une nouvelle référence pour une nouvelle étiquette.
+    ...(colisRevenu ? { essaiEnvoi: c.essaiEnvoi + 1 } : {}),
+  });
+}
+
+/* ---------- Corriger ce que le client a mal écrit ---------- */
+
+/** Le nom et l'adresse se corrigent tant que l'étiquette n'est pas faite : après, ils sont collés sur le colis. */
+export const colisCorrigeable = (c: Pick<Commande, "statut" | "colisId" | "adresse">) => c.adresse !== null && !c.colisId && (c.statut === "payee" || c.statut === "prete");
+
+const coordonnees = { email: champEmail, telephone: court(30).default("") };
+
+export const schemaCoordonnees = (pays: CodePays) => z.object(coordonnees).superRefine((v, ctx) => verifierTelephone(v.telephone, "domicile", pays, ctx));
+
+/** Les coordonnées, et ce qui s'écrit sur le colis. */
+export const schemaColis = (mode: Commande["modeLivraison"]) =>
+  z
+    .object({ ...coordonnees, prenom: court(60).min(1, "Le prénom"), nom: court(60).min(1, "Le nom"), adresse: schemaAdresse })
+    .superRefine((v, ctx) => verifierTelephone(v.telephone, mode, v.adresse.pays, ctx));
+
+export type Correction = Pick<Commande, "email" | "telephone"> & Partial<Pick<Commande, "prenom" | "nom" | "adresse" | "relais">>;
+
+/** La facture déjà émise, elle, garde ce qui y est écrit. */
+export function corrigerCommande(id: number, v: Correction) {
+  return bd().transaction((tx) => {
+    const c = lire(tx, id);
+    if (!c?.numero || c.canal !== "site") return null;
+    if (v.adresse && !colisCorrigeable(c)) throw new CommandeImpossible("L’étiquette porte déjà l’ancienne adresse. Annulez-la d’abord, puis corrigez.");
+    tx.update(t.commandes).set(v).where(eq(t.commandes.id, id)).run();
+    return lire(tx, id)!;
+  });
+}
 
 /** Ce qu'il faut rendre quand des articles reviennent : leur prix remisé, et la livraison si tout revient. */
 export function montantARendre(c: CommandeComplete, rendues: { ligneId: number; quantite: number }[]) {

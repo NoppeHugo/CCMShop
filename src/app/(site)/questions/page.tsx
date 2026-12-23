@@ -57,6 +57,11 @@ export default function Questions() {
               : `Votre commande est emballée et postée sous ${pluriel(Math.max(1, r.boutique.delaiJours), "jour ouvrable", "jours ouvrables")}. Comptez ensuite un à trois jours pour la Belgique, un peu plus pour les autres pays. Vous recevez un mail avec le suivi dès que le colis part.`}
           </p>
         </Question>
+        <Question titre="Mon adresse est fausse, ou aucun mail n’est arrivé">
+          <p>
+            <Link href="/contact?sujet=Corriger%20ma%20commande">Écrivez vite à Sylvie</Link>, avec votre nom et la date de la commande. Tant que le colis n’est pas étiqueté, elle corrige l’adresse. Et si c’est votre mail qui était mal écrit, la confirmation et la facture repartent aussitôt au bon endroit.
+          </p>
+        </Question>
         {composer && (
           <Question titre="Et si je compose mon collier moi-même&nbsp;?">
             <p>
