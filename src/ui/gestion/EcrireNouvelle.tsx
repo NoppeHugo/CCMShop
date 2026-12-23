@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { envoyerNouvelle, essayerNouvelle } from "@/actions/gestion/nouvelles";
+import { tirerCle } from "@/outils/cle";
 import { enFrancais, pluriel, prix } from "@/outils/format";
 import { DESTINATIONS, manquesDeLettre, type SaisieNouvelle } from "@/outils/nouvelle";
 import { decrireConditions, decrireRemise, type Offre } from "@/outils/offre";
@@ -38,7 +39,7 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
   const nomBrouillon = `nouvelle-${sujet}`;
   const [v, setV] = useState(repris?.v ?? depart);
   // Tirée une fois pour toutes : si la réponse se perd en route, un deuxième envoi ne part pas.
-  const [cle] = useState(() => repris?.cle ?? crypto.randomUUID());
+  const [cle] = useState(() => repris?.cle ?? tirerCle());
   const [demande, setDemande] = useState(false);
   const essai = useAction(essayerNouvelle);
   const envoi = useAction(envoyerNouvelle, { suite: () => garderBrouillon(nomBrouillon, null) });

@@ -24,6 +24,8 @@ PAIEMENT_DEMO=1 npm run dev
 
 La boutique est sur http://localhost:3000, la gestion sur http://localhost:3000/admin. Le lien affiché par `inviter` sert à choisir son mot de passe. Les données d'essai vont dans `donnees/`, hors de git. `npm run exemples -- effacer` retire les bijoux inventés.
 
+Pour l'essayer sur un téléphone, reliez-le au même Wi-Fi et ouvrez l'adresse « Network » affichée au démarrage. Les notifications et la caisse sans réseau demandent HTTPS : elles ne marchent que sur le vrai site.
+
 ## Mettre en ligne
 
 Tout est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md) : serveur, nginx, Stripe, mails, Sendcloud, copies de sécurité, mises à jour.

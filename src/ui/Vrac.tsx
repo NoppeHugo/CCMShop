@@ -10,8 +10,8 @@ const GRAVITE = 0.55;
 const PASSES = 7;
 
 /**
- * Les perles en vrac au fond du pot. Elles tombent, s'empilent, et on peut les pousser.
- * Le calcul s'arrête dès que plus rien ne bouge ou que le pot sort de l'écran.
+ * Les perles en vrac au fond du pot. Elles tombent à l'arrivée, s'empilent, et la souris peut les pousser.
+ * Le calcul s'arrête dès que plus rien ne bouge.
  */
 export function Vrac({ perles }: { perles: Apparence[] }) {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -35,6 +35,7 @@ export function Vrac({ perles }: { perles: Apparence[] }) {
     let repos = 0;
     let visible = true;
     const doigt = { x: -999, y: -999, vx: 0, vy: 0, actif: 0 };
+    const souris = { x: 0, y: 0, quand: -999 };
 
     const remplir = () => {
       const echelle = Math.min(1.25, Math.max(0.78, l / 1100));
@@ -122,24 +123,36 @@ export function Vrac({ perles }: { perles: Apparence[] }) {
 
     const tour = () => {
       const agitation = avancer();
-      peindre();
+      // Hors de l'écran, elles finissent de tomber sans qu'on les dessine : en remontant, on les retrouve posées.
+      if (visible) peindre();
       repos = agitation < 0.35 ? repos + 1 : 0;
-      boucle = visible && repos < 45 ? requestAnimationFrame(tour) : 0;
+      boucle = repos < 45 ? requestAnimationFrame(tour) : 0;
     };
     const reveiller = () => {
       repos = 0;
-      if (!boucle && visible && !calme) boucle = requestAnimationFrame(tour);
+      if (!boucle && !calme) boucle = requestAnimationFrame(tour);
     };
 
     const mesurer = () => {
       const boite = canvas.getBoundingClientRect();
-      if (Math.abs(boite.width - l) < 2 && Math.abs(boite.height - h) < 90 && l > 0) return;
+      const memeLargeur = Math.abs(boite.width - l) < 2;
+      const monte = boite.height - h;
+      if (memeLargeur && Math.abs(monte) < 1) return;
       [l, h] = [boite.width, boite.height];
       arrondi = parseFloat(getComputedStyle(zone).borderBottomLeftRadius) || 40;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = l * dpr;
       canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (memeLargeur) {
+        // Au téléphone, la barre d'adresse qui se cache agrandit le pot : le tas suit le fond, il ne retombe pas.
+        for (const p of tas) {
+          p.y += monte;
+          p.ay += monte;
+        }
+        peindre();
+        return;
+      }
       remplir();
       if (calme) {
         for (let i = 0; i < 420; i++) avancer();
@@ -153,17 +166,23 @@ export function Vrac({ perles }: { perles: Apparence[] }) {
     });
 
     const pointer = (e: PointerEvent) => {
+      // Un doigt sur le pot fait défiler la page : s'il poussait, les perles sauteraient à chaque fois.
+      if (e.pointerType !== "mouse") return;
+      // Le geste se mesure à l'écran : quand la page défile sous elle, la souris n'a pas bougé, ou à peine tremblé.
+      const [dx, dy] = [e.clientX - souris.x, e.clientY - souris.y];
+      const chemin = Math.hypot(dx, dy);
+      if (chemin < 3) return;
+      const suivie = chemin < 200 && e.timeStamp - souris.quand < 120;
+      Object.assign(souris, { x: e.clientX, y: e.clientY, quand: e.timeStamp });
       const boite = canvas.getBoundingClientRect();
-      const [x, y] = [e.clientX - boite.left, e.clientY - boite.top];
-      Object.assign(doigt, { vx: x - doigt.x, vy: y - doigt.y, x, y, actif: 6 });
-      if (Math.abs(doigt.vx) > 200) doigt.vx = doigt.vy = 0;
-      if (y > h * 0.35) reveiller();
+      Object.assign(doigt, { x: e.clientX - boite.left, y: e.clientY - boite.top, vx: suivie ? dx : 0, vy: suivie ? dy : 0, actif: 6 });
+      if (doigt.y > h * 0.35) reveiller();
     };
     const taille = new ResizeObserver(() => l > 0 && mesurer());
     taille.observe(canvas);
     const regard = new IntersectionObserver(([e]) => {
       visible = e!.isIntersecting;
-      if (visible && l > 0) reveiller();
+      if (visible) peindre();
     });
     regard.observe(canvas);
     if (!calme) zone.addEventListener("pointermove", pointer, { passive: true });

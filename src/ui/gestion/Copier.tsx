@@ -8,12 +8,15 @@ export const Copier = ({ texte, children, className = "bouton petit clair" }: { 
   <button
     type="button"
     className={className}
-    onClick={() =>
-      navigator.clipboard.writeText(texte).then(
-        () => annoncer("C’est copié."),
-        () => annoncer({ texte: "Le téléphone n’a pas voulu copier. Gardez le doigt appuyé sur le texte.", genre: "souci" }),
-      )
-    }
+    onClick={async () => {
+      try {
+        // Sans HTTPS, le presse-papiers n'existe même pas.
+        await navigator.clipboard.writeText(texte);
+        annoncer("C’est copié.");
+      } catch {
+        annoncer({ texte: "Le téléphone n’a pas voulu copier. Gardez le doigt appuyé sur le texte.", genre: "souci" });
+      }
+    }}
   >
     <Icone nom="copie" taille={22} />
     {children}
