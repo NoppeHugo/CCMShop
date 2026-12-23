@@ -6,6 +6,7 @@ import {
   abonnesActifs,
   ajouterRappel,
   jetonDeRefus,
+  nommerRappel,
   noterRappelEnvoye,
   rappelsAEnvoyer,
   refuserTout,
@@ -36,6 +37,13 @@ describe("pense-bête cadeau", () => {
     rappel(29, 2);
     expect(rappelsAEnvoyer(new Date("2026-12-25T10:00:00Z"))).toMatchObject([{ date: "2027-01-03", annee: 2027 }]);
     expect(rappelsAEnvoyer(new Date("2027-02-20T10:00:00Z"))).toMatchObject([{ date: "2027-02-28" }]);
+  });
+
+  it("nomme la date sans faute, quelle que soit l'occasion", () => {
+    const nom = (pourQui: string, occasion: string) => nommerRappel(schemaRappel.parse({ email: "a@exemple.be", pourQui, occasion, jour: 1, mois: 1 }));
+    expect(nom("Anne", "L'anniversaire")).toBe("Anne, l’anniversaire");
+    expect(nom("Paul", "La Saint-Valentin")).toBe("Paul, la Saint-Valentin");
+    expect(nom("Mamie", "Noël")).toBe("Mamie, Noël");
   });
 
   it("refuse un jour qui n'existe pas", () => {

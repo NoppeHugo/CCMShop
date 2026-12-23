@@ -156,6 +156,8 @@
 }
 
 .mot p:last-child {
+  margin-top: 12px;
+  line-height: 1.9;
   white-space: pre-line;
 }
 

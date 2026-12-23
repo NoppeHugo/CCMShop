@@ -127,7 +127,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
                 <img src={l.photo ? cheminPhoto(l.photo, 400) : "/marque/pot.svg"} alt="" />
                 <span>
                   <strong>{l.nom}</strong>
-                  {l.quantite > 1 && <> × {l.quantite}</>}
+                  {l.quantite > 1 && <>&nbsp;×&nbsp;{l.quantite}</>}
                 </span>
                 <span className="prix">{prix(l.prixCents * l.quantite)}</span>
               </li>

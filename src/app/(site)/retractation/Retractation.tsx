@@ -32,7 +32,7 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
               <input type="checkbox" name="ligne" value={l.id} defaultChecked={!l.refus} disabled={Boolean(l.refus)} />
               <span>
                 <strong>{l.nom}</strong>
-                {l.quantite > 1 && <> × {l.quantite}</>}
+                {l.quantite > 1 && <>&nbsp;×&nbsp;{l.quantite}</>}
                 {l.refus && <span className="discret"> {l.refus}</span>}
               </span>
             </label>

@@ -8,6 +8,7 @@ import { listerComptes } from "@/securite/comptes";
 import { lireReglages } from "@/metier/reglages";
 import { dossierDonnees } from "@/outils/chemins";
 import { nomDomaine } from "@/outils/site";
+import { pdfConditions } from "../documents/conditions";
 import { pdfFacture } from "../documents/facture";
 import type { Courriel } from "./gabarit";
 
@@ -67,12 +68,12 @@ export function optionsSmtp() {
 
 const transport = () => (etat.transport ??= nodemailer.createTransport(optionsSmtp()));
 
-async function pieceJointe(factureId: number | null) {
-  if (!factureId) return [];
-  const f = bd().select().from(t.factures).where(eq(t.factures.id, factureId)).get();
-  return f
-    ? [{ filename: `${f.type === "facture" ? "facture" : "note-de-credit"}-${f.numero}.pdf`, content: await pdfFacture(f), contentType: "application/pdf" }]
-    : [];
+/** La facture part avec les conditions de vente du jour : ensemble, elles confirment l'achat. */
+async function piecesJointes(factureId: number | null) {
+  const f = factureId ? bd().select().from(t.factures).where(eq(t.factures.id, factureId)).get() : undefined;
+  if (!f) return [];
+  const pdf = (nom: string, content: Buffer) => ({ filename: `${nom}.pdf`, content, contentType: "application/pdf" });
+  return f.type === "facture" ? [pdf(`facture-${f.numero}`, await pdfFacture(f)), pdf("conditions-de-vente", await pdfConditions())] : [pdf(`note-de-credit-${f.numero}`, await pdfFacture(f))];
 }
 
 /** Sans serveur de mail, en développement : le mail devient un fichier qu'on peut ouvrir. */
@@ -96,7 +97,7 @@ async function envoyer(c: EnAttente) {
     subject: c.sujet,
     html: c.html,
     text: c.texte,
-    attachments: await pieceJointe(c.factureId),
+    attachments: await piecesJointes(c.factureId),
     headers: c.desinscription
       ? { "List-Unsubscribe": `<${c.desinscription.replace("/desinscription/", "/api/desinscription/")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
       : undefined,

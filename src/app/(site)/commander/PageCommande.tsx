@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ModeLivraison, Panier, Pays } from "@/metier/panier";
 import { separerNumero } from "@/outils/adresse";
 import { NOMS_PAYS, prix } from "@/outils/format";
@@ -19,7 +19,7 @@ type Options = { pays: PaysLivre[]; retraitTexte: string; vacances: string; ouve
 
 const TEXTES = ["prenom", "nom", "email", "telephone", "destinataire", "rue", "numero", "boite", "codePostal", "ville", "note"] as const;
 type Texte = (typeof TEXTES)[number];
-type Saisie = Record<Texte, string> & { pays: Pays; mode: ModeLivraison; ailleurs: boolean };
+type Saisie = Record<Texte, string> & { pays: Pays; mode: ModeLivraison; ailleurs: boolean; relais: PointRelais | null };
 
 const CLE = "commande-v1";
 const NOMS_MODES: Record<ModeLivraison, string> = { domicile: "À domicile", relais: "En point relais", retrait: "À l’atelier" };
@@ -38,6 +38,7 @@ function lireSaisie(pays: PaysLivre[]): Saisie {
     pays: p.code,
     mode: p.modes.find((m) => m.mode === garde.mode)?.mode ?? p.modes[0]?.mode ?? "domicile",
     ailleurs: garde.ailleurs === true,
+    relais: p.code === garde.pays && garde.relais?.id ? garde.relais : null,
   };
 }
 
@@ -49,7 +50,6 @@ export function PageCommande(options: Options) {
 
 function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options) {
   const [f, setF] = useState(() => lireSaisie(pays));
-  const [relais, setRelais] = useState<PointRelais | null>(null);
   const [conditions, setConditions] = useState(false);
   const [nouvelles, setNouvelles] = useState(false);
   const [souci, setSouci] = useState<{ erreur: string; champs: Record<string, string> } | null>(null);
@@ -66,7 +66,9 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
   };
 
   const changer = (valeurs: Partial<Saisie>) => {
-    const suite = { ...f, ...valeurs };
+    // Une autre ville ou un autre pays : le point relais d'avant n'est plus le bon.
+    const demenage = (valeurs.codePostal ?? f.codePostal) !== f.codePostal || (valeurs.pays ?? f.pays) !== f.pays;
+    const suite = { ...f, ...(demenage ? { relais: null } : {}), ...valeurs };
     setF(suite);
     oublierErreurs(Object.keys(valeurs));
     try {
@@ -121,7 +123,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
         f.mode === "retrait"
           ? null
           : { destinataire: f.mode === "domicile" && f.ailleurs ? f.destinataire : undefined, rue: f.rue, numero: f.numero, boite: f.boite || undefined, codePostal: f.codePostal, ville: f.ville, pays: f.pays },
-      relais: f.mode === "relais" ? relais : null,
+      relais: f.mode === "relais" ? f.relais : null,
       code: p.code || undefined,
       emballage: p.emballage,
       messageCadeau: p.messageCadeau,
@@ -172,7 +174,6 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                   onChange={(e) => {
                     const code = e.target.value as Pays;
                     const modes = pays.find((p) => p.code === code)!.modes;
-                    setRelais(null);
                     changer({ pays: code, mode: modes.some((m) => m.mode === f.mode) ? f.mode : (modes[0]?.mode ?? "domicile") });
                   }}
                 >
@@ -228,7 +229,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                 </div>
               </>
             )}
-            {f.mode === "relais" && <ChoixRelais pays={f.pays} codePostal={f.codePostal} ville={f.ville} choisi={relais} choisir={setRelais} erreur={champs.relais} />}
+            {f.mode === "relais" && <ChoixRelais pays={f.pays} codePostal={f.codePostal} ville={f.ville} choisi={f.relais} choisir={(relais) => changer({ relais })} erreur={champs.relais} />}
           </fieldset>
 
           <fieldset>
@@ -313,7 +314,7 @@ function Articles({ panier }: { panier: Panier }) {
           <span>
             <strong>{l.nom}</strong>
             {l.detail && <span className="discret"> {l.detail}</span>}
-            {l.quantite > 1 && <> × {l.quantite}</>}
+            {l.quantite > 1 && <>&nbsp;×&nbsp;{l.quantite}</>}
           </span>
         </li>
       ))}
@@ -359,13 +360,19 @@ function ChoixRelais({ pays, codePostal, ville, choisi, choisir, erreur }: { pay
   const complet = (pays === "FR" ? /^\d{5}$/ : /^\d{4}/).test(codePostal.trim());
   const cle = complet ? new URLSearchParams({ pays, codePostal: codePostal.trim(), ville: ville.trim() }).toString() : "";
   const [lu, setLu] = useState<{ cle: string; liste: PointRelais[]; erreur: string } | null>(null);
+  /** Celui qu'on avait choisi n'est plus proposé : mieux vaut redemander que d'envoyer le colis ailleurs. */
+  const comparer = useEffectEvent((liste: PointRelais[]) => {
+    if (choisi && !liste.some((r) => r.id === choisi.id)) choisir(null);
+  });
 
   useEffect(() => {
     if (!cle) return;
     const arret = new AbortController();
     const minuterie = window.setTimeout(async () => {
       const r = await envoyer<{ relais: PointRelais[] }>(`/api/relais?${cle}`, undefined, arret.signal);
-      if (!arret.signal.aborted) setLu({ cle, liste: r.ok ? r.donnees.relais : [], erreur: r.ok ? "" : r.erreur });
+      if (arret.signal.aborted) return;
+      setLu({ cle, liste: r.ok ? r.donnees.relais : [], erreur: r.ok ? "" : r.erreur });
+      if (r.ok) comparer(r.donnees.relais);
     }, 450);
     return () => {
       window.clearTimeout(minuterie);

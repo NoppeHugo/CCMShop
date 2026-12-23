@@ -33,6 +33,12 @@ export const dateCourte = (v: Date | string) => ecrireDate(v, { day: "numeric", 
 export const dateHeure = (v: Date) =>
   ecrireDate(v, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
+/** Pareil avec l'année : un accusé de réception se garde longtemps. */
+export const dateHeureComplete = (v: Date) => ecrireDate(v, { dateStyle: "long", timeStyle: "short" });
+
+/** « 14 février », pour une date qui revient chaque année. */
+export const jourAnnuel = (jour: number, mois: number) => ecrireDate(new Date(Date.UTC(2028, mois - 1, jour, 12)), { day: "numeric", month: "long" });
+
 /** Jour civil à Bruxelles, AAAA-MM-JJ. */
 export function jourCivil(v: Date = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: FUSEAU }).format(v);
@@ -84,6 +90,12 @@ export const enFrancais = (texte: string) =>
 export function pluriel(n: number, singulier: string, auPluriel = `${singulier}s`) {
   return `${n}${INSECABLE}${Math.abs(n) >= 2 ? auPluriel : singulier}`;
 }
+
+/** « 3 × Rouge fraise », d'un seul tenant : le nombre ne reste pas seul au bout d'une ligne. */
+export const quantiteDe = (nombre: number, nom: string) => `${nombre}${INSECABLE}×${INSECABLE}${nom}`;
+
+/** Pareil dans une phrase, où un seul article s'appelle simplement par son nom. */
+export const nommer = (nombre: number, nom: string) => (nombre > 1 ? quantiteDe(nombre, nom) : nom);
 
 /** « 34,50 », « 34.5 € » ou « 34 » donnent 3450, 3450 et 3400. Renvoie null si ce n'est pas un montant. */
 export function lirePrix(saisie: string): number | null {

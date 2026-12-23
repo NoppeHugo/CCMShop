@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t } from "@/db";
 import { champEmail } from "@/outils/champs";
-import { jourCivil } from "@/outils/format";
+import { enFrancais, jourCivil } from "@/outils/format";
 import type { LigneRetractee } from "@/outils/types";
 import { jetonAleatoire } from "@/securite/jetons";
 
@@ -64,12 +64,16 @@ export const AVANCE_JOURS = 14;
 export const schemaRappel = z
   .object({
     email: champEmail,
-    pourQui: z.string().trim().min(1, "Pour qui\u00a0?").max(60),
-    occasion: z.string().trim().min(1, "Quelle occasion\u00a0?").max(60),
+    pourQui: z.string().trim().min(1, "Pour qui\u00a0?").max(60).transform(enFrancais),
+    occasion: z.string().trim().min(1, "Quelle occasion\u00a0?").max(60).transform(enFrancais),
     jour: z.coerce.number().int().min(1).max(31),
     mois: z.coerce.number().int().min(1).max(12),
   })
   .refine((v) => v.jour <= new Date(Date.UTC(2028, v.mois, 0)).getUTCDate(), { path: ["jour"], message: "Ce jour n’existe pas." });
+
+/** « Mamie, l’anniversaire » : les deux réponses côte à côte, sans deviner s'il faut « de », « du » ou « d’ ». */
+export const nommerRappel = (r: Pick<Rappel, "pourQui" | "occasion">) =>
+  `${r.pourQui}, ${r.occasion.replace(/^(L’|Les? |La |Son |Sa |Ses |Nos |Notre |Votre )/, (mot) => mot.toLowerCase())}`;
 
 export function ajouterRappel(v: z.output<typeof schemaRappel>) {
   const nombre = bd().select({ n: sql<number>`count(*)` }).from(t.rappels).where(eq(t.rappels.email, v.email)).get()!.n;
@@ -110,8 +114,8 @@ export type Message = typeof t.messages.$inferSelect;
 export const schemaMessage = z.object({
   nom: z.string().trim().min(1, "Votre nom").max(80),
   email: champEmail,
-  sujet: z.string().trim().min(1).max(120),
-  message: z.string().trim().min(5, "Écrivez-nous quelques mots.").max(4000),
+  sujet: z.string().trim().min(1).max(120).transform(enFrancais),
+  message: z.string().trim().min(5, "Écrivez-nous quelques mots.").max(4000).transform(enFrancais),
 });
 
 export const recevoirMessage = (v: z.output<typeof schemaMessage>) => bd().insert(t.messages).values(v).returning().get();

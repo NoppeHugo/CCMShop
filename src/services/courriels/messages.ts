@@ -5,8 +5,8 @@ import type { StockBas } from "@/metier/catalogue";
 import type { CommandeComplete, Ligne } from "@/metier/commandes";
 import { lignesAdresse, lignesRelais, nomSurColis, type Facture } from "@/metier/factures";
 import { lireReglages } from "@/metier/reglages";
-import { DELAI_RETRACTATION_JOURS, jetonDeRefus, type Abonne, type Message, type Rappel, type Retractation } from "@/metier/relations";
-import { dateHeure, dateLongue, enFrancais, pluriel, prix, prixExact } from "@/outils/format";
+import { DELAI_RETRACTATION_JOURS, jetonDeRefus, nommerRappel, type Abonne, type Message, type Rappel, type Retractation } from "@/metier/relations";
+import { dateHeure, dateHeureComplete, dateLongue, enFrancais, jourAnnuel, nommer, pluriel, prix, prixExact } from "@/outils/format";
 import { cheminPartage } from "@/outils/photo";
 import { lienAbsolu } from "@/outils/site";
 import type { DetailsCreation } from "@/outils/types";
@@ -30,13 +30,13 @@ function pied(desinscription?: string): Pied {
 
 const PIED_ATELIER = { lignes: ["Message automatique de votre boutique."] };
 
-/** « 3 × Rouge, 1 × Nacre » : l'ordre exact des perles, de gauche à droite. */
-export const decrireSuite = (d: DetailsCreation) => d.suite.map((s) => `${s.nombre} × ${s.nom}`).join(", ");
+/** « 3 × Rouge, Nacre » : l'ordre exact des perles, de gauche à droite. */
+const decrireSuite = (d: DetailsCreation) => d.suite.map((s) => nommer(s.nombre, s.nom)).join(", ");
 
 const articles = (lignes: Ligne[], { recette = false } = {}) => ({
   articles: lignes.map((l) => ({
-    nom: l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom,
-    detail:
+    nom: nommer(l.quantite, l.nom),
+    recette:
       recette && l.details
         ? `Fil\u00a0: ${l.details.fil}\nFermoir\u00a0: ${l.details.fermoir}${l.details.pendentif ? `\nPendentif\u00a0: ${l.details.pendentif}` : ""}\nDe gauche à droite\u00a0: ${decrireSuite(l.details)}`
         : undefined,
@@ -84,11 +84,13 @@ export function mailConfirmation(c: CommandeComplete) {
         blocLivraison(c),
         ...(c.messageCadeau ? [{ sousTitre: "Votre mot, recopié à la main" }, { citation: c.messageCadeau }] : []),
         { bouton: "Suivre ma commande", lien: lienCommande(c) },
-        ...(facture ? [{ p: "Votre facture est jointe à ce mail." }] : []),
+        ...(facture ? [{ p: "Votre facture et les conditions de vente sont jointes à ce mail." }] : []),
         {
-          petit: `Vous changez d’avis\u00a0? Vous avez ${DELAI_RETRACTATION_JOURS} jours après la réception pour vous rétracter, sans donner de raison\u00a0: ${lienAbsolu("/retractation")}. Les conditions de vente sont ici\u00a0: ${lienAbsolu("/conditions")}`,
+          petit: [`Vous changez d’avis\u00a0? Vous avez ${DELAI_RETRACTATION_JOURS} jours après la réception pour `, { mot: "vous rétracter", lien: lienAbsolu("/retractation") }, ", sans donner de raison."],
         },
-        ...(r.marketing.merciActif ? [{ petit: `Sylvie vous écrira une dernière fois, une dizaine de jours après la livraison, avec un petit cadeau. Si vous n’en voulez pas\u00a0: ${lienDesinscription(jetonDeRefus(c.email).jeton)}` }] : []),
+        ...(r.marketing.merciActif
+          ? [{ petit: ["Sylvie vous écrira une dernière fois, une dizaine de jours après la livraison, avec un petit cadeau. ", { mot: "Je n’en veux pas", lien: lienDesinscription(jetonDeRefus(c.email).jeton) }, "."] }]
+          : []),
       ],
       pied: pied(),
     }),
@@ -162,10 +164,10 @@ export function mailAccuseRetractation(r: Retractation, c: CommandeComplete) {
     composer({
       sujet: `Rétractation enregistrée (commande n°\u00a0${c.numero})`,
       titre: "Votre rétractation est enregistrée",
-      apercu: `Reçue le ${dateHeure(r.recueLe)}.`,
+      apercu: `Reçue le ${dateHeureComplete(r.recueLe)}.`,
       blocs: [
-        { p: `Bonjour ${r.nom}, nous confirmons la réception de votre rétractation pour la commande n°\u00a0${c.numero}, le ${dateHeure(r.recueLe)} (heure de Bruxelles).` },
-        { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
+        { p: `Bonjour ${r.nom}, nous confirmons la réception de votre rétractation pour la commande n°\u00a0${c.numero}, le ${dateHeureComplete(r.recueLe)} (heure de Bruxelles).` },
+        { encadre: "Articles concernés", lignes: r.lignes.map((l) => nommer(l.quantite, l.nom)) },
         ...(["payee", "prete"].includes(c.statut)
           ? [{ p: "Le colis n’est pas encore parti\u00a0: vous n’avez rien à renvoyer." }]
           : [
@@ -201,8 +203,7 @@ export function mailMerci(c: CommandeComplete, campagne: Campagne | null) {
               { bouton: "Choisir le prochain", lien: lienAbsolu(`/c/${campagne.slug}`) },
             ]
           : [{ bouton: "Voir les nouveaux colliers", lien: lienAbsolu("/boutique") }]),
-        { p: "C’était pour offrir\u00a0? Notez la date du prochain anniversaire, on vous le rappellera deux semaines avant." },
-        { petit: `Pense-bête cadeau\u00a0: ${lienAbsolu("/cadeaux")}` },
+        { p: ["C’était pour offrir\u00a0? ", { mot: "Notez la date du prochain anniversaire", lien: lienAbsolu("/cadeaux") }, ", on vous le rappellera deux semaines avant."] },
       ],
       pied: pied(lienDesinscription(jeton)),
     }),
@@ -215,11 +216,11 @@ export function mailRappelInscrit(r: Rappel) {
   mettreEnFile(
     r.email,
     composer({
-      sujet: `C’est noté\u00a0: ${r.occasion} de ${r.pourQui}`,
+      sujet: `C’est noté\u00a0: ${nommerRappel(r)}`,
       titre: "C’est noté\u00a0!",
       apercu: "On vous écrira deux semaines avant.",
       blocs: [
-        { p: `On vous écrira deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}, chaque année. Votre adresse ne sert à rien d’autre.` },
+        { p: `Dans notre carnet, au ${jourAnnuel(r.jour, r.mois)}\u00a0: ${nommerRappel(r)}. On vous écrira deux semaines avant, chaque année. Votre adresse ne sert à rien d’autre.` },
         { p: "Vous n’avez rien demandé, ou vous changez d’avis\u00a0? Un clic suffit pour l’effacer\u00a0:" },
         { bouton: "Effacer ce rappel", lien },
       ],
@@ -233,11 +234,11 @@ export function mailRappelCadeau(r: Rappel, date: string) {
   mettreEnFile(
     r.email,
     composer({
-      sujet: `Dans deux semaines\u00a0: ${r.occasion} de ${r.pourQui}`,
+      sujet: `Dans deux semaines\u00a0: ${nommerRappel(r)}`,
       titre: `${r.pourQui}, c’est bientôt`,
       apercu: `${r.occasion}, le ${dateLongue(date)}.`,
       blocs: [
-        { p: `Vous nous aviez demandé de vous le rappeler\u00a0: ${r.occasion.toLowerCase()} de ${r.pourQui}, c’est le ${dateLongue(date)}.` },
+        { p: `Vous nous aviez demandé de vous le rappeler\u00a0: ${nommerRappel(r)}, c’est le ${dateLongue(date)}.` },
         { p: "En commandant cette semaine, le collier arrive à temps, avec un mot écrit à la main si vous voulez." },
         { bouton: "Voir les colliers", lien: lienAbsolu("/boutique") },
         { bouton: "Composer le collier moi-même", lien: lienAbsolu("/composer") },
@@ -351,8 +352,8 @@ export function mailRetractationRecue(r: Retractation, c: CommandeComplete) {
       titre: "Un client change d’avis",
       apercu: `Commande n°\u00a0${c.numero}, à rembourser dans les 14 jours.`,
       blocs: [
-        { p: `${r.nom} s’est rétracté le ${dateHeure(r.recueLe)} pour la commande n°\u00a0${c.numero}. L’accusé de réception lui a été envoyé.` },
-        { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
+        { p: `${r.nom} a changé d’avis le ${dateHeure(r.recueLe)} pour la commande n°\u00a0${c.numero}. L’accusé de réception est parti tout seul.` },
+        { encadre: "Articles concernés", lignes: r.lignes.map((l) => nommer(l.quantite, l.nom)) },
         ...(r.motif ? [{ sousTitre: "Sa raison" }, { citation: r.motif }] : []),
         { p: "Vous avez 14 jours pour rembourser. Vous pouvez attendre le retour du colis, ou la preuve de son envoi." },
         { bouton: "Ouvrir la commande", lien: lienAbsolu(`/admin/commandes/${c.id}`) },

@@ -13,6 +13,9 @@ export type Adresse = {
 
 export type CodePays = "BE" | "FR" | "LU" | "NL";
 
+/** Une phrase, avec ou sans liens dedans. Seul le code en fabrique : ce qu'un visiteur a tapé reste du texte. */
+export type Phrase = string | (string | { mot: string; lien: string })[];
+
 export type PointRelais = {
   id: string;
   nom: string;

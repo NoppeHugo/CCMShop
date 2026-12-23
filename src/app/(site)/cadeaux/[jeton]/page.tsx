@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { effacerRappel } from "@/actions/clients";
-import { rappelParJeton } from "@/metier/relations";
+import { nommerRappel, rappelParJeton } from "@/metier/relations";
+import { jourAnnuel } from "@/outils/format";
 
 export const metadata: Metadata = { title: "Votre pense-bête", robots: { index: false } };
 
@@ -11,11 +12,9 @@ export default async function UnRappel({ params }: PageProps<"/cadeaux/[jeton]">
     <div className="contenu etroit page prose">
       {r ? (
         <>
-          <h1>
-            {r.occasion} de {r.pourQui}
-          </h1>
+          <h1>{nommerRappel(r)}</h1>
           <p>
-            On vous écrit chaque année deux semaines avant le {r.jour}/{String(r.mois).padStart(2, "0")}, à {r.email}.
+            On vous écrit chaque année deux semaines avant le {jourAnnuel(r.jour, r.mois)}, à {r.email}.
           </p>
           <form action={effacerRappel.bind(null, r.jeton)}>
             <button className="bouton clair">Effacer ce pense-bête</button>

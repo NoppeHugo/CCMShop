@@ -7,7 +7,7 @@ import { commandeParId, montantARendre, type CommandeComplete } from "@/metier/c
 import { lignesAdresse, lignesRelais, nomSurColis } from "@/metier/factures";
 import { lireReglages } from "@/metier/reglages";
 import { retractationsDe } from "@/metier/relations";
-import { dateHeure, dateLongue, ilYa, prix, prixExact } from "@/outils/format";
+import { dateHeure, dateLongue, ilYa, nommer, prix, prixExact, quantiteDe } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
 import { exigerAdmin } from "@/securite/session";
 import { nomTransporteur, sendcloudBranche } from "@/services/envois";
@@ -65,7 +65,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
           <section key={x.id} className="g-bloc alerte">
             <h2>Rétractation</h2>
             <p>
-              Reçue le {dateLongue(x.recueLe)}. <strong>{x.nom}</strong> renvoie&nbsp;: {x.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom)).join(", ")}.{x.motif && ` «\u00a0${x.motif}\u00a0»`}
+              Reçue le {dateLongue(x.recueLe)}. <strong>{x.nom}</strong> renvoie&nbsp;: {x.lignes.map((l) => nommer(l.quantite, l.nom)).join(", ")}.{x.motif && ` «\u00a0${x.motif}\u00a0»`}
             </p>
             <p>Rendez l’argent quand le colis est revenu, ou quand le client prouve qu’il l’a envoyé. Au plus tard le {dateLongue(new Date(x.recueLe.getTime() + 14 * 86_400_000))}, sauf si vous attendez encore le colis.</p>
             <RendreArgent
@@ -318,7 +318,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
           <span className={s.article}>
             <img src={l.photo ? cheminPhoto(l.photo, 400) : "/marque/pot.svg"} alt="" width={84} height={84} />
             <span>
-              <strong>{l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom}</strong>
+              <strong>{nommer(l.quantite, l.nom)}</strong>
               <br />
               <span className="discret">{l.genre === "creation" ? "Composé dans l’atelier\u00a0: la recette est dessous" : prix(l.prixCents)}</span>
             </span>
@@ -334,7 +334,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
                   {l.details.aPreparer.map((x) => (
                     <li key={x.id}>
                       {perle(x.id, `p${l.id}-${x.id}`)}
-                      {x.nombre} × {x.nom}
+                      {quantiteDe(x.nombre, x.nom)}
                     </li>
                   ))}
                   <li>
@@ -350,7 +350,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
                       <span className={s.perle}>
                         {perle(x.id, `s${l.id}-${i}`)}
                         <span>
-                          <strong>{x.nombre} ×</strong> {x.nom}
+                          <strong>{x.nombre}&nbsp;×</strong>&nbsp;{x.nom}
                         </span>
                       </span>
                     );

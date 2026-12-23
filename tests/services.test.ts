@@ -156,7 +156,7 @@ describe("alertes de l'atelier", () => {
     if (!creation.ok) throw new Error(creation.raison);
     confirmerCommande(creerCommande(demande({ articles: [{ genre: "creation", jeton: creation.creation.jeton, quantite: 1 }] })).id);
     const mail = courriels().find((c) => c.destinataire === "sylvie@exemple.be" && c.sujet.startsWith("Commande"))!;
-    expect(mail.texte).toContain("De gauche à droite\u00a0: 2 × Rouge fraise, 1 × Nacre, 1 × Rouge fraise");
+    expect(mail.texte).toContain("De gauche à droite\u00a0: 2\u00a0×\u00a0Rouge fraise, Nacre, Rouge fraise");
     expect(mail.repondreA).toBe("aline@exemple.be");
   });
 
@@ -278,10 +278,10 @@ describe("tâches de fond", () => {
 
   it("rappelle un anniversaire deux semaines avant, une fois par an", () => {
     const fete = jourCivil(dans(10)).split("-").map(Number);
-    ajouterRappel({ email: "fils@exemple.be", pourQui: "Maman", occasion: "L'anniversaire", jour: fete[2]!, mois: fete[1]! });
+    ajouterRappel({ email: "fils@exemple.be", pourQui: "Maman", occasion: "L’anniversaire", jour: fete[2]!, mois: fete[1]! });
     expect(envoyerRappels()).toBe(1);
     expect(envoyerRappels()).toBe(0);
-    expect(sujets("fils@exemple.be")).toEqual(["Dans deux semaines\u00a0: L'anniversaire de Maman"]);
+    expect(sujets("fils@exemple.be")).toEqual(["Dans deux semaines\u00a0: Maman, l’anniversaire"]);
   });
 
   it("classe comme livré ce qui est parti depuis deux semaines", () => {

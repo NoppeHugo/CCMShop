@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, lt, max, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t, type Transaction } from "@/db";
 import { champEmail } from "@/outils/champs";
+import { enFrancais } from "@/outils/format";
 import { jetonAleatoire } from "@/securite/jetons";
 import { emettreFacture, emettreNoteCredit, type Facture } from "./factures";
 import { calculerPanier, relireArticles, schemaArticles, schemaPays } from "./panier";
@@ -54,8 +55,8 @@ export const schemaCommande = z
       .nullable(),
     code: court(40).optional(),
     emballage: z.boolean().default(false),
-    messageCadeau: court(300).default(""),
-    note: court(500).default(""),
+    messageCadeau: court(300).default("").transform(enFrancais),
+    note: court(500).default("").transform(enFrancais),
     conditions: z.literal(true, "Il faut accepter les conditions de vente."),
     nouvelles: z.boolean().default(false),
   })

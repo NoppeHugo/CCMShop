@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateLongue, decalerJour, enFrancais, finDuJour, jourCivil, minuit, periode, pluriel, prix } from "@/outils/format";
+import { dateHeureComplete, dateLongue, decalerJour, enFrancais, finDuJour, jourAnnuel, jourCivil, minuit, nommer, periode, pluriel, prix, quantiteDe } from "@/outils/format";
 import { decrireConditions, decrireRemise } from "@/outils/offre";
 
 describe("dates, à Bruxelles", () => {
@@ -15,6 +15,12 @@ describe("dates, à Bruxelles", () => {
     expect(periode("2026-12-01", "2026-12-24")).toBe("du 1er au 24 décembre 2026");
     expect(periode("2026-12-19", "2027-01-01")).toBe("du 19 décembre 2026 au 1er janvier 2027");
     expect(periode("2026-12-05", "2026-12-05")).toBe("5 décembre 2026");
+  });
+
+  it("écrit l'heure de Bruxelles et une date sans année", () => {
+    expect(dateHeureComplete(new Date("2026-12-22T22:57:00Z"))).toBe("22 décembre 2026 à 23:57");
+    expect(jourAnnuel(1, 3)).toBe("1er mars");
+    expect(jourAnnuel(29, 2)).toBe("29 février");
   });
 
   it("place minuit et la fin du jour en hiver, en été et les jours de changement d'heure", () => {
@@ -43,6 +49,12 @@ describe("textes", () => {
     expect(enFrancais("Il dit « oui » : 45 cm")).toBe("Il dit «\u00a0oui\u00a0»\u00a0: 45\u00a0cm");
     expect(enFrancais("3 hibiscus, 2 mètres et https://a.be")).toBe("3 hibiscus, 2 mètres et https://a.be");
     expect(enFrancais("L'atelier d'Anne, c'est 'ici'")).toBe("L’atelier d’Anne, c’est 'ici'");
+  });
+
+  it("compte les articles d'un seul tenant", () => {
+    expect(quantiteDe(1, "Nacre")).toBe("1\u00a0×\u00a0Nacre");
+    expect(nommer(2, "Nacre")).toBe("2\u00a0×\u00a0Nacre");
+    expect(nommer(1, "Nacre")).toBe("Nacre");
   });
 
   it("accorde et écrit les prix", () => {

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { campagneParId } from "@/metier/campagnes";
 import { ecrireReglages, lireReglages, PAYS } from "@/metier/reglages";
 import { champEmail, numeroEntreprise } from "@/outils/champs";
-import { lirePrix } from "@/outils/format";
+import { enFrancais, lirePrix } from "@/outils/format";
 import { installerExemples, effacerExemples, exemplesPresents } from "@/services/exemples/installer";
 import { gerer, refus, verifier } from "./commun";
 
@@ -12,6 +12,8 @@ import { gerer, refus, verifier } from "./commun";
 
 const enObjet = (f: FormData) => Object.fromEntries(f);
 const texte = (max: number) => z.string().trim().max(max, `${max} signes au maximum.`).default("");
+/** Une phrase que les clients liront : gardée avec ses bonnes espaces et ses apostrophes rondes. */
+const phrase = (max: number) => texte(max).transform(enFrancais);
 /** Une case décochée n'est pas envoyée du tout. */
 const oui = z
   .string()
@@ -49,7 +51,7 @@ const lien = (site: string) =>
 
 export const garderBoutique = async (f: FormData) =>
   gerer(() => {
-    const lu = verifier(z.object({ ouverte: oui, annonce: texte(140), delaiJours: entier(0, 60), vacances: oui, vacancesMessage: texte(300) }), enObjet(f));
+    const lu = verifier(z.object({ ouverte: oui, annonce: phrase(140), delaiJours: entier(0, 60), vacances: oui, vacancesMessage: phrase(300) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("boutique", lu.v);
     return { ok: true, message: !lu.v.ouverte ? "La boutique est fermée." : lu.v.vacances ? "Bonnes vacances\u00a0! Les clients sont prévenus." : "C’est enregistré." };
@@ -102,7 +104,7 @@ export const garderLivraison = async (f: FormData) =>
         optionRelais: f.has(`optionRelais-${pays}`) ? mot(`optionRelais-${pays}`) : (ancienne?.optionRelais ?? ""),
       };
     });
-    const lu = verifier(z.object({ retrait: oui, retraitTexte: texte(300), emballageGrammes: entier(0, 2000) }), enObjet(f));
+    const lu = verifier(z.object({ retrait: oui, retraitTexte: phrase(300), emballageGrammes: entier(0, 2000) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     if (Object.keys(champs).length > 0) return refus("Il manque un prix de livraison.", champs);
     if (!lu.v.retrait && !zones.some((z) => z.actif)) return refus("Il faut au moins un pays, ou le retrait à l’atelier. Sinon, personne ne peut commander.");
@@ -128,7 +130,7 @@ export const garderAtelier = async (f: FormData) =>
 
 export const garderHistoire = async (f: FormData) =>
   gerer(() => {
-    const lu = verifier(z.object({ titre: texte(120).pipe(z.string().min(1, "Un titre")), texte: texte(4000).pipe(z.string().min(1, "Quelques mots sur vous")), photo: z.string().regex(/^([a-z0-9]{8,40})?$/) }), enObjet(f));
+    const lu = verifier(z.object({ titre: phrase(120).pipe(z.string().min(1, "Un titre")), texte: phrase(4000).pipe(z.string().min(1, "Quelques mots sur vous")), photo: z.string().regex(/^([a-z0-9]{8,40})?$/) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("histoire", lu.v);
     return { ok: true, message: "C’est en ligne, sur la page «\u00a0L’atelier de Sylvie\u00a0»." };

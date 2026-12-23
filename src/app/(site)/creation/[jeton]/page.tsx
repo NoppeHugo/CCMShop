@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { detaillerComposition, index } from "@/metier/composition";
 import { creationParJeton, etatCreation, lireAtelier, piecesDe } from "@/metier/creations";
 import { lireReglages } from "@/metier/reglages";
-import { enumerer, pluriel, prix } from "@/outils/format";
+import { enumerer, pluriel, prix, quantiteDe } from "@/outils/format";
 import { cheminPartage, cheminPhoto, jeuPhotos } from "@/outils/photo";
 import { Partager } from "@/ui/Partager";
 import { Vue3D } from "@/ui/Vue3D";
@@ -67,7 +67,7 @@ export default async function UneCreation({ params }: PageProps<"/creation/[jeto
           {d.aPreparer.length > 0 && (
             <div>
               <dt>{pluriel(c.composition.perles.length, "perle")}</dt>
-              <dd>{enumerer(d.aPreparer.map((p) => `${p.nombre} × ${p.nom}`))}</dd>
+              <dd>{enumerer(d.aPreparer.map((p) => quantiteDe(p.nombre, p.nom)))}</dd>
             </div>
           )}
           {d.pendentif && (

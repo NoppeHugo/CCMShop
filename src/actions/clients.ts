@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { bd, t } from "@/db";
-import { abonner, abonneParJeton, ajouterRappel, recevoirMessage, refuserTout, schemaAbonne, schemaMessage, schemaRappel, supprimerRappel } from "@/metier/relations";
+import { abonner, abonneParJeton, ajouterRappel, nommerRappel, recevoirMessage, refuserTout, schemaAbonne, schemaMessage, schemaRappel, supprimerRappel } from "@/metier/relations";
 import { erreursParChamp } from "@/outils/requetes";
 import { adresseIp, autoriser, HEURE } from "@/securite/limites";
 import { mailBienvenueAbonne, mailRappelInscrit } from "@/services/courriels/messages";
@@ -58,7 +58,7 @@ export async function noterRappel(_avant: Reponse, f: FormData): Promise<Reponse
   const r = ajouterRappel(lu.data);
   if (!r) return { ok: false, message: "Vous avez déjà vingt rappels. Effacez-en un depuis un de nos mails.", saisie: saisieDe(f) };
   mailRappelInscrit(r);
-  return { ok: true, message: `C’est noté\u00a0: on vous écrit deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}.` };
+  return { ok: true, message: `C’est noté\u00a0: ${nommerRappel(r)}. On vous écrit deux semaines avant.` };
 }
 
 export async function effacerRappel(jeton: string) {

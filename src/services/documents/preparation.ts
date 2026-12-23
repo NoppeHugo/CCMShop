@@ -4,7 +4,7 @@ import type { CommandeComplete } from "@/metier/commandes";
 import { lireAtelier } from "@/metier/creations";
 import { lignesAdresse, lignesRelais, nomSurColis } from "@/metier/factures";
 import { PARFUMS as P } from "@/outils/couleur";
-import { dateLongue } from "@/outils/format";
+import { dateLongue, nommer, quantiteDe } from "@/outils/format";
 import { dessinDeCollier } from "../apercus";
 import { lirePhoto } from "../photos";
 import { mm, nouveauDocument, poserNappe, terminer, type Pdf } from "./commun";
@@ -62,7 +62,7 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
     doc.moveTo(GAUCHE, y).lineTo(DROITE, y).lineWidth(1.6).dash(5, { space: 4 }).strokeColor(P.framboise).stroke().undash();
     y += mm(5);
     caseACocher(doc, GAUCHE, y + mm(1));
-    doc.font("gras").fontSize(14).fillColor(P.mure).text(`${l.quantite > 1 ? `${l.quantite} × ` : ""}${l.nom}`, GAUCHE + mm(9), y, { width: mm(120) });
+    doc.font("gras").fontSize(14).fillColor(P.mure).text(nommer(l.quantite, l.nom), GAUCHE + mm(9), y, { width: mm(120) });
 
     if (!l.details) {
       const photo = l.photo ? await lirePhoto(`${l.photo}-400.webp`) : null;
@@ -93,7 +93,7 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
     point(`${d.fil}, à couper à ${d.longueurCm + 8}\u00a0cm (${d.longueurCm}\u00a0cm fini)`);
     point(d.fermoir);
     if (d.pendentif) point(`Pendentif\u00a0: ${d.pendentif}`);
-    for (const p of d.aPreparer) point(`${p.nombre} × ${p.nom}`);
+    for (const p of d.aPreparer) point(quantiteDe(p.nombre, p.nom));
 
     y = Math.max(y + mm(3), haut + mm(82));
     place(mm(24));

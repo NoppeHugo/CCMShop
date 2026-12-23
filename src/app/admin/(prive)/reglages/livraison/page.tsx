@@ -44,7 +44,7 @@ export default async function ReglerLivraison() {
               </div>
               {z.options && (
                 <>
-                  {z.options.souci && <p className="avis alerte">{z.options.souci}</p>}
+                  {z.options.souci ? <p className="avis alerte">{z.options.souci}</p> : <p className="discret">À côté de chaque transporteur, ce que l’envoi vous coûte chez Sendcloud.</p>}
                   <Choisir nom={`optionDomicile-${z.pays}`} libelle="Transporteur, à la maison" mode="domicile" choisi={z.optionDomicile} options={z.options.liste} rien="Je choisirai à chaque colis" />
                   <div className="rangee deux">
                     <Choisir nom={`optionRelais-${z.pays}`} libelle="Point relais" mode="relais" choisi={z.optionRelais} options={z.options.liste} rien="Ne pas proposer" />
@@ -79,8 +79,8 @@ function Choisir({ nom, libelle, mode, choisi, options, rien }: { nom: string; l
       {choisi && !liste.some((o) => o.code === choisi) && <option value={choisi}>{choisi} (indisponible en ce moment)</option>}
       {liste.map((o) => (
         <option key={o.code} value={o.code}>
-          {o.transporteur}, {o.nom}
-          {o.prixCents !== null && `, vous coûte ${prix(o.prixCents)}`}
+          {o.nom.toLowerCase().startsWith(o.transporteur.toLowerCase()) ? o.nom : `${o.transporteur}, ${o.nom}`}
+          {o.prixCents !== null && `, ${prix(o.prixCents)}`}
         </option>
       ))}
     </Menu>

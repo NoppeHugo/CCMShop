@@ -16,7 +16,7 @@ import {
 } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
 import type { Message, Retractation } from "@/metier/relations";
-import { enumerer, prix } from "@/outils/format";
+import { enumerer, nommer, prix } from "@/outils/format";
 import {
   mailAccuseRetractation,
   mailConfirmation,
@@ -49,7 +49,7 @@ export function confirmerCommande(id: number, paiement: { stripePaiement?: strin
   mailNouvelleCommande(c);
   prevenir({
     titre: `Commande de ${c.prenom}\u00a0: ${prix(c.totalCents)}`,
-    corps: [enumerer(c.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom))), c.emballageCadeau ? "À emballer en cadeau." : ""]
+    corps: [enumerer(c.lignes.map((l) => nommer(l.quantite, l.nom))), c.emballageCadeau ? "À emballer en cadeau." : ""]
       .filter(Boolean)
       .join(". "),
     lien: `/admin/commandes/${c.id}`,

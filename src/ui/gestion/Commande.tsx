@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Commande, Ligne } from "@/metier/commandes";
-import { enumerer, ilYa, pluriel, prix } from "@/outils/format";
+import { enumerer, ilYa, nommer, pluriel, prix } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
 
 const ETATS: Record<Commande["statut"], { mot: string; genre: string }> = {
@@ -27,7 +27,7 @@ export const Vignette = ({ fichier, reste = 0 }: { fichier: string | null | unde
   </span>
 );
 
-export const contenu = (lignes: Pick<Ligne, "nom" | "quantite">[]) => enumerer(lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom)));
+export const contenu = (lignes: Pick<Ligne, "nom" | "quantite">[]) => enumerer(lignes.map((l) => nommer(l.quantite, l.nom)));
 
 /** Une commande en une ligne : qui, quoi, depuis quand. */
 export function RangCommande({ c, delaiJours }: { c: Commande & { lignes: Ligne[] }; delaiJours: number }) {
