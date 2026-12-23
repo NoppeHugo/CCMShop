@@ -32,7 +32,7 @@ export default async function Inscrits() {
                     {ORIGINES[a.origine] && `, ${ORIGINES[a.origine]}`}
                   </span>
                 </span>
-                <Bouton action={retirerInscrit.bind(null, a.id)} className="lien-simple" question={`Ne plus écrire à ${a.email} ?`} oui="Retirer">
+                <Bouton action={retirerInscrit.bind(null, a.id)} className="lien-simple" question={`Ne plus écrire à ${a.email}\u00a0?`} oui="Retirer">
                   Retirer
                 </Bouton>
               </li>

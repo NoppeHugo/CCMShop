@@ -106,7 +106,7 @@ const AU_FEMININ = new Set<Forme>(["chaine", "medaille", "goutte", "fleur", "eto
 export function nomPropose({ type, forme, finition, couleur1 }: { type: TypeFourniture; forme: Forme; finition: Finition; couleur1: string }, tailleMm: number) {
   const metal = finition === "metal" || type === "fermoir" ? METAUX.find((m) => m.montre === couleur1.toUpperCase()) : undefined;
   const [il, elle] = metal ? [metal.nom.toLowerCase(), metal.elle] : MOTS[nommerCouleur(couleur1)];
-  const taille = `${tailleMm.toLocaleString("fr-BE")} mm`;
+  const taille = `${tailleMm.toLocaleString("fr-BE")}\u00a0mm`;
   if (type === "perle") return `${il[0]!.toUpperCase()}${il.slice(1)} ${taille}`;
   const mot = `${FORMES_DE[type].find((f) => f.cle === forme)?.nom ?? ""} ${AU_FEMININ.has(forme) ? elle : il}`;
   return type === "fil" ? `${mot} ${taille}` : mot;

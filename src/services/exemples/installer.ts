@@ -1,10 +1,11 @@
 import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { bd, t } from "@/db";
 import { slugLibre } from "@/metier/catalogue";
 import { enregistrerCreation, lireAtelier } from "@/metier/creations";
+import { piecesMontees } from "@/metier/fournitures";
 import { dossierRessources } from "@/outils/chemins";
 import { slugifier } from "@/outils/format";
 import { creerApercu } from "../apercus";
@@ -65,8 +66,9 @@ export async function installerExemples() {
           pieceUnique: b.pieceUnique ?? false,
           vedette: b.vedette ?? false,
           matieres: b.matieres,
-          dimensions: `${b.composition.longueurCm} cm, fermoir compris`,
+          dimensions: `${b.composition.longueurCm}\u00a0cm, fermoir compris`,
           poidsGrammes: b.poidsGrammes,
+          composition: enComposition(b.composition, id),
           exemple: true,
           publieLe: new Date(depart + i * 60_000),
         })
@@ -93,7 +95,8 @@ export async function installerExemples() {
 
 /**
  * Retire les exemples. Ce qui a déjà été commandé pendant un essai garde sa ligne de commande :
- * le nom, le prix et l'image y ont été recopiés.
+ * le nom, le prix et l'image y ont été recopiés. Une perle d'exemple enfilée sur un vrai collier
+ * reste aussi, mise de côté : sans elle, ce collier ne tournerait plus en 3D.
  */
 export async function effacerExemples() {
   const bijoux = bd().select({ id: t.bijoux.id }).from(t.bijoux).where(eq(t.bijoux.exemple, true)).all().map((b) => b.id);
@@ -101,11 +104,17 @@ export async function effacerExemples() {
     ? bd().select({ f: t.photos.fichier }).from(t.photos).where(inArray(t.photos.bijouId, bijoux)).all().map((p) => p.f)
     : [];
   const creations = bd().select().from(t.creations).where(eq(t.creations.exemple, true)).all();
+  let gardees = 0;
   bd().transaction((tx) => {
     if (bijoux.length) tx.delete(t.bijoux).where(inArray(t.bijoux.id, bijoux)).run();
     tx.delete(t.creations).where(eq(t.creations.exemple, true)).run();
+    gardees = tx
+      .update(t.fournitures)
+      .set({ exemple: false, actif: false })
+      .where(and(eq(t.fournitures.exemple, true), inArray(t.fournitures.id, [...piecesMontees({ essais: false })])))
+      .run().changes;
     tx.delete(t.fournitures).where(eq(t.fournitures.exemple, true)).run();
   });
   await Promise.all([...fichiers, ...creations.map((c) => c.apercu)].map(supprimerPhoto));
-  return { bijoux: bijoux.length };
+  return { bijoux: bijoux.length, gardees };
 }

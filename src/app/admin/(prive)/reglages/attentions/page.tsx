@@ -35,7 +35,7 @@ export default async function ReglerAttentions() {
               <option value="">Non, juste le mot</option>
               {cartes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nom} : {decrireRemise(c)}
+                  {c.nom}&nbsp;: {decrireRemise(c)}
                 </option>
               ))}
             </Menu>

@@ -12,6 +12,7 @@ import { Icone } from "@/ui/icones";
 import { departPiece } from "../outils";
 
 export async function generateMetadata({ params }: PageProps<"/admin/perles/[id]">): Promise<Metadata> {
+  await exigerAdmin();
   return { title: fournitureParId(Number((await params).id))?.nom ?? "Fourniture" };
 }
 

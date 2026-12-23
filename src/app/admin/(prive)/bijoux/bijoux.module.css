@@ -147,3 +147,28 @@
 .gestes button:disabled {
   opacity: 0.28;
 }
+
+/* ---------- La vue 3D, sur la fiche ---------- */
+
+.en3d {
+  margin-top: 26px;
+}
+
+.en3d[data-fait] {
+  grid-template-columns: clamp(96px, 26vw, 190px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.en3d > div {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.en3d > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid var(--mure);
+  border-radius: 10px;
+}

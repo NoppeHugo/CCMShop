@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   }
   if (c.totalCents < MINIMUM_CENTS) {
     annulerEnAttente(c.id);
-    return reponseJson({ erreur: "Le paiement en ligne commence à 0,50 €. Ajoutez un petit quelque chose à votre panier." }, 422);
+    return reponseJson({ erreur: "Le paiement en ligne commence à 0,50\u00a0€. Ajoutez un petit quelque chose à votre panier." }, 422);
   }
   try {
     return reponseJson({ jeton: c.jeton, url: await ouvrirPaiement(c) });

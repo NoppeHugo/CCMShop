@@ -41,6 +41,12 @@ export const RESERVE_MM = 30;
 /** Fil perdu dans les nœuds et les boucles. */
 export const CHUTE_CM = 8;
 
+/** Les numéros de toutes les pièces d'un collier, une fois chacun. */
+export const piecesUtiles = (c: Composition) => [...new Set([c.filId, c.fermoirId, ...c.perles, ...(c.pendentifId ? [c.pendentifId] : [])])];
+
+/** Il faut au moins une perle, un fil et un fermoir pour monter un collier. */
+export const deQuoiMonter = (a: Atelier) => (["perle", "fil", "fermoir"] as const).every((type) => a.fournitures.some((f) => f.type === type && f.stock > 0));
+
 export const COMPOSITION_VIDE: Composition = {
   v: 1,
   longueurCm: 45,

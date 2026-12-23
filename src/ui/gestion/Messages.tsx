@@ -53,7 +53,7 @@ function Lettre({ m }: { m: MessageRecu }) {
               Répondre
             </a>
             <Copier texte={m.email}>Copier son adresse</Copier>
-            <Bouton action={effacerMessage.bind(null, m.id)} className="lien-simple" question={`Effacer le message de ${m.nom} ?`} oui="Effacer">
+            <Bouton action={effacerMessage.bind(null, m.id)} className="lien-simple" question={`Effacer le message de ${m.nom}\u00a0?`} oui="Effacer">
               Effacer
             </Bouton>
           </div>

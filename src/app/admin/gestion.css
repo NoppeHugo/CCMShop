@@ -355,7 +355,7 @@ button.g-rang:hover {
   flex: 0 1 auto;
 }
 
-body:has(.g-barre) .g-onglets {
+body:has(.g-barre, .g-atelier) .g-onglets {
   display: none;
 }
 
@@ -631,7 +631,7 @@ body:has(.g-corps) {
   }
 
   .g-onglets,
-  body:has(.g-barre) .g-onglets {
+  body:has(.g-barre, .g-atelier) .g-onglets {
     position: sticky;
     display: block;
     top: 0;
@@ -763,4 +763,11 @@ body:has(.g-corps) {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+@media print {
+  .g-page {
+    max-width: none;
+    padding: 0;
+  }
 }

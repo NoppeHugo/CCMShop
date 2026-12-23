@@ -9,8 +9,9 @@ import { effacerExemples, installerExemples } from "@/services/exemples/installe
 
 async function principal() {
   if (process.argv[2] === "effacer") {
-    const { bijoux } = await effacerExemples();
-    console.log(`Exemples effacés (${bijoux} bijoux, leurs photos, les perles et les modèles).`);
+    const { bijoux, gardees } = await effacerExemples();
+    console.log(`Exemples effacés : ${bijoux} bijoux, leurs photos, les perles et les idées de départ.`);
+    if (gardees) console.log(`${gardees} fournitures restent de côté : un vrai collier s'en sert.`);
   } else {
     const r = await installerExemples();
     console.log(

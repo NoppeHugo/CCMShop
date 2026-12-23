@@ -88,7 +88,7 @@ export async function notifier(n: Notification, { utilisateurId }: { utilisateur
         perdues++;
         const code = (erreur as { statusCode?: number }).statusCode;
         if (code === 404 || code === 410) desabonnerAppareil(a.endpoint);
-        else console.error(`Notification refusée pour ${a.appareil} : ${code ?? (erreur instanceof Error ? erreur.message : "")}`);
+        else console.error(`Notification refusée pour ${a.appareil}\u00a0: ${code ?? (erreur instanceof Error ? erreur.message : "")}`);
       }
     }),
   );

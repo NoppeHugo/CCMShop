@@ -5,7 +5,7 @@ import type { Fourniture } from "@/metier/composition";
 import { lireReglages } from "@/metier/reglages";
 import { marchesAVenir } from "@/metier/relations";
 import { teinte } from "@/outils/couleur";
-import { periode, prix } from "@/outils/format";
+import { enFrancais, periode, prix } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
 import { Cahier } from "@/ui/Cahier";
 import { Etagere } from "@/ui/Etagere";
@@ -115,7 +115,7 @@ export default function Accueil() {
         <div className={`contenu ${s.deux}`}>
         <Cahier>
           <h2>{r.histoire.titre}</h2>
-          <p>{premierParagraphe}</p>
+          <p>{enFrancais(premierParagraphe)}</p>
           <p className={`main ${s.signature}`}>{r.entreprise.gerante.split(" ")[0]}</p>
           <Link href="/atelier" className="bouton clair petit">
             Visiter l'atelier
@@ -197,7 +197,7 @@ export default function Accueil() {
                   <strong>{m.nom}</strong>
                   <br />
                   {m.lieu}
-                  {m.horaires && <>, {m.horaires}</>}
+                  {m.horaires && <>, {enFrancais(m.horaires)}</>}
                 </span>
               </li>
             ))}

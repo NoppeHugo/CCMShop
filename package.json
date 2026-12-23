@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "types": "tsc --noEmit",
+    "types": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generer": "drizzle-kit generate",
     "exemples": "tsx --conditions=react-server scripts/exemples.ts",
@@ -50,6 +50,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "jsqr": "^1.4.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

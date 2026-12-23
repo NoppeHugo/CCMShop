@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bijouParSlug, bijouxVoisins } from "@/metier/catalogue";
+import { atelierOuvert, piecesDe } from "@/metier/creations";
 import { lireReglages } from "@/metier/reglages";
-import { pluriel, prix } from "@/outils/format";
+import { enFrancais, pluriel, prix } from "@/outils/format";
 import { cheminPartage, cheminPhoto } from "@/outils/photo";
 import { lienAbsolu } from "@/outils/site";
 import { Etagere } from "@/ui/Etagere";
@@ -32,6 +33,10 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
   const { entreprise: e, livraison, boutique } = lireReglages();
   const belgique = livraison.zones.find((z) => z.pays === "BE" && z.actif);
   const voisins = bijouxVoisins(b);
+  const pieces = b.composition && piecesDe(b.composition);
+  const collier = b.composition && pieces ? { composition: b.composition, pieces } : null;
+  // Qui aime un collier l'aimerait peut-être en bleu : l'atelier part de celui-ci.
+  const aRefaire = collier !== null && atelierOuvert();
   const etiquette = [
     { terme: "Ingrédients", texte: b.matieres },
     { terme: "Contenance", texte: b.dimensions },
@@ -64,7 +69,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
       </Link>
 
       <article className={s.fiche}>
-        <Galerie nom={b.nom} photos={b.photos.map((p) => ({ fichier: p.fichier, largeur: p.largeur, hauteur: p.hauteur }))} />
+        <Galerie nom={b.nom} photos={b.photos.map((p) => ({ fichier: p.fichier, largeur: p.largeur, hauteur: p.hauteur }))} collier={collier} />
 
         <div className={s.texte}>
           <h1>{b.nom}</h1>
@@ -84,16 +89,24 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
               <p>
                 <strong>Celui-ci est parti.</strong> Sylvie peut souvent en refaire un dans le même esprit.
               </p>
-              <p>
+              <p className={s.suites}>
+                {aRefaire && <Link href={`/composer?bijou=${b.slug}`}>Le refaire dans l&apos;atelier 3D</Link>}
                 <Link href={`/contact?sujet=${encodeURIComponent(`Un collier comme «\u00a0${b.nom}\u00a0»`)}`}>Lui demander</Link>
               </p>
             </div>
           )}
 
+          {aRefaire && b.stock > 0 && (
+            <Link href={`/composer?bijou=${b.slug}`} className={`lien-simple ${s.refaire}`}>
+              <Icone nom="crayon" taille={22} />
+              Changer ses perles dans l&apos;atelier 3D
+            </Link>
+          )}
+
           {b.description && (
             <div className={`prose ${s.description}`}>
               {b.description.split(/\n{2,}/).map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>{enFrancais(p)}</p>
               ))}
             </div>
           )}

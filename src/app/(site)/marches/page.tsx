@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { marchesAVenir } from "@/metier/relations";
-import { jourCivil, periode } from "@/outils/format";
+import { enFrancais, jourCivil, periode } from "@/outils/format";
 import s from "./marches.module.css";
 
 export const metadata: Metadata = { title: "Les marchés", description: "Les prochains marchés où essayer les colliers de Sylvie." };
@@ -30,7 +30,7 @@ export default function Marches() {
                   <a href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(m.lieu)}`} rel="noopener noreferrer" target="_blank">
                     {m.lieu}
                   </a>
-                  {m.horaires && <>, {m.horaires}</>}
+                  {m.horaires && <>, {enFrancais(m.horaires)}</>}
                 </span>
               </li>
             ))}

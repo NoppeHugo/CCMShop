@@ -49,8 +49,13 @@ export type ProprietesAtelier = {
   nom?: string;
   /** Jeton du collier du panier qu'on est venu changer : le nouveau prendra sa place. */
   remplace?: string;
-  /** Côté gestion, le collier devient un modèle au lieu d'aller au panier. */
-  gestion?: { mot: string; enregistrer: (c: Composition, nom: string) => Promise<{ ok: boolean; message: string }> };
+  /** Côté gestion, le collier s'enregistre au lieu d'aller au panier. */
+  gestion?: {
+    mot: string;
+    enregistrer: (c: Composition, nom: string) => Promise<{ ok: boolean; message: string }>;
+    /** C'est la vue 3D d'un bijou de la boutique : il a déjà son nom et son prix. Sa photo sert de modèle. */
+    bijou?: { photo: string | null };
+  };
 };
 
 const TIROIRS = [
@@ -65,12 +70,13 @@ type Tiroir = (typeof TIROIRS)[number]["cle"];
 
 /* ---------- Brouillon ---------- */
 
-const CLE = "atelier-v1";
+/** Sylvie peut composer pour la boutique et essayer l'atelier comme une cliente : deux brouillons. */
+const CLES = { client: "atelier-v1", gestion: "atelier-gestion-v1" };
 type Brouillon = { source: string; nom: string; miroir: boolean; composition: Composition };
 
-function lireBrouillon(source: string): Brouillon | null {
+function lireBrouillon(cle: string, source: string): Brouillon | null {
   try {
-    const b = JSON.parse(localStorage.getItem(CLE) ?? "null") as Brouillon | null;
+    const b = JSON.parse(localStorage.getItem(cle) ?? "null") as Brouillon | null;
     return b?.source === source && Array.isArray(b.composition?.perles) ? b : null;
   } catch {
     return null;
@@ -99,7 +105,9 @@ export function Atelier(p: ProprietesAtelier) {
 
 function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace, gestion }: ProprietesAtelier) {
   const ctx = useMemo(() => contexte(reserve), [reserve]);
-  const [brouillon] = useState(() => (gestion ? null : lireBrouillon(source)));
+  const cleBrouillon = gestion ? CLES.gestion : CLES.client;
+  const [brouillon] = useState(() => lireBrouillon(cleBrouillon, source));
+  const [repris, setRepris] = useState(Boolean(gestion && brouillon));
   const [{ passe, present: e, futur }, jouer] = useReducer(histoire, null, (): Histoire => {
     const debut = commencer(brouillon?.composition ?? depart, ctx);
     return { passe: [], present: brouillon ? { ...debut, miroir: brouillon.miroir } : debut, futur: [] };
@@ -124,14 +132,16 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   const perleChoisie = ici === null ? undefined : parId.get(e.rang[ici]!.id);
   const vide = e.rang.length === 0 && e.pendentifId === null;
 
+  // Côté gestion, regarder un collier sans y toucher ne laisse pas de brouillon.
+  const aGarder = !gestion || passe.length > 0 || nom !== nomDepart;
   useEffect(() => {
-    if (gestion) return;
+    if (!aGarder) return;
     try {
-      localStorage.setItem(CLE, JSON.stringify({ source, nom, miroir: e.miroir, composition } satisfies Brouillon));
+      localStorage.setItem(cleBrouillon, JSON.stringify({ source, nom, miroir: e.miroir, composition } satisfies Brouillon));
     } catch {
       // Pas de mémoire disponible : le collier tient tant que la page est ouverte.
     }
-  }, [composition, e.miroir, gestion, nom, source]);
+  }, [aGarder, cleBrouillon, composition, e.miroir, nom, source]);
 
   const faire = (edition: Edition | null, refus = "") => {
     if (!edition) return refus ? annoncer(refus) : undefined;
@@ -214,8 +224,19 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   };
   const enregistrerModele = async () => {
     const r = await gestion!.enregistrer(composition, nom);
-    if (r.ok) annoncer(r.message);
-    else setSouci(r.message);
+    if (!r.ok) return setSouci(r.message);
+    annoncer({ texte: r.message, genre: "bien" });
+    try {
+      localStorage.removeItem(cleBrouillon);
+    } catch {
+      // Rien à oublier.
+    }
+  };
+  const oublierBrouillon = () => {
+    faire(commencer(depart, ctx));
+    setNom(nomDepart);
+    setChoisie(null);
+    setRepris(false);
   };
   const photographier = async () => {
     const image = photographe.current?.(1400);
@@ -249,7 +270,8 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
     <div className={s.atelier} onKeyDown={auClavier}>
       <section className={s.table} aria-label="Votre collier">
         <Scene composition={composition} cles={cles} parId={parId} choisie={ici} choisir={setChoisie} vue={vue} changerVue={setVue} fond={fond} photographe={photographe}>
-          {vide && (
+          {gestion?.bijou?.photo && <Temoin photo={gestion.bijou.photo} />}
+          {vide && !gestion?.bijou && (
             <div className={s.depart}>
               <button type="button" className="bouton petit" onClick={() => faire(surprise(e, ctx))}>
                 <Icone nom="des" />
@@ -299,6 +321,14 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
       </section>
 
       <div className={s.meuble}>
+        {repris && (
+          <p className="avis soleil" style={{ marginBottom: 12 }}>
+            Vous aviez commencé&nbsp;: revoici votre travail.{" "}
+            <button type="button" className="lien-simple" onClick={oublierBrouillon}>
+              Reprendre celui d&apos;avant
+            </button>
+          </p>
+        )}
         <div className={s.tiroirs} role="tablist" aria-label="Ce que vous choisissez" onKeyDown={changerTiroirAuClavier}>
           {tiroirs.map((t) => (
             <button key={t.cle} type="button" role="tab" id={`onglet-${t.cle}`} aria-controls="tiroir" aria-selected={tiroir === t.cle} tabIndex={tiroir === t.cle ? 0 : -1} onClick={() => ouvrir(t.cle)}>
@@ -348,13 +378,17 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
         </div>
 
         <div className={s.fin}>
-          <div className="champ">
-            <label htmlFor="nom-collier">
-              {gestion ? "Le nom du modèle" : "Donnez-lui un petit nom"} {!gestion && <span className="discret">(facultatif)</span>}
-            </label>
-            <input id="nom-collier" className={`main ${s.petitNom}`} value={nom} maxLength={60} autoComplete="off" onChange={(ev) => setNom(ev.target.value)} />
-          </div>
-          <Details e={e} reserve={reserve} parId={parId} total={total} />
+          {!gestion?.bijou && (
+            <>
+              <div className="champ">
+                <label htmlFor="nom-collier">
+                  {gestion ? "Son nom" : "Donnez-lui un petit nom"} {!gestion && <span className="discret">(facultatif)</span>}
+                </label>
+                <input id="nom-collier" className={`main ${s.petitNom}`} value={nom} maxLength={60} autoComplete="off" onChange={(ev) => setNom(ev.target.value)} />
+              </div>
+              <Details e={e} reserve={reserve} parId={parId} total={total} />
+            </>
+          )}
           <div className={s.partages}>
             {!gestion && (
               <button type="button" className="lien-simple" onClick={() => lancer(partager)}>
@@ -369,15 +403,17 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
           </div>
         </div>
 
-        <div className={s.caisse}>
+        <div className={s.caisse} data-seul={gestion?.bijou ? true : undefined}>
           {souci && (
             <p className="erreur" role="alert">
               {souci}
             </p>
           )}
-          <span className={`prix ${s.total}`} aria-live="polite">
-            {prix(total)}
-          </span>
+          {!gestion?.bijou && (
+            <span className={`prix ${s.total}`} aria-live="polite">
+              {prix(total)}
+            </span>
+          )}
           <button type="button" className="bouton" aria-busy={envoi} onClick={() => lancer(gestion ? enregistrerModele : mettreAuPanier)}>
             {gestion ? (
               gestion.mot
@@ -391,6 +427,16 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
         </div>
       </div>
     </div>
+  );
+}
+
+/** La photo du vrai collier, dans un coin de la table. On la touche pour la voir en grand. */
+function Temoin({ photo }: { photo: string }) {
+  const [grand, setGrand] = useState(false);
+  return (
+    <button type="button" className={s.temoin} aria-pressed={grand} onClick={() => setGrand(!grand)} aria-label={grand ? "Ranger la photo dans le coin" : "Voir la photo en grand"}>
+      <img src={cheminPhoto(photo, grand ? 800 : 400)} alt="Le vrai collier" />
+    </button>
   );
 }
 
@@ -412,7 +458,7 @@ function Details({ e, reserve, parId, total }: { e: Edition; reserve: Reserve; p
     ["Le montage, à la main", reserve.mainOeuvreCents],
     [pluriel(e.rang.length, "perle"), perles],
     ...(e.pendentifId ? ([["Le pendentif", cents(e.pendentifId)]] as [string, number][]) : []),
-    [`${e.longueurCm} cm de fil`, fil],
+    [`${e.longueurCm}\u00a0cm de fil`, fil],
     ["Le fermoir", cents(e.fermoirId)],
   ];
   const arrondi = total - lignes.reduce((t, [, c]) => t + c, 0);

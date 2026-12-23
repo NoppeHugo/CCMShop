@@ -19,7 +19,8 @@ export function prixExact(cents: number) {
   return uneEspace(euros.format(cents / 100));
 }
 
-const enDate = (v: Date | string) => (typeof v === "string" ? new Date(`${v}T12:00:00Z`) : v);
+/** Un jour civil (« 2027-01-31 ») se lit à midi, pour ne jamais glisser au jour d'à côté. Un instant complet se lit tel quel. */
+const enDate = (v: Date | string) => (typeof v === "string" ? new Date(v.length === 10 ? `${v}T12:00:00Z` : v) : v);
 
 /** Le premier du mois s'écrit « 1er », ce que le navigateur ne sait pas. */
 const ecrireDate = (v: Date | string, options: Intl.DateTimeFormatOptions) =>
@@ -68,6 +69,13 @@ export function ilYa(v: Date, maintenant = new Date()) {
   if (j === 1) return "hier";
   return j < 30 ? `il y a ${j} jours` : `le ${dateLongue(v)}`;
 }
+
+/** Les textes tapés au téléphone : un « ? » ou un « 17 h » ne se retrouve pas seul au début d'une ligne. */
+export const enFrancais = (texte: string) =>
+  texte
+    .replace(/ (?=[?!:;»](?:\s|$|[)"”]))/g, INSECABLE)
+    .replace(/« /g, `«${INSECABLE}`)
+    .replace(/(?<=\d) (?=(?:h|cm|mm|m|g|€|%)(?![\p{L}\d]))/gu, INSECABLE);
 
 export function pluriel(n: number, singulier: string, auPluriel = `${singulier}s`) {
   return `${n}${INSECABLE}${Math.abs(n) >= 2 ? auPluriel : singulier}`;

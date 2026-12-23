@@ -16,6 +16,28 @@
   min-width: 0;
 }
 
+.cadre {
+  position: relative;
+}
+
+/* La vue 3D prend la place des photos, dans le même cadre. */
+.tourne {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 18px;
+}
+
+/* En haut : en bas, il cacherait le pendentif. */
+.prendre {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
 .bande {
   display: flex;
   aspect-ratio: 4 / 5;
@@ -59,6 +81,12 @@
 
 .vignettes button[aria-current] {
   box-shadow: 0 0 0 3px var(--framboise);
+}
+
+.vignettes .trois {
+  min-height: 68px;
+  background: var(--mirabelle);
+  font: 900 1.7rem/1 var(--police-titre), sans-serif;
 }
 
 .vignettes img {
@@ -157,6 +185,18 @@
 .ajout > button {
   flex: 1 1 220px;
   max-width: 380px;
+}
+
+.refaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.suites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
 }
 
 .reste {

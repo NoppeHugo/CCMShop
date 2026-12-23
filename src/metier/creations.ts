@@ -1,10 +1,10 @@
 import "server-only";
-import { and, asc, desc, eq, lt, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, min, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t } from "@/db";
 import { jetonAleatoire } from "@/securite/jetons";
 import type { Composition } from "@/outils/types";
-import { index, prixComposition, problemeComposition, type Atelier, type Fourniture } from "./composition";
+import { index, piecesUtiles, prixComposition, problemeComposition, type Atelier, type Fourniture } from "./composition";
 import { lireReglages } from "./reglages";
 
 export const schemaComposition = z.object({
@@ -102,8 +102,10 @@ export function etatCreation(creation: Creation, atelier = lireAtelier()): EtatC
   };
 }
 
-/** Idées de départ proposées par l'atelier, seulement celles qu'on peut monter aujourd'hui. */
-export function modelesDisponibles() {
+/* ---------- Idées de départ ---------- */
+
+/** Toutes les idées de départ, même celles qu'on ne peut plus monter. */
+export function tousLesModeles() {
   const atelier = lireAtelier();
   return bd()
     .select()
@@ -111,8 +113,67 @@ export function modelesDisponibles() {
     .where(eq(t.creations.modele, true))
     .orderBy(asc(t.creations.ordre), desc(t.creations.id))
     .all()
-    .map((c) => etatCreation(c, atelier))
-    .filter((e) => !e.probleme);
+    .map((c) => etatCreation(c, atelier));
+}
+
+/** Celles que l'atelier propose : seulement ce qu'on peut monter aujourd'hui. */
+export const modelesDisponibles = () =>
+  tousLesModeles()
+    .filter((e) => !e.probleme)
+    .map(({ creation: c, prixCents }) => ({ jeton: c.jeton, nom: c.nom, prixCents, apercu: c.apercu, composition: c.composition }));
+
+export const modeleParId = (id: number) =>
+  bd()
+    .select()
+    .from(t.creations)
+    .where(and(eq(t.creations.id, id), eq(t.creations.modele, true)))
+    .get();
+
+const devantLesAutres = () => (bd().select({ o: min(t.creations.ordre) }).from(t.creations).where(eq(t.creations.modele, true)).get()?.o ?? 1) - 1;
+
+/**
+ * Une nouvelle idée passe devant les autres. Une idée changée garde sa place, et l'ancienne version
+ * reste dans la base sans être proposée : quelqu'un l'a peut-être déjà dans son panier.
+ */
+export function garderModele(ancien: Creation | null, composition: Composition, { nom, apercu }: { nom: string; apercu: string | null }) {
+  const ordre = ancien?.ordre ?? devantLesAutres();
+  const r = enregistrerCreation(composition, { nom, apercu, modele: true });
+  if (!r.ok) return r;
+  bd().update(t.creations).set({ ordre }).where(eq(t.creations.id, r.creation.id)).run();
+  if (ancien) retirerModele(ancien.id);
+  return r;
+}
+
+export const mettreDevant = (id: number) => bd().update(t.creations).set({ ordre: devantLesAutres() }).where(eq(t.creations.id, id)).run();
+
+/** L'idée n'est plus proposée. Elle redevient un simple essai, qui s'efface après trois mois si personne ne le commande. */
+export const retirerModele = (id: number) => bd().update(t.creations).set({ modele: false, exemple: false, creeLe: new Date() }).where(eq(t.creations.id, id)).run();
+
+/* ---------- Montrer en 3D ---------- */
+
+/** Les pièces d'un collier, même celles que l'atelier ne propose plus : de quoi le montrer. Rien s'il en manque une. */
+export function piecesDe(c: Composition): Fourniture[] | null {
+  const ids = piecesUtiles(c);
+  const pieces = bd().select(COLONNES).from(t.fournitures).where(inArray(t.fournitures.id, ids)).all();
+  return pieces.length === ids.length ? pieces : null;
+}
+
+/** Longueurs d'un collier déjà fait : Sylvie n'a pas suivi la liste proposée aux clients. */
+const LONGUEURS_FAITES = [35, 38, 40, 42, 45, 48, 50, 55, 60, 65, 70, 75, 80, 90, 100, 120];
+
+/**
+ * L'atelier pour refaire en 3D un collier qui existe déjà. Ses perles sont enfilées depuis longtemps :
+ * le stock du moment ne compte pas, et ce qui est de côté peut encore servir.
+ */
+export function atelierSansCompter(c: Composition | null): Atelier {
+  const atelier = lireAtelier();
+  const siennes = c ? (piecesDe(c) ?? []) : [];
+  const connues = new Set(atelier.fournitures.map((f) => f.id));
+  return {
+    ...atelier,
+    fournitures: [...atelier.fournitures, ...siennes.filter((f) => !connues.has(f.id))].map((f) => ({ ...f, stock: 100_000 })),
+    longueurs: [...new Set([...atelier.longueurs, ...LONGUEURS_FAITES, ...(c ? [c.longueurCm] : [])])].toSorted((a, b) => a - b),
+  };
 }
 
 /** Efface les essais de plus de 90 jours que personne n'a commandés. Renvoie les aperçus à supprimer. */

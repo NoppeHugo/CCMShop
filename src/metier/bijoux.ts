@@ -4,6 +4,7 @@ import { z } from "zod";
 import { bd, t, type Transaction } from "@/db";
 import type { STATUTS_BIJOU } from "@/db/schema";
 import { lirePrix, slugifier } from "@/outils/format";
+import type { Composition } from "@/outils/types";
 import { bijouParId, slugLibre, type FicheBijou } from "./catalogue";
 import { fixerStock } from "./stock";
 
@@ -139,6 +140,9 @@ export function changerStatutBijou(id: number, statut: StatutBijou) {
     .run();
   return bijouParId(id)!;
 }
+
+/** Le même collier refait dans l'atelier, pour qu'on puisse le tourner et le voir porté. Rien : plus de vue 3D. */
+export const changerVue3d = (id: number, composition: Composition | null) => bd().update(t.bijoux).set({ composition }).where(eq(t.bijoux.id, id)).run();
 
 export const supprimerBijou = (id: number) => bd().delete(t.bijoux).where(eq(t.bijoux.id, id)).run();
 

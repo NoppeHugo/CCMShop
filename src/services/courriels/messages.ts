@@ -6,7 +6,7 @@ import type { CommandeComplete, Ligne } from "@/metier/commandes";
 import { lignesAdresse, lignesRelais, nomSurColis, type Facture } from "@/metier/factures";
 import { lireReglages } from "@/metier/reglages";
 import { DELAI_RETRACTATION_JOURS, jetonDeRefus, type Abonne, type Message, type Rappel, type Retractation } from "@/metier/relations";
-import { dateHeure, dateLongue, pluriel, prix, prixExact } from "@/outils/format";
+import { dateHeure, dateLongue, enFrancais, pluriel, prix, prixExact } from "@/outils/format";
 import { cheminPartage } from "@/outils/photo";
 import { lienAbsolu } from "@/outils/site";
 import type { DetailsCreation } from "@/outils/types";
@@ -70,14 +70,14 @@ export function mailConfirmation(c: CommandeComplete) {
   mettreEnFile(
     c.email,
     composer({
-      sujet: `Commande n° ${c.numero} bien reçue`,
-      titre: `Merci ${c.prenom} !`,
-      apercu: `Sylvie prépare votre commande n° ${c.numero}.`,
+      sujet: `Commande n°\u00a0${c.numero} bien reçue`,
+      titre: `Merci ${c.prenom}\u00a0!`,
+      apercu: `Sylvie prépare votre commande n°\u00a0${c.numero}.`,
       blocs: [
         {
           p: r.boutique.vacances
             ? r.boutique.vacancesMessage
-            : `Votre commande n° ${c.numero} est arrivée à l'atelier. ${surMesure ? "Sylvie monte votre collier, puis" : "Sylvie l'emballe et"} ${c.modeLivraison === "retrait" ? "vous écrit dès qu'elle est prête" : "l'envoie"}, en général sous ${pluriel(r.boutique.delaiJours, "jour ouvrable", "jours ouvrables")}.`,
+            : `Votre commande n°\u00a0${c.numero} est arrivée à l'atelier. ${surMesure ? "Sylvie monte votre collier, puis" : "Sylvie l'emballe et"} ${c.modeLivraison === "retrait" ? "vous écrit dès qu'elle est prête" : "l'envoie"}, en général sous ${pluriel(r.boutique.delaiJours, "jour ouvrable", "jours ouvrables")}.`,
         },
         articles(c.lignes),
         totaux(c),
@@ -100,13 +100,13 @@ export function mailExpedition(c: CommandeComplete) {
   mettreEnFile(
     c.email,
     composer({
-      sujet: `Votre colis est parti (commande n° ${c.numero})`,
+      sujet: `Votre colis est parti (commande n°\u00a0${c.numero})`,
       titre: "C'est parti\u00a0!",
       apercu: c.modeLivraison === "relais" ? "Il vous attend bientôt au point relais." : "Il arrive bientôt chez vous.",
       blocs: [
-        { p: `Bonjour ${c.prenom}, votre commande n° ${c.numero} vient de quitter l'atelier.` },
+        { p: `Bonjour ${c.prenom}, votre commande n°\u00a0${c.numero} vient de quitter l'atelier.` },
         blocLivraison(c),
-        ...(c.numeroSuivi ? [{ p: `Numéro de suivi${c.transporteur ? ` (${c.transporteur})` : ""} : ${c.numeroSuivi}` }] : []),
+        ...(c.numeroSuivi ? [{ p: `Numéro de suivi${c.transporteur ? ` (${c.transporteur})` : ""}\u00a0: ${c.numeroSuivi}` }] : []),
         c.lienSuivi ? { bouton: "Suivre le colis", lien: c.lienSuivi } : { bouton: "Voir ma commande", lien: lienCommande(c) },
         { p: "Un collier se garde longtemps s'il évite l'eau, le parfum et les nœuds. Le mieux\u00a0: le poser à plat ou le suspendre." },
       ],
@@ -121,11 +121,11 @@ export function mailPrete(c: CommandeComplete) {
   mettreEnFile(
     c.email,
     composer({
-      sujet: `Votre commande n° ${c.numero} vous attend`,
+      sujet: `Votre commande n°\u00a0${c.numero} vous attend`,
       titre: "C'est prêt\u00a0!",
       apercu: "Vous pouvez passer la chercher.",
       blocs: [
-        { p: `Bonjour ${c.prenom}, votre commande n° ${c.numero} est prête.` },
+        { p: `Bonjour ${c.prenom}, votre commande n°\u00a0${c.numero} est prête.` },
         { encadre: "Pour venir la chercher", lignes: [livraison.retraitTexte, ...(entreprise.telephone ? [`Téléphone\u00a0: ${entreprise.telephone}`] : [])] },
         { p: "Répondez à ce mail pour convenir d'un moment avec Sylvie." },
         { bouton: "Voir ma commande", lien: lienCommande(c) },
@@ -140,11 +140,11 @@ export function mailRemboursement(c: CommandeComplete, montantCents: number, not
   mettreEnFile(
     c.email,
     composer({
-      sujet: `Remboursement de ${prix(montantCents)} (commande n° ${c.numero})`,
+      sujet: `Remboursement de ${prix(montantCents)} (commande n°\u00a0${c.numero})`,
       titre: "Votre remboursement est parti",
       apercu: `${prix(montantCents)} repartent vers votre moyen de paiement.`,
       blocs: [
-        { p: `Bonjour ${c.prenom}, nous venons de vous rembourser ${prixExact(montantCents)} pour la commande n° ${c.numero}. L'argent revient sur le moyen de paiement utilisé à l'achat, en général sous cinq à dix jours ouvrables.` },
+        { p: `Bonjour ${c.prenom}, nous venons de vous rembourser ${prixExact(montantCents)} pour la commande n°\u00a0${c.numero}. L'argent revient sur le moyen de paiement utilisé à l'achat, en général sous cinq à dix jours ouvrables.` },
         ...(note ? [{ p: `La note de crédit ${note.numero} est jointe à ce mail.` }] : []),
         { bouton: "Voir ma commande", lien: lienCommande(c) },
       ],
@@ -160,11 +160,11 @@ export function mailAccuseRetractation(r: Retractation, c: CommandeComplete) {
   mettreEnFile(
     r.email,
     composer({
-      sujet: `Rétractation enregistrée (commande n° ${c.numero})`,
+      sujet: `Rétractation enregistrée (commande n°\u00a0${c.numero})`,
       titre: "Votre rétractation est enregistrée",
       apercu: `Reçue le ${dateHeure(r.recueLe)}.`,
       blocs: [
-        { p: `Bonjour ${r.nom}, nous confirmons la réception de votre rétractation pour la commande n° ${c.numero}, le ${dateHeure(r.recueLe)} (heure de Bruxelles).` },
+        { p: `Bonjour ${r.nom}, nous confirmons la réception de votre rétractation pour la commande n°\u00a0${c.numero}, le ${dateHeure(r.recueLe)} (heure de Bruxelles).` },
         { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
         ...(["payee", "prete"].includes(c.statut)
           ? [{ p: "Le colis n'est pas encore parti\u00a0: vous n'avez rien à renvoyer." }]
@@ -279,12 +279,12 @@ export function mailNouvelle(n: Nouvelle, destinataires: Pick<Abonne, "email" | 
   for (const a of destinataires) {
     // « Bonjour, » devient « Bonjour Anne, » quand on connaît le prénom.
     const texte = a.prenom ? n.texte.replace(/^Bonjour\s*,/, () => `Bonjour ${a.prenom},`) : n.texte;
-    const paragraphes = texte.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    const paragraphes = enFrancais(texte).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
     mettreEnFile(
       a.email,
       composer({
         sujet: n.sujet,
-        titre: n.sujet,
+        titre: enFrancais(n.sujet),
         apercu: (paragraphes[0] ?? "").replace(/\s+/g, " ").slice(0, 120),
         blocs: [
           ...paragraphes.map((p) => ({ p })),
@@ -306,7 +306,7 @@ export function mailNouvelleCommande(c: CommandeComplete) {
   mettreEnFile(
     adressesAtelier(),
     composer({
-      sujet: `Commande n° ${c.numero} : ${pluriel(pieces, "article")}, ${prix(c.totalCents)}`,
+      sujet: `Commande n°\u00a0${c.numero}\u00a0: ${pluriel(pieces, "article")}, ${prix(c.totalCents)}`,
       titre: "Une nouvelle commande\u00a0!",
       apercu: `${c.prenom} ${c.nom}, ${c.lignes.map((l) => l.nom).join(", ")}`,
       blocs: [
@@ -329,7 +329,7 @@ export function mailNouveauMessage(m: Message) {
   mettreEnFile(
     adressesAtelier(),
     composer({
-      sujet: `Message de ${m.nom} : ${m.sujet}`,
+      sujet: `Message de ${m.nom}\u00a0: ${m.sujet}`,
       titre: `${m.nom} vous écrit`,
       apercu: m.message.slice(0, 120),
       blocs: [
@@ -347,11 +347,11 @@ export function mailRetractationRecue(r: Retractation, c: CommandeComplete) {
   mettreEnFile(
     adressesAtelier(),
     composer({
-      sujet: `Rétractation sur la commande n° ${c.numero}`,
+      sujet: `Rétractation sur la commande n°\u00a0${c.numero}`,
       titre: "Un client change d'avis",
-      apercu: `Commande n° ${c.numero}, à rembourser dans les 14 jours.`,
+      apercu: `Commande n°\u00a0${c.numero}, à rembourser dans les 14 jours.`,
       blocs: [
-        { p: `${r.nom} s'est rétracté le ${dateHeure(r.recueLe)} pour la commande n° ${c.numero}. L'accusé de réception lui a été envoyé.` },
+        { p: `${r.nom} s'est rétracté le ${dateHeure(r.recueLe)} pour la commande n°\u00a0${c.numero}. L'accusé de réception lui a été envoyé.` },
         { encadre: "Articles concernés", lignes: r.lignes.map((l) => `${l.quantite} × ${l.nom}`) },
         ...(r.motif ? [{ sousTitre: "Sa raison" }, { citation: r.motif }] : []),
         { p: "Vous avez 14 jours pour rembourser. Vous pouvez attendre le retour du colis, ou la preuve de son envoi." },
@@ -371,7 +371,7 @@ export function mailStockBas(liste: StockBas[]) {
       titre: "Il en reste peu",
       apercu: liste.slice(0, 4).map((l) => l.nom).join(", "),
       blocs: [
-        { articles: liste.slice(0, 30).map((l) => ({ nom: l.nom, detail: l.detail || undefined, montant: l.unite === "cm" ? `${l.reste} cm` : String(l.reste) })) },
+        { articles: liste.slice(0, 30).map((l) => ({ nom: l.nom, detail: l.detail || undefined, montant: l.unite === "cm" ? `${l.reste}\u00a0cm` : String(l.reste) })) },
         { bouton: "Voir le stock", lien: lienAbsolu("/admin/stock") },
       ],
       pied: PIED_ATELIER,

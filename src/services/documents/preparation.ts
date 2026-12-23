@@ -90,7 +90,7 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
     };
     doc.font("titre").fontSize(12).fillColor(P.framboise).text("À SORTIR DES BOCAUX", GAUCHE, y);
     y += mm(7);
-    point(`${d.fil}, à couper à ${d.longueurCm + 8} cm (${d.longueurCm} cm fini)`);
+    point(`${d.fil}, à couper à ${d.longueurCm + 8}\u00a0cm (${d.longueurCm}\u00a0cm fini)`);
     point(d.fermoir);
     if (d.pendentif) point(`Pendentif\u00a0: ${d.pendentif}`);
     for (const p of d.aPreparer) point(`${p.nombre} × ${p.nom}`);

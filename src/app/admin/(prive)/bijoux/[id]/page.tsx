@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { enleverVue3d } from "@/actions/gestion/atelier";
 import { changerStatut, dupliquerBijou, effacerBijou } from "@/actions/gestion/bijoux";
 import { piecesVendues } from "@/metier/bijoux";
 import { bijouParId } from "@/metier/catalogue";
+import { piecesDe } from "@/metier/creations";
 import { dateLongue, pluriel } from "@/outils/format";
 import { exigerAdmin } from "@/securite/session";
+import { ApercuCollier } from "@/ui/gestion/ApercuCollier";
 import { Bouton } from "@/ui/gestion/Bouton";
 import { FicheBijou } from "@/ui/gestion/FicheBijou";
 import { StatutBijou } from "@/ui/gestion/StatutBijou";
 import { Tete } from "@/ui/gestion/Tete";
 import { Icone } from "@/ui/icones";
 import { Partager } from "@/ui/Partager";
+import s from "../bijoux.module.css";
 import { departFiche } from "../outils";
 
 export async function generateMetadata({ params }: PageProps<"/admin/bijoux/[id]">): Promise<Metadata> {
+  await exigerAdmin();
   return { title: bijouParId(Number((await params).id))?.nom ?? "Bijou" };
 }
 
@@ -23,6 +28,7 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
   const b = bijouParId(Number((await params).id));
   if (!b) notFound();
   const vendus = piecesVendues(b.id);
+  const pieces = b.composition && piecesDe(b.composition);
   return (
     <div className="g-page">
       <Tete
@@ -43,6 +49,25 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
       )}
 
       <FicheBijou id={b.id} statut={b.statut} version={String(b.majLe.getTime())} {...departFiche(b)} />
+
+      <section className={`g-bloc ${s.en3d}`} aria-labelledby="en-3d" data-fait={pieces ? true : undefined}>
+        {b.composition && pieces && <ApercuCollier composition={b.composition} pieces={pieces} />}
+        <div>
+          <h2 id="en-3d">En 3D</h2>
+          <p>{pieces ? "Les clients peuvent le faire tourner, le voir porté, et partir de lui pour composer le leur." : "Refaites-le perle par perle dans l'atelier\u00a0: les clients pourront le faire tourner et le voir porté."}</p>
+          <div className="g-boutons">
+            <Link href={`/admin/bijoux/${b.id}/3d`} className="bouton petit clair">
+              <Icone nom={pieces ? "crayon" : "tourner"} taille={22} />
+              {pieces ? "La changer" : "Le refaire en 3D"}
+            </Link>
+            {pieces && (
+              <Bouton action={enleverVue3d.bind(null, b.id)} className="lien-simple" question="Enlever la vue 3D&nbsp;? Les photos restent." oui="L'enlever">
+                L&apos;enlever
+              </Bouton>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="g-boutons" style={{ marginTop: 26 }}>
         <Bouton action={dupliquerBijou.bind(null, b.id)} className="bouton petit clair" icone="copie">

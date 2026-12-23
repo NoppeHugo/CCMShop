@@ -23,6 +23,7 @@ import { Icone } from "@/ui/icones";
 import s from "./fiche.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/admin/commandes/[id]">): Promise<Metadata> {
+  await exigerAdmin();
   const c = commandeParId(Number((await params).id));
   return { title: c ? `Commande ${c.numero ?? ""}` : "Commande" };
 }
@@ -120,7 +121,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                 <>
                   <address className={s.adresse}>
                     <strong>{nomSurColis(c)}</strong>
-                    {(c.modeLivraison === "relais" ? [`${nomTransporteur(c.relais?.transporteur ?? "")} : ${c.relais?.nom ?? ""}`, ...lignesRelais(c.relais).slice(1)] : lignesAdresse(c.adresse)).map((l) => (
+                    {(c.modeLivraison === "relais" ? [`${nomTransporteur(c.relais?.transporteur ?? "")}\u00a0: ${c.relais?.nom ?? ""}`, ...lignesRelais(c.relais).slice(1)] : lignesAdresse(c.adresse)).map((l) => (
                       <span key={l}>
                         {l}
                         <br />
@@ -137,7 +138,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
               </h2>
               <p style={{ overflowWrap: "anywhere" }}>{c.email}</p>
               <div className="g-coordonnees">
-                <a className="bouton petit clair" href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre commande n° ${c.numero}`)}`}>
+                <a className="bouton petit clair" href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre commande n°\u00a0${c.numero}`)}`}>
                   <Icone nom="enveloppe" taille={22} />
                   Écrire
                 </a>
@@ -337,7 +338,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
                     </li>
                   ))}
                   <li>
-                    {l.details.longueurCm} cm de {l.details.fil}
+                    {l.details.longueurCm}&nbsp;cm de {l.details.fil}
                   </li>
                   <li>{l.details.fermoir}</li>
                   {l.details.pendentif && <li>{l.details.pendentif}</li>}

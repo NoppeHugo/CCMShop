@@ -131,7 +131,7 @@ export function Metre({ edition, parId }: { edition: Edition; parId: Map<number,
           </b>
         ))}
       </div>
-      <p>{reste < 0.35 ? "Le fil est plein" : `Encore ${reste < 10 ? reste.toLocaleString("fr-BE", { maximumFractionDigits: 1 }) : Math.round(reste)} cm`}</p>
+      <p>{reste < 0.35 ? "Le fil est plein" : `Encore ${reste < 10 ? reste.toLocaleString("fr-BE", { maximumFractionDigits: 1 }) : Math.round(reste)}\u00a0cm`}</p>
     </div>
   );
 }

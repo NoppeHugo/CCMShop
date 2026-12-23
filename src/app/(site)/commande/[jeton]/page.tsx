@@ -95,11 +95,11 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
     <div className="contenu page">
       {merci && <PanierRegle jeton={c.jeton} />}
       <header className={s.entete}>
-        <h1>{merci ? `Merci ${c.prenom} !` : `Commande n° ${c.numero}`}</h1>
+        <h1>{merci ? `Merci ${c.prenom}\u00a0!` : `Commande n°\u00a0${c.numero}`}</h1>
         <p className={s.phrase}>{resume(c)}</p>
         {merci && (
           <p>
-            C&apos;est la commande n° {c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.
+            C&apos;est la commande n°&nbsp;{c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.
           </p>
         )}
       </header>
@@ -189,7 +189,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
               </li>
             ))}
             <li>
-              <Link href={`/contact?sujet=${encodeURIComponent(`Ma commande n° ${c.numero}`)}`}>Écrire à {entreprise.gerante.split(" ")[0]}</Link>
+              <Link href={`/contact?sujet=${encodeURIComponent(`Ma commande n°\u00a0${c.numero}`)}`}>Écrire à {entreprise.gerante.split(" ")[0]}</Link>
             </li>
             {retractationPossible(c) && (
               <li>

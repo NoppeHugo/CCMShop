@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { envoyerNouvelle, essayerNouvelle } from "@/actions/gestion/nouvelles";
-import { pluriel, prix } from "@/outils/format";
+import { enFrancais, pluriel, prix } from "@/outils/format";
 import { DESTINATIONS, type SaisieNouvelle } from "@/outils/nouvelle";
 import { decrireConditions, decrireRemise, type Offre } from "@/outils/offre";
 import { cheminPhoto } from "@/outils/photo";
@@ -122,7 +122,7 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
       <div className="g-barre">
         {demande ? (
           <div className="g-question" role="group" aria-label="Confirmer l'envoi">
-            <p>Envoyer maintenant à {pluriel(inscrits, "personne")} ? On ne peut pas le rattraper.</p>
+            <p>Envoyer maintenant à {pluriel(inscrits, "personne")}&nbsp;? On ne peut pas le rattraper.</p>
             <button type="button" className="bouton petit" autoFocus onClick={() => (setDemande(false), envoi.lancer(cle, v))}>
               Oui, envoyer
             </button>
@@ -147,14 +147,14 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
 
 /** Le mail tel qu'il arrive : la nappe, le pot, l'étiquette. */
 function Apercu({ v, bijoux, reduction }: { v: SaisieNouvelle; bijoux: BijouAMontrer[]; reduction: Reduction | null }) {
-  const paragraphes = v.texte.split(/\n\s*\n/).filter((p) => p.trim());
+  const paragraphes = enFrancais(v.texte).split(/\n\s*\n/).filter((p) => p.trim());
   const bouton = reduction ? "J'en profite" : v.bouton === "aucun" ? null : DESTINATIONS[v.bouton].mot;
   return (
     <div className={s.mail}>
       <div className={s.nappe} aria-hidden="true" />
       <img src="/marque/pot-decoupe.svg" alt="" width={972} height={1032} className={s.pot} />
       <div className={s.etiquette}>
-        <p className={s.titre}>{v.sujet || "Le titre"}</p>
+        <p className={s.titre}>{enFrancais(v.sujet) || "Le titre"}</p>
         {paragraphes.length > 0 ? paragraphes.map((p, i) => <p key={i}>{p.trim()}</p>) : <p className="discret">Votre lettre s&apos;écrit ici.</p>}
         {bijoux.length > 0 && (
           <ul>

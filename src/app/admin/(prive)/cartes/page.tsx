@@ -12,7 +12,7 @@ import { ETATS, OU } from "./outils";
 export const metadata: Metadata = { title: "Cartes et codes" };
 
 const MODELES = [
-  { cle: "marche", offre: 20, titre: "La carte du marché", aide: "À donner à chaque client, avec son sac. Il scanne chez lui, et sa prochaine commande coûte 20 % de moins." },
+  { cle: "marche", offre: 20, titre: "La carte du marché", aide: "À donner à chaque client, avec son sac. Il scanne chez lui, et sa prochaine commande coûte 20\u00a0% de moins." },
   { cle: "colis", offre: 15, titre: "La carte dans les colis", aide: "Celle ou celui qui reçoit le collier en cadeau la trouve dans la boîte, et revient pour son propre collier." },
 ] as const;
 

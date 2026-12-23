@@ -32,8 +32,8 @@ const lettre = (...lignes: string[]) => ["Bonjour,", ...lignes, "À bientôt,\nS
 function marcheAnnonce(m: Marche): Pick<SaisieNouvelle, "sujet" | "texte"> {
   const heures = m.horaires ? `, ${m.horaires}` : "";
   return {
-    sujet: /^march[eé]/i.test(m.nom) ? `On se voit au ${m.nom.charAt(0).toLowerCase()}${m.nom.slice(1)} ?` : `On se voit bientôt\u00a0? ${m.nom}`,
-    texte: lettre(`Je déballe mes colliers ${periode(m.debut, m.fin)}${heures} : ${m.nom}, ${m.lieu}.`, "Venez les essayer, toucher les perles et papoter un peu. Si l'un d'eux vous a tapé dans l'œil sur le site, dites-le-moi avant\u00a0: je l'emporte."),
+    sujet: /^march[eé]/i.test(m.nom) ? `On se voit au ${m.nom.charAt(0).toLowerCase()}${m.nom.slice(1)}\u00a0?` : `On se voit bientôt\u00a0? ${m.nom}`,
+    texte: lettre(`Je déballe mes colliers ${periode(m.debut, m.fin)}${heures}\u00a0: ${m.nom}, ${m.lieu}.`, "Venez les essayer, toucher les perles et papoter un peu. Si l'un d'eux vous a tapé dans l'œil sur le site, dites-le-moi avant\u00a0: je l'emporte."),
   };
 }
 

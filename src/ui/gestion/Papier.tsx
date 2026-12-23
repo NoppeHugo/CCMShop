@@ -10,7 +10,9 @@ import { Icone, type NomIcone } from "@/ui/icones";
  */
 const iphoneInstalle = () => (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && window.matchMedia("(display-mode: standalone)").matches;
 
-export function Papier({ href, nom, icone = "imprimante", className = "bouton petit clair", children }: { href: string; nom: string; icone?: NomIcone; className?: string; children: React.ReactNode }) {
+type Proprietes = { href: string; nom: string; icone?: NomIcone; taille?: number; className?: string; children: React.ReactNode };
+
+export function Papier({ href, nom, icone = "imprimante", taille = 22, className = "bouton petit clair", children }: Proprietes) {
   const [pret, setPret] = useState<File | null>(null);
   const [enCours, setEnCours] = useState(false);
 
@@ -40,7 +42,7 @@ export function Papier({ href, nom, icone = "imprimante", className = "bouton pe
   };
   return (
     <a href={href} target="_blank" rel="noopener" className={className} aria-busy={enCours} onClick={ouvrir}>
-      <Icone nom={icone} taille={22} />
+      <Icone nom={icone} taille={taille} />
       {pret ? "Il est prêt\u00a0: ouvrir" : children}
     </a>
   );

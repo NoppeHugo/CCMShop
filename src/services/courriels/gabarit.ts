@@ -38,7 +38,7 @@ function enHtml(b: Bloc): string {
       .map((a) => ({ ...a, relier: (html: string) => (a.lien ? `<a href="${e(a.lien)}" style="color:${P.mure}">${html}</a>` : html) }))
       .map(
         (a) =>
-          `<tr>${a.photo ? `<td width="76" style="padding:8px 14px 8px 0" valign="top">${a.relier(`<img src="${e(a.photo)}" width="62" height="62" alt="" style="display:block;width:62px;height:62px;border:2px solid ${P.mure};border-radius:8px;object-fit:cover">`)}</td>` : ""}<td ${a.photo ? "" : 'colspan="2" '}style="padding:9px 12px 9px 0;font:400 16px/1.45 ${POLICE};color:${P.mure}"><strong>${a.relier(e(a.nom))}</strong>${a.detail ? `<br><span style="font-size:14px;color:#6b4f5c">${enLignes(a.detail)}</span>` : ""}</td><td align="right" valign="top" style="padding:9px 0;font:700 16px/1.45 ${POLICE};color:${P.mure};white-space:nowrap">${e(a.montant ?? "")}</td></tr>`,
+          `<tr>${a.photo ? `<td width="76" style="padding:8px 14px 8px 0" valign="top">${a.relier(`<img src="${e(a.photo)}" width="62" height="62" alt="" style="display:block;width:62px;height:62px;border:2px solid ${P.mure};border-radius:8px;object-fit:cover">`)}</td>` : ""}<td ${a.photo ? "" : 'colspan="2" '}style="padding:9px 12px 9px 0;font:400 16px/1.45 ${POLICE};color:${P.mure}"><strong>${a.relier(e(a.nom))}</strong>${a.detail ? `<br><span style="font-size:14px;color:#6b4f5c">${enLignes(a.detail)}</span>` : ""}</td><td align="right" style="padding:9px 0;font:700 16px/1.45 ${POLICE};color:${P.mure};white-space:nowrap">${e(a.montant ?? "")}</td></tr>`,
       )
       .join("")}</table>`;
   if ("totaux" in b)
@@ -59,10 +59,10 @@ function enTexte(b: Bloc): string {
   if ("p" in b) return b.p;
   if ("petit" in b) return b.petit;
   if ("sousTitre" in b) return `\n${b.sousTitre.toUpperCase()}`;
-  if ("bouton" in b) return `${b.bouton} : ${b.lien}`;
+  if ("bouton" in b) return `${b.bouton}\u00a0: ${b.lien}`;
   if ("articles" in b)
     return b.articles.map((a) => `- ${a.nom}${a.montant ? ` : ${a.montant}` : ""}${a.detail ? `\n  ${a.detail.replace(/\n/g, "\n  ")}` : ""}${a.lien ? `\n  ${a.lien}` : ""}`).join("\n");
-  if ("totaux" in b) return b.totaux.map((l) => `${l.libelle} : ${l.montant}`).join("\n");
+  if ("totaux" in b) return b.totaux.map((l) => `${l.libelle}\u00a0: ${l.montant}`).join("\n");
   if ("encadre" in b) return `${b.encadre}\n${b.lignes.join("\n")}`;
   if ("code" in b) return `${b.offre} avec le code ${b.code}${b.note ? `\n${b.note}` : ""}`;
   return b.citation

@@ -87,7 +87,7 @@ export function emettreNoteCredit(tx: Lien, commande: Commande, montantCents: nu
     client: origine?.donnees.client ?? client(commande),
     commande: commande.numero ?? 0,
     dateVente: jourCivil(date),
-    lignes: [{ nom: `Remboursement, commande n° ${commande.numero}`, quantite: 1, prixCents: -montantCents, totalCents: -montantCents }],
+    lignes: [{ nom: `Remboursement, commande n°\u00a0${commande.numero}`, quantite: 1, prixCents: -montantCents, totalCents: -montantCents }],
     remiseCents: 0,
     code: null,
     livraisonCents: 0,

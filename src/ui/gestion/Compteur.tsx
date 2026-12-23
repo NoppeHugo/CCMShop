@@ -45,7 +45,7 @@ export function Compteur({ valeur, changer, libelle, max = 9999, unite, decimale
           inputMode={decimales ? "decimal" : "numeric"}
           autoComplete="off"
           enterKeyHint="done"
-          aria-label={`${libelle} : nombre${unite === "m" ? " de mètres" : ""}`}
+          aria-label={`${libelle}\u00a0: nombre${unite === "m" ? " de mètres" : ""}`}
           aria-invalid={erreur || undefined}
           value={texte ?? ecrire(valeur)}
           onFocus={(e) => e.target.select()}

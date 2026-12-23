@@ -100,31 +100,32 @@ export function classerLivraisons(maintenant = new Date()) {
   for (const { id } of anciennes) marquerLivree(id);
 }
 
-/** Une copie de la base par nuit : quatorze jours, puis une par mois pendant un an. */
-export async function sauvegarder(maintenant = new Date()) {
-  const dossier = dossierSauvegardes();
-  await fs.mkdir(dossier, { recursive: true });
-  const jour = jourCivil(maintenant);
-  const cible = path.join(dossier, `boutique-${jour}.db`);
-  await fs.rm(cible, { force: true });
-  copierBase(cible);
-  const copies = (await fs.readdir(dossier)).filter((f) => /^boutique-\d{4}-\d{2}-\d{2}\.db$/.test(f)).toSorted().toReversed();
-  const mois = new Set<string>();
-  for (const [i, f] of copies.entries()) {
-    const m = f.slice(9, 16);
-    // La plus ancienne copie gardée de chaque mois sert de copie mensuelle.
-    const premiereDuMois = !copies.slice(i + 1).some((g) => g.slice(9, 16) === m);
-    if (i < 14) continue;
-    if (premiereDuMois && mois.size < 12) mois.add(m);
-    else await fs.rm(path.join(dossier, f), { force: true });
-  }
-  return cible;
-}
+const NOM_COPIE = /^boutique-(\d{4}-\d{2}-\d{2})\.db$/;
 
 /** Les jours pour lesquels une copie existe, la plus récente d'abord. */
 export async function listerSauvegardes() {
   const fichiers = await fs.readdir(dossierSauvegardes()).catch(() => [] as string[]);
-  return fichiers.flatMap((f) => /^boutique-(\d{4}-\d{2}-\d{2})\.db$/.exec(f)?.[1] ?? []).toSorted().toReversed();
+  return fichiers.flatMap((f) => NOM_COPIE.exec(f)?.[1] ?? []).toSorted().toReversed();
+}
+
+/** On garde quatorze jours, puis la première copie de chacun des douze mois d'avant. Le reste s'efface. */
+export function copiesEnTrop(jours: string[]) {
+  const anciennes = jours.toSorted().toReversed().slice(14);
+  const premieres = new Map(anciennes.map((j) => [j.slice(0, 7), j]));
+  const gardees = new Set([...premieres.values()].slice(0, 12));
+  return anciennes.filter((j) => !gardees.has(j));
+}
+
+/** La copie de la nuit. */
+export async function sauvegarder(maintenant = new Date()) {
+  const dossier = dossierSauvegardes();
+  await fs.mkdir(dossier, { recursive: true });
+  const chemin = (jour: string) => path.join(dossier, `boutique-${jour}.db`);
+  const cible = chemin(jourCivil(maintenant));
+  await fs.rm(cible, { force: true });
+  copierBase(cible);
+  for (const jour of copiesEnTrop(await listerSauvegardes())) await fs.rm(chemin(jour), { force: true });
+  return cible;
 }
 
 /** Une copie faite tout de suite, à effacer après usage. */

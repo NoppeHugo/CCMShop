@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { detaillerComposition, index } from "@/metier/composition";
-import { creationParJeton, etatCreation, lireAtelier } from "@/metier/creations";
+import { creationParJeton, etatCreation, lireAtelier, piecesDe } from "@/metier/creations";
 import { lireReglages } from "@/metier/reglages";
 import { enumerer, pluriel, prix } from "@/outils/format";
 import { cheminPartage, cheminPhoto, jeuPhotos } from "@/outils/photo";
 import { Partager } from "@/ui/Partager";
+import { Vue3D } from "@/ui/Vue3D";
 import { AjouterCreation } from "./AjouterCreation";
 import s from "./creation.module.css";
 
@@ -28,12 +29,15 @@ export default async function UneCreation({ params }: PageProps<"/creation/[jeto
   if (!c) notFound();
   const atelier = lireAtelier();
   const etat = etatCreation(c, atelier);
-  const d = detaillerComposition(c.composition, index(atelier.fournitures));
+  const pieces = piecesDe(c.composition);
+  const d = detaillerComposition(c.composition, index(pieces ?? atelier.fournitures));
   const { creation } = lireReglages();
   return (
     <div className="contenu page">
       <article className={s.page}>
-        <figure className={s.photo}>{c.apercu ? <img src={cheminPhoto(c.apercu, 1600)} srcSet={jeuPhotos(c.apercu)} sizes="(max-width: 900px) 100vw, 640px" alt="" /> : <img src="/marque/pot.svg" alt="" />}</figure>
+        <figure className={s.photo} data-trois={pieces ? true : undefined}>
+          {pieces ? <Vue3D nom={c.nom || "Ce collier"} collier={{ composition: c.composition, pieces }} image={c.apercu ? cheminPhoto(c.apercu, 1600) : null} /> : c.apercu ? <img src={cheminPhoto(c.apercu, 1600)} srcSet={jeuPhotos(c.apercu)} sizes="(max-width: 900px) 100vw, 640px" alt="" /> : <img src="/marque/pot.svg" alt="" />}
+        </figure>
         <div className={s.texte}>
           <h1>{c.nom || "Un collier composé rien que pour ça"}</h1>
           <p className={s.phrase}>Quelqu&apos;un l&apos;a composé perle par perle. Sylvie n&apos;attend qu&apos;un signe pour l&apos;enfiler.</p>
@@ -58,7 +62,7 @@ export default async function UneCreation({ params }: PageProps<"/creation/[jeto
         <dl>
           <div>
             <dt>Longueur</dt>
-            <dd>{d.longueurCm} cm</dd>
+            <dd>{d.longueurCm}&nbsp;cm</dd>
           </div>
           {d.aPreparer.length > 0 && (
             <div>

@@ -20,7 +20,7 @@ export default function Mentions() {
       <ul>
         {lignes.map(([nom, valeur]) => (
           <li key={nom}>
-            <strong>{nom} :</strong> {valeur}
+            <strong>{nom}&nbsp;:</strong> {valeur}
           </li>
         ))}
       </ul>

@@ -25,7 +25,7 @@ export async function pdfFacture(f: Facture): Promise<Buffer> {
   doc.font("texte").fontSize(10).fillColor(P.mure);
   const details = [
     `Date\u00a0: ${dateLongue(f.emiseLe)}`,
-    `Commande n° ${d.commande}`,
+    `Commande n°\u00a0${d.commande}`,
     ...(d.corrige ? [`Corrige la facture ${d.corrige}`] : []),
   ];
   doc.text(details.join("\n"), GAUCHE, mm(36), { width: LARGEUR, align: "right", lineGap: 1 });

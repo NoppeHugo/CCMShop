@@ -77,7 +77,7 @@ export function Bocaux({ perles, prises, empechement, prendre }: ProprietesBocau
             const nombre = prises.get(p.id) ?? 0;
             return (
               <li key={p.id}>
-                <button type="button" onClick={() => prendre(p.id)} data-empeche={raison !== null} title={raison ?? `${p.tailleMm} mm`} aria-label={`${p.nom}, ${p.tailleMm} millimètres, ${prix(p.prixCents)}${nombre ? `, ${nombre} sur le fil` : ""}${raison ? `. ${raison}` : ""}`}>
+                <button type="button" onClick={() => prendre(p.id)} data-empeche={raison !== null} title={raison ?? `${p.tailleMm}\u00a0mm`} aria-label={`${p.nom}, ${p.tailleMm} millimètres, ${prix(p.prixCents)}${nombre ? `, ${nombre} sur le fil` : ""}${raison ? `. ${raison}` : ""}`}>
                   <span className={s.bocal} dangerouslySetInnerHTML={{ __html: dessins.get(p.id)! }} />
                   {nombre > 0 && <span className={s.compte}>{nombre}</span>}
                   <span className={s.nom}>
@@ -160,7 +160,7 @@ export function Longueurs({ longueurs, choisie, choisir }: { longueurs: number[]
           <label key={cm} className="choix">
             <input type="radio" name="longueur" checked={cm === choisie} onChange={() => choisir(cm)} />
             <span>
-              <strong>{cm} cm</strong>
+              <strong>{cm}&nbsp;cm</strong>
               <br />
               <span className="discret">{REPERES.find(([max]) => cm <= max)![1]}</span>
             </span>

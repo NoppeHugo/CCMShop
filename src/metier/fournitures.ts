@@ -4,6 +4,7 @@ import { z } from "zod";
 import { bd, t } from "@/db";
 import { FINITIONS, FORMES, MOTIFS, TYPES_FOURNITURE } from "@/db/schema";
 import { champPrix, texte } from "./bijoux";
+import { piecesUtiles } from "./composition";
 import { fixerStock } from "./stock";
 
 /** Encoder et ranger les perles, fils, fermoirs et pendentifs depuis l'espace de gestion. */
@@ -23,8 +24,8 @@ export const schemaFourniture = z.object({
   couleur1: couleur,
   couleur2: couleur,
   couleur3: couleur,
-  tailleMm: mesure("Une taille entre 0,3 et 80 mm.", 0.3, 80),
-  longueurMm: mesure("Une longueur entre 0 et 80 mm.", 0, 80),
+  tailleMm: mesure("Une taille entre 0,3 et 80\u00a0mm.", 0.3, 80),
+  longueurMm: mesure("Une longueur entre 0 et 80\u00a0mm.", 0, 80),
   prix: champPrix("Écrivez un prix, par exemple 0,80."),
   /** En pièces, ou en centimètres pour un fil. */
   stock: z.number().int().min(0).max(1_000_000),
@@ -57,13 +58,14 @@ export function enregistrerFourniture(id: number | null, { prix: prixCents, stoc
   });
 }
 
-/** Ce dont un modèle ou un collier déjà partagé a besoin se met de côté, mais ne s'efface pas. */
-export function utiliseeDansUnCollier(id: number) {
-  const contient = (c: { filId: number; fermoirId: number; pendentifId: number | null; perles: number[] } | null) => Boolean(c && (c.filId === id || c.fermoirId === id || c.pendentifId === id || c.perles.includes(id)));
-  return (
-    bd().select({ c: t.creations.composition }).from(t.creations).all().some((l) => contient(l.c)) ||
-    bd().select({ c: t.bijoux.composition }).from(t.bijoux).all().some((l) => contient(l.c))
-  );
+/** Les pièces dont se servent les bijoux en 3D et les idées de départ, et les essais des clients si on les compte aussi. */
+export function piecesMontees({ essais }: { essais: boolean }) {
+  const creations = bd().select({ c: t.creations.composition }).from(t.creations).where(essais ? undefined : eq(t.creations.modele, true)).all();
+  const bijoux = bd().select({ c: t.bijoux.composition }).from(t.bijoux).all();
+  return new Set([...creations, ...bijoux].flatMap(({ c }) => (c ? piecesUtiles(c) : [])));
 }
+
+/** Ce dont un collier a besoin se met de côté, mais ne s'efface pas. */
+export const utiliseeDansUnCollier = (id: number) => piecesMontees({ essais: true }).has(id);
 
 export const supprimerFourniture = (id: number) => bd().delete(t.fournitures).where(eq(t.fournitures.id, id)).run();

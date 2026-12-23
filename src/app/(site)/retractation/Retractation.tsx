@@ -15,7 +15,7 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
           C&apos;est enregistré
         </h2>
         <p>
-          Votre rétractation pour la commande n° {etat.numero} est reçue ce {etat.quand}. L&apos;accusé de réception est parti vers <strong>{etat.email}</strong>.
+          Votre rétractation pour la commande n°&nbsp;{etat.numero} est reçue ce {etat.quand}. L&apos;accusé de réception est parti vers <strong>{etat.email}</strong>.
         </p>
         <p>Renvoyez les bijoux dans les 14 jours, bien protégés, à&nbsp;: {retour}. Sylvie vous rembourse dès qu&apos;ils sont là, livraison de départ comprise.</p>
       </div>
@@ -24,7 +24,7 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
   if (etat?.etape === "choix")
     return (
       <form action={envoyer} className={s.partie}>
-        <h2>Commande n° {etat.numero}</h2>
+        <h2>Commande n°&nbsp;{etat.numero}</h2>
         <fieldset className={s.lignes}>
           <legend className="legende">Ce que vous renvoyez</legend>
           {etat.lignes.map((l) => (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tousLesMarches, type Marche } from "@/metier/relations";
-import { jourCivil, periode } from "@/outils/format";
+import { enFrancais, jourCivil, periode } from "@/outils/format";
 import { exigerAdmin } from "@/securite/session";
 import { Ephemeride } from "@/ui/gestion/Ephemeride";
 import { Tete, Vide } from "@/ui/gestion/Tete";
@@ -23,9 +23,9 @@ export default async function PageMarches() {
           <strong>{m.nom}</strong>
           <span className="discret">
             <span className="lecteur-seul">{periode(m.debut, m.fin)}. </span>
-            {[m.lieu, m.horaires].filter(Boolean).join(", ")}
+            {enFrancais([m.lieu, m.horaires].filter(Boolean).join(", "))}
           </span>
-          {!m.visible ? <span className="pastille blanche">Caché</span> : !passe && m.debut <= aujourdhui && <span className="pastille verte">En ce moment</span>}
+          {!m.visible ? <span className="pastille blanche">Caché</span> : !passe && m.debut <= aujourdhui && <span className="pastille verte" style={{ marginTop: 6 }}>En ce moment</span>}
         </span>
         <Icone nom="droite" taille={20} />
       </Link>

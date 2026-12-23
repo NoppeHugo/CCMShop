@@ -16,7 +16,7 @@ import { annulerEtiquette, chercherRelais, creerEtiquette, etapeDuColis, lireEti
 import { separerNumero } from "@/outils/adresse";
 import { annoncerExpedition, confirmerCommande } from "@/services/evenements";
 import { ouvrirPaiement, rembourser } from "@/services/paiement";
-import { classerLivraisons, envoyerMercis, envoyerRappels, menage, sauvegarder, trierPaiementsExpires } from "@/services/taches";
+import { classerLivraisons, copiesEnTrop, envoyerMercis, envoyerRappels, listerSauvegardes, menage, sauvegarder, trierPaiementsExpires } from "@/services/taches";
 import { composition, creerAtelier, creerBijou, demande } from "./fabrique";
 import { CLES, fauxSendcloud } from "./faux/sendcloud";
 import { fauxStripe, SECRET_WEBHOOK } from "./faux/stripe";
@@ -292,13 +292,36 @@ describe("tâches de fond", () => {
     expect(commandeParId(c.id)!.statut).toBe("livree");
   });
 
-  it("garde quatorze copies de la base, puis une par mois", async () => {
-    for (let i = 0; i < 80; i++) await sauvegarder(dans(i));
-    const copies = fs.readdirSync(path.join(process.env.DONNEES!, "sauvegardes")).toSorted();
-    expect(copies.length).toBeGreaterThanOrEqual(16);
-    expect(copies.length).toBeLessThanOrEqual(18);
-    expect(copies.at(-1)).toBe(`boutique-${jourCivil(dans(79))}.db`);
-    expect(fs.readFileSync(path.join(process.env.DONNEES!, "sauvegardes", copies[0]!)).subarray(0, 15).toString()).toBe("SQLite format 3");
+  it("garde quatorze copies de la base, puis une par mois pendant un an", () => {
+    let copies: string[] = [];
+    for (let i = 0; i < 500; i++) {
+      const jour = jourCivil(dans(i));
+      copies = [...copies, jour];
+      const enTrop = copiesEnTrop(copies);
+      copies = copies.filter((c) => !enTrop.includes(c));
+      expect(copies.at(-1)).toBe(jour);
+      expect(copies.length).toBeLessThanOrEqual(26);
+    }
+    const jours = copies.toReversed();
+    expect(jours.slice(0, 14)).toEqual(Array.from({ length: 14 }, (_, i) => jourCivil(dans(499 - i))));
+    const mois = jours.slice(14).map((j) => j.slice(0, 7));
+    expect(mois).toHaveLength(12);
+    expect(new Set(mois).size).toBe(12);
+    expect(jours.slice(14).every((j) => j.endsWith("-01"))).toBe(true);
+  });
+
+  it("copie la base la nuit et range les anciennes copies, sans toucher au reste", async () => {
+    const dossier = path.join(process.env.DONNEES!, "sauvegardes");
+    fs.mkdirSync(dossier, { recursive: true });
+    for (let i = 0; i < 40; i++) fs.writeFileSync(path.join(dossier, `boutique-${jourCivil(dans(i))}.db`), "ancienne");
+    fs.writeFileSync(path.join(dossier, "ma-copie-a-moi.db"), "ancienne");
+    const copie = await sauvegarder(dans(40));
+    expect(path.basename(copie)).toBe(`boutique-${jourCivil(dans(40))}.db`);
+    expect(fs.readFileSync(copie).subarray(0, 15).toString()).toBe("SQLite format 3");
+    const restent = fs.readdirSync(dossier);
+    expect(restent).toContain("ma-copie-a-moi.db");
+    expect(restent.length).toBeLessThanOrEqual(1 + 14 + 3);
+    expect((await listerSauvegardes())[0]).toBe(jourCivil(dans(40)));
   });
 
   it("efface les paniers jamais payés et les photos abandonnées, garde le reste", async () => {

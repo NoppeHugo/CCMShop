@@ -48,7 +48,7 @@ export function confirmerCommande(id: number, paiement: { stripePaiement?: strin
   mailConfirmation(c);
   mailNouvelleCommande(c);
   prevenir({
-    titre: `Commande de ${c.prenom} : ${prix(c.totalCents)}`,
+    titre: `Commande de ${c.prenom}\u00a0: ${prix(c.totalCents)}`,
     corps: [enumerer(c.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom))), c.emballageCadeau ? "À emballer en cadeau." : ""]
       .filter(Boolean)
       .join(". "),
@@ -77,7 +77,7 @@ export function surveillerStock(c: CommandeComplete) {
   mailStockBas(nouveaux);
   prevenir({
     titre: "Il en reste peu",
-    corps: enumerer(nouveaux.slice(0, 4).map((s) => `${s.nom} (${s.unite === "cm" ? `${s.reste} cm` : s.reste})`)),
+    corps: enumerer(nouveaux.slice(0, 4).map((s) => `${s.nom} (${s.unite === "cm" ? `${s.reste}\u00a0cm` : s.reste})`)),
     lien: "/admin/stock",
     etiquette: "stock",
   });

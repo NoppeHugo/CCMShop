@@ -24,18 +24,21 @@ type Proprietes = {
   composition: Composition;
   cles: number[];
   parId: Map<number, Fourniture>;
-  choisie: number | null;
-  choisir: (i: number | null) => void;
+  choisie?: number | null;
+  choisir?: (i: number | null) => void;
   vue: Vue;
   changerVue: (v: Vue) => void;
   fond: string;
   /** Donne à la page de quoi garder une photo de la scène. */
-  photographe: React.RefObject<PriseDeVue | null>;
+  photographe?: React.RefObject<PriseDeVue | null>;
+  /** Un collier qu'on regarde seulement : son nom, et l'image à montrer pendant que la 3D arrive. */
+  nom?: string;
+  image?: string | null;
   children?: React.ReactNode;
 };
 
 /** Le collier en trois dimensions. Tant que la 3D charge, ou si l'appareil n'en veut pas, un dessin la remplace. */
-export function Scene({ composition, cles, parId, choisie, choisir, vue, changerVue, fond, photographe, children }: Proprietes) {
+export function Scene({ composition, cles, parId, choisie = null, choisir, vue, changerVue, fond, photographe, nom, image, children }: Proprietes) {
   const toile = useRef<HTMLCanvasElement>(null);
   const vitrine = useRef<Vitrine | null>(null);
   const clic = useRef(choisir);
@@ -59,27 +62,30 @@ export function Scene({ composition, cles, parId, choisie, choisir, vue, changer
         if (quitte) return;
         const v = new Vitrine(canvas);
         vitrine.current = v;
-        v.surClic = (i) => clic.current(i);
+        if (clic.current) v.surClic = (i) => clic.current?.(i);
         v.dimensionner();
         mesure = new ResizeObserver(() => v.dimensionner());
         mesure.observe(canvas);
-        photographe.current = (cote) => v.photographier(cote, getComputedStyle(canvas.parentElement!).backgroundColor);
+        if (photographe) photographe.current = (cote) => v.photographier(cote, getComputedStyle(canvas.parentElement!).backgroundColor);
         setEtat("3d");
       })
       .catch(() => !quitte && setEtat("2d"));
     return () => {
       quitte = true;
       mesure?.disconnect();
-      photographe.current = null;
+      if (photographe) photographe.current = null;
       vitrine.current?.detruire();
       vitrine.current = null;
     };
   }, [photographe]);
 
+  const aRegarder = nom !== undefined;
   useEffect(() => {
     if (etat !== "3d") return;
-    vitrine.current?.montrer(composition, pieces, cles, !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, [etat, composition, pieces, cles]);
+    const anime = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    vitrine.current?.montrer(composition, pieces, cles, anime);
+    if (aRegarder && anime) vitrine.current?.presenter();
+  }, [etat, composition, pieces, cles, aRegarder]);
 
   useEffect(() => {
     if (etat === "3d") vitrine.current?.vue(vue);
@@ -91,9 +97,10 @@ export function Scene({ composition, cles, parId, choisie, choisir, vue, changer
 
   const dessin = useMemo(() => {
     if (etat === "3d") return "";
+    if (image) return image;
     const photos = new Map([...pieces].flatMap(([id, p]) => (p.photo ? [[id, p.photo] as const] : [])));
     return enAdresse(dessinerCollier(composition, pieces, { format: 1.25, photos }));
-  }, [etat, composition, pieces]);
+  }, [etat, composition, pieces, image]);
 
   const touches = (e: React.KeyboardEvent) => {
     const v = vitrine.current;
@@ -118,14 +125,14 @@ export function Scene({ composition, cles, parId, choisie, choisir, vue, changer
 
   const nombre = composition.perles.length;
   return (
-    <div className={s.scene} style={{ backgroundColor: fond }}>
+    <div className={s.scene} data-seule={aRegarder || undefined} style={{ backgroundColor: fond }}>
       <canvas
         ref={toile}
         className={s.toile}
         hidden={etat === "2d"}
         tabIndex={0}
         role="img"
-        aria-label={`Votre collier de ${composition.longueurCm} centimètres, ${nombre === 0 ? "encore sans perle" : nombre === 1 ? "avec une perle" : `avec ${nombre} perles`}. Les flèches le font tourner, plus et moins l'approchent.`}
+        aria-label={`${nom ? `${nom}, en trois dimensions` : `Votre collier de ${composition.longueurCm} centimètres, ${nombre === 0 ? "encore sans perle" : nombre === 1 ? "avec une perle" : `avec ${nombre} perles`}`}. Les flèches le font tourner, plus et moins l'approchent.`}
         onKeyDown={touches}
       />
       {etat !== "3d" && <img src={dessin} alt="" className={s.dessin} data-charge={etat === "charge"} />}

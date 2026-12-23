@@ -10,6 +10,7 @@ import { exigerAdmin } from "@/securite/session";
 import { aMontrer, qrSvg } from "@/services/documents/cartes";
 import { Bouton } from "@/ui/gestion/Bouton";
 import { CarteVisite } from "@/ui/gestion/CarteVisite";
+import { Papier } from "@/ui/gestion/Papier";
 import { QrPleinEcran } from "@/ui/gestion/QrPleinEcran";
 import { ReglagesCarte } from "@/ui/gestion/ReglagesCarte";
 import { Tete } from "@/ui/gestion/Tete";
@@ -18,12 +19,13 @@ import s from "../cartes.module.css";
 import { bientotFinie, ETATS, OU } from "../outils";
 
 export async function generateMetadata({ params }: PageProps<"/admin/cartes/[id]">): Promise<Metadata> {
+  await exigerAdmin();
   return { title: campagneParId(Number((await params).id))?.nom ?? "Carte" };
 }
 
 const A_IMPRIMER: { cle: string; icone: NomIcone; titre: string; aide: string }[] = [
-  { cle: "feuille", icone: "imprimante", titre: "Imprimer chez vous", aide: "Dix cartes par feuille A4. Recto verso, à 100 %, puis on coupe sur les traits." },
-  { cle: "imprimeur", icone: "enveloppe", titre: "Envoyer à un imprimeur", aide: "85 × 55 mm, avec 3 mm de bord à couper. Demandez un papier épais et mat." },
+  { cle: "feuille", icone: "imprimante", titre: "Imprimer chez vous", aide: "Dix cartes par feuille A4. Recto verso, à 100\u00a0%, puis on coupe sur les traits." },
+  { cle: "imprimeur", icone: "enveloppe", titre: "Envoyer à un imprimeur", aide: "85 × 55\u00a0mm, avec 3\u00a0mm de bord à couper. Demandez un papier épais et mat." },
   { cle: "affichette", icone: "drapeau", titre: "Une affichette pour l'étal", aide: "Une feuille A4 à glisser dans un cadre, pour ceux qui passent sans acheter." },
   { cle: "qr", icone: "qr", titre: "Le QR code seul", aide: "Une image, pour Facebook ou une affiche faite ailleurs." },
 ];
@@ -58,14 +60,13 @@ export default async function PageCarte({ params }: PageProps<"/admin/cartes/[id
           <ul className="g-liste">
             {A_IMPRIMER.map((d) => (
               <li key={d.cle}>
-                <a href={`/api/gestion/cartes/${c.id}/${d.cle}`} target="_blank" rel="noopener" className="g-rang">
-                  <Icone nom={d.icone} taille={30} />
+                <Papier href={`/api/gestion/cartes/${c.id}/${d.cle}`} nom={`${c.code.toLowerCase()}-${d.cle}.${d.cle === "qr" ? "png" : "pdf"}`} icone={d.icone} taille={30} className="g-rang">
                   <span>
                     <strong>{d.titre}</strong>
                     <span className="discret">{d.aide}</span>
                   </span>
                   <Icone nom="droite" taille={20} />
-                </a>
+                </Papier>
               </li>
             ))}
           </ul>

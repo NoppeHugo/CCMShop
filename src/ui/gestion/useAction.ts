@@ -5,6 +5,16 @@ import { startTransition, useEffect, useState, useTransition } from "react";
 import type { Retour } from "@/actions/gestion/commun";
 import { annoncer } from "@/ui/Bulle";
 
+/** Une action qui ne répond pas (réseau coupé, serveur qui redémarre) devient une réponse qu'on peut lire. */
+export async function tenter(travail: () => Promise<Retour>): Promise<Retour> {
+  try {
+    return await travail();
+  } catch (e) {
+    unstable_rethrow(e);
+    return { ok: false, message: "La boutique ne répond pas. Vérifiez le réseau, puis réessayez." };
+  }
+}
+
 /**
  * Lance une action de gestion et raconte la suite : une bulle avec la réponse,
  * les champs à corriger, ou la page suivante.
@@ -25,13 +35,7 @@ export function useAction<A extends unknown[]>(action: (...a: A) => Promise<Reto
 
   const lancer = (...a: A) =>
     commencer(async () => {
-      let r: Retour;
-      try {
-        r = await action(...a);
-      } catch (e) {
-        unstable_rethrow(e);
-        r = { ok: false, message: "La boutique ne répond pas. Vérifiez le réseau, puis réessayez." };
-      }
+      const r = await tenter(() => action(...a));
       if (r.message) annoncer({ texte: r.message, genre: r.ok ? "bien" : "souci" });
       startTransition(() => {
         setChamps(r.ok ? {} : (r.champs ?? {}));

@@ -179,7 +179,7 @@ function Code({ code, garde }: { code: EtatCode; garde: string }) {
         Ajouter
       </button>
       <p id="code-erreur" className="erreur" role="alert">
-        {code && !code.ok && garde ? `${code.code} : ${code.raison}` : ""}
+        {code && !code.ok && garde ? `${code.code}\u00a0: ${code.raison}` : ""}
       </p>
     </form>
   );

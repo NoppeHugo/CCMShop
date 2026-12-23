@@ -81,7 +81,7 @@ export function creerCommande(d: DemandeCommande, { paiement = "en_ligne" as Com
       const pays = d.adresse?.pays ?? "BE";
       const p = calculerPanier(d.articles, { code: d.code, email: d.email, mode: d.mode, pays, emballage: d.emballage }, tx);
       const souci = p.lignes.find((l) => l.probleme);
-      if (souci) throw new CommandeImpossible(`${souci.nom} : ${souci.probleme}`);
+      if (souci) throw new CommandeImpossible(`${souci.nom}\u00a0: ${souci.probleme}`);
       if (p.lignes.length === 0 || p.lignes.length < d.articles.length)
         throw new CommandeImpossible("Un article de votre panier n'existe plus. Vérifiez votre panier.");
       if (!p.port) throw new CommandeImpossible("Ce mode de livraison n'est pas proposé vers ce pays.");

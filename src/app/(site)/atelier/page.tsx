@@ -3,6 +3,7 @@ import Link from "next/link";
 import { atelierOuvert } from "@/metier/creations";
 import { lireReglages } from "@/metier/reglages";
 import { marchesAVenir } from "@/metier/relations";
+import { enFrancais } from "@/outils/format";
 import { cheminPhoto, jeuPhotos } from "@/outils/photo";
 import { Cahier } from "@/ui/Cahier";
 import s from "./atelier.module.css";
@@ -18,7 +19,7 @@ export default function Atelier() {
         <Cahier>
           <h1>{histoire.titre}</h1>
           {histoire.texte.split(/\n{2,}/).map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}>{enFrancais(p)}</p>
           ))}
           <p className="main" style={{ fontSize: "2rem", lineHeight: 1.5 }}>
             {prenom}
@@ -35,7 +36,7 @@ export default function Atelier() {
       <ul className={s.suite}>
         {marchesAVenir(1).length > 0 && (
           <li>
-            <Link href="/marches">Où croiser {prenom} : les prochains marchés</Link>
+            <Link href="/marches">Où croiser {prenom}&nbsp;: les prochains marchés</Link>
           </li>
         )}
         {atelierOuvert() && (

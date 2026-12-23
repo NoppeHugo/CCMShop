@@ -108,6 +108,8 @@ export class Vitrine {
   private vivante = true;
   private largeur = 0;
   private hauteur = 0;
+  /** Le petit tour de présentation : quand il a commencé, et l'angle qu'il lui reste à faire. */
+  private elan: { debut: number; reste: number } | null = null;
 
   constructor(
     private readonly toile: HTMLCanvasElement,
@@ -155,6 +157,7 @@ export class Vitrine {
       c.rotateSpeed = 0.7;
       c.zoomSpeed = 0.7;
       c.addEventListener("change", () => this.demander());
+      c.addEventListener("start", () => (this.elan = null));
       if (defilement) toile.style.touchAction = "pan-y";
       this.commandes = c;
       this.ecouterClics();
@@ -266,6 +269,12 @@ export class Vitrine {
     this.camera.position.copy(cible).add(ecart);
     this.camera.lookAt(cible);
     this.demander();
+  }
+
+  /** Le collier arrive en tournant : on comprend tout de suite qu'on peut le prendre en main. */
+  presenter() {
+    this.elan = { debut: performance.now(), reste: 1.1 };
+    this.pivoter(-this.elan.reste);
   }
 
   /** À appeler quand la place disponible change. */
@@ -834,6 +843,12 @@ export class Vitrine {
     this.image = 0;
     if (!this.vivante) return;
     this.perime = false;
+    if (this.elan) {
+      const part = (performance.now() - this.elan.debut) / 1900;
+      const reste = 1.1 * (1 - adoucir(part));
+      this.pivoter(this.elan.reste - reste);
+      this.elan = part < 1 ? { ...this.elan, reste } : null;
+    }
     const glisse = this.commandes?.update() ?? false;
     const bouge = this.dessiner();
     if (glisse || bouge || this.perime) this.demander();

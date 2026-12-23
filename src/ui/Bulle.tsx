@@ -20,7 +20,13 @@ export function Bulle() {
       setAnnonce({ ...a, cle: Date.now() });
       minuterie = window.setTimeout(() => setAnnonce(null), a.lien ? 7000 : 4500);
     };
+    // On passe à autre chose : la bulle ne doit pas cacher ce qu'on vient d'ouvrir.
+    const ecarter = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[role=status]")) setAnnonce(null);
+    };
+    document.addEventListener("pointerdown", ecarter);
     return () => {
+      document.removeEventListener("pointerdown", ecarter);
       window.clearTimeout(minuterie);
       afficher = null;
     };

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { campagneParId } from "@/metier/campagnes";
 import { ecrireReglages, lireReglages, PAYS } from "@/metier/reglages";
-import { champEmail } from "@/outils/champs";
+import { champEmail, numeroEntreprise } from "@/outils/champs";
 import { lirePrix } from "@/outils/format";
 import { installerExemples, effacerExemples, exemplesPresents } from "@/services/exemples/installer";
 import { gerer, refus, verifier } from "./commun";
@@ -33,17 +33,6 @@ const enCents = (exemple: string) =>
     }
     return cents;
   });
-
-/** Un numéro d'entreprise belge se vérifie : ses deux derniers chiffres dépendent des huit premiers. */
-const numeroEntreprise = z.string().transform((v, ctx) => {
-  const chiffres = v.replace(/\D/g, "").padStart(10, "0");
-  if (!v.trim()) return "";
-  if (!/^[01]\d{9}$/.test(chiffres) || 97 - (Number(chiffres.slice(0, 8)) % 97) !== Number(chiffres.slice(8))) {
-    ctx.addIssue({ code: "custom", message: "Ce numéro n'a pas l'air juste. Il compte dix chiffres, comme 0123.456.749." });
-    return z.NEVER;
-  }
-  return `${chiffres.slice(0, 4)}.${chiffres.slice(4, 7)}.${chiffres.slice(7)}`;
-});
 
 const lien = (site: string) =>
   z
@@ -181,8 +170,8 @@ export const garderAlertes = async (f: FormData) =>
 
 export const enleverExemples = async () =>
   gerer(async () => {
-    const { bijoux } = await effacerExemples();
-    return { ok: true, message: bijoux > 0 ? "Les exemples sont partis. Il ne reste que vos bijoux." : "Les exemples sont partis." };
+    const { gardees } = await effacerExemples();
+    return { ok: true, message: gardees > 0 ? "Les exemples sont partis, sauf les perles d'un collier que vous avez refait\u00a0: elles sont de côté." : "Les exemples sont partis. Il ne reste que ce qui est à vous." };
   });
 
 export const remettreExemples = async () =>

@@ -55,7 +55,7 @@ export function VentesParMois({ mois }: { mois: Mois[] }) {
           {mois.map((x, i) => (
             <label key={x.mois} className={s.colonne} onPointerEnter={(e) => e.pointerType === "mouse" && setVise(i)}>
               <input type="radio" name="mois" checked={i === choisi} onChange={() => (setChoisi(i), setVise(null))} />
-              <span className="lecteur-seul">{`${ecrire(x.mois, { month: "long", year: "numeric" })} : ${prix(x.totalCents)}`}</span>
+              <span className="lecteur-seul">{`${ecrire(x.mois, { month: "long", year: "numeric" })}\u00a0: ${prix(x.totalCents)}`}</span>
               <span className={s.pile} aria-hidden="true">
                 {x.marcheCents > 0 && <i data-canal="marche" style={{ height: hauteur(x.marcheCents) }} />}
                 {x.siteCents > 0 && <i data-canal="site" style={{ height: hauteur(x.siteCents) }} />}

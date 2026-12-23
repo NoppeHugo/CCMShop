@@ -590,6 +590,7 @@ button:disabled {
 }
 
 @media print {
+  .evitement,
   .pas-imprimer {
     display: none !important;
   }

@@ -110,7 +110,7 @@ export const rendreArgent = async (id: number, f: FormData) =>
         annoncerRemboursement(c.id, montant, { motif, remettreEnStock: Boolean(retour), lignes: lignes ? lignes.split(",").map(Number) : undefined }),
       );
     } catch (e) {
-      console.error(`Remboursement de la commande ${c.numero} :`, e);
+      console.error(`Remboursement de la commande ${c.numero}\u00a0:`, e);
       return refus("Stripe n'a pas pu rendre l'argent. Rien n'est noté. Réessayez, ou faites-le depuis votre compte Stripe.");
     }
     if (retractation && retractationParId(retractation)?.commandeId === c.id) traiterRetractation(retractation);

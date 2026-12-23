@@ -28,7 +28,7 @@ export default async function PageStock({ searchParams }: PageProps<"/admin/stoc
         cle: `f${f.id}`,
         groupe: GROUPES[f.type],
         nom: f.nom,
-        detail: f.type === "perle" ? [f.famille, `${f.tailleMm.toLocaleString("fr-BE")} mm`].filter(Boolean).join(", ") : { fil: "au mètre", fermoir: "Fermoir", pendentif: "Pendentif" }[f.type],
+        detail: f.type === "perle" ? [f.famille, `${f.tailleMm.toLocaleString("fr-BE")}\u00a0mm`].filter(Boolean).join(", ") : { fil: "au mètre", fermoir: "Fermoir", pendentif: "Pendentif" }[f.type],
         stock: f.stock,
         seuil: f.seuilAlerte,
         lien: `/admin/perles/${f.id}`,

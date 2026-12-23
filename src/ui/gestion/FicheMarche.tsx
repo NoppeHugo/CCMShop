@@ -23,7 +23,7 @@ export function FicheMarche({ id, depart }: { id: number | null; depart: Valeurs
           <Texte libelle="Premier jour" type="date" valeur={v.debut} changer={(debut) => poser({ debut, fin: !v.fin || v.fin < debut || v.fin === v.debut ? debut : v.fin })} erreur={champs.debut} />
           <Texte libelle="Dernier jour" type="date" min={v.debut} valeur={v.fin} changer={(fin) => poser({ fin })} erreur={champs.fin} />
         </div>
-        <Texte libelle="Les heures" facultatif valeur={v.horaires} changer={(horaires) => poser({ horaires })} erreur={champs.horaires} placeholder="de 10 h à 20 h" autoComplete="off" />
+        <Texte libelle="Les heures" facultatif valeur={v.horaires} changer={(horaires) => poser({ horaires })} erreur={champs.horaires} placeholder="de 10&nbsp;h à 20&nbsp;h" autoComplete="off" />
       </section>
       <section className="g-bloc">
         <Interrupteur mot="Le montrer aux clients" aide="Sur la page Marchés, et sur l'accueil quand il approche." checked={v.visible} onChange={(e) => poser({ visible: e.target.checked })} />
