@@ -166,6 +166,10 @@ L'ancienne version sert les visiteurs pendant la construction, puis la nouvelle 
 
 De temps en temps, `docker image prune -f` rend la place des anciennes images.
 
+## L'ancienne boutique
+
+Elle était chez Vercel, et ce dépôt y est toujours relié. `vercel.json` empêche Vercel de déployer la nouvelle, qui a besoin d'un disque qui dure pour sa base et ses photos. Une fois la nouvelle en ligne, supprimez le projet chez Vercel, puis ce fichier.
+
 ## Quand ça coince
 
 | Ce qu'on voit | Où regarder |
