@@ -63,7 +63,7 @@ export function Stock({ lignes, depart }: { lignes: LigneStock[]; depart: Groupe
         </div>
       )}
       {montrees.length === 0 ? (
-        <p className="avis">{cherche.trim() ? "Rien à ce nom." : groupe === "bas" ? "Tout va bien : rien ne va manquer." : "Rien ici pour l'instant."}</p>
+        <p className="avis">{cherche.trim() ? "Rien à ce nom." : groupe === "bas" ? "Tout va bien\u00a0: rien ne va manquer." : "Rien ici pour l'instant."}</p>
       ) : (
         <ul className="g-liste">
           {montrees.map((l) => {

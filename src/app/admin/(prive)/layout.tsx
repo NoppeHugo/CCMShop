@@ -14,7 +14,7 @@ export default async function MiseEnPagePrivee({ children }: { children: React.R
         Aller au contenu
       </a>
       <div className="g-nappe pas-imprimer" aria-hidden="true" />
-      {modeDemonstration() && <p className="g-demo pas-imprimer">Boutique d&apos;essai : aucun paiement n&apos;est réel.</p>}
+      {modeDemonstration() && <p className="g-demo pas-imprimer">Boutique d&apos;essai&nbsp;: aucun paiement n&apos;est réel.</p>}
       <div className="g-corps">
         <Menu aPreparer={aPreparer} nonLus={nombreNonLus()} />
         <main id="contenu">{children}</main>

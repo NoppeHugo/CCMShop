@@ -18,7 +18,7 @@ export async function partagerLien({ titre, texte, chemin }: { titre: string; te
     await navigator.clipboard.writeText(url);
     annoncer("Le lien est copié. Il n'y a plus qu'à le coller dans un message.");
   } catch {
-    window.prompt("Copiez ce lien :", url);
+    window.prompt("Copiez ce lien\u00a0:", url);
   }
 }
 

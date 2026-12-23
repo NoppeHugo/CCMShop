@@ -41,7 +41,7 @@ export async function trierPaiementsExpires(maintenant = new Date()) {
       }
     } catch (e) {
       // Stripe ne répond pas : on garde la réservation et on reviendra dans une minute.
-      console.error(`Commande ${c.id}, paiement à vérifier :`, e instanceof Error ? e.message : e);
+      console.error(`Commande ${c.id}, paiement à vérifier\u00a0:`, e instanceof Error ? e.message : e);
     }
   }
 }
@@ -190,7 +190,7 @@ async function tour() {
     try {
       await f();
     } catch (e) {
-      console.error(`Tâche « ${nom} » :`, e);
+      console.error(`Tâche «\u00a0${nom}\u00a0»\u00a0:`, e);
     }
   };
   try {

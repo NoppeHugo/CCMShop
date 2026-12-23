@@ -51,7 +51,7 @@ export function Fermoir() {
   return (
     <div className={s.zone} data-fermoir aria-hidden="true">
       <svg viewBox={`0 0 ${LARGEUR} 130`} width={LARGEUR} height={130} dangerouslySetInnerHTML={{ __html: dessin }} />
-      <span className={`main ${s.clic}`}>clic !</span>
+      <span className={`main ${s.clic}`}>clic&nbsp;!</span>
     </div>
   );
 }

@@ -90,7 +90,7 @@ export default async function PageCarte({ params }: PageProps<"/admin/cartes/[id
         </section>
 
         <ReglagesCarte id={c.id} actif={c.actif} merci={merciActif && merciCampagneId === c.id} />
-        <Bouton action={effacerCarte.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon ?" oui="Oui, effacer">
+        <Bouton action={effacerCarte.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon&nbsp;?" oui="Oui, effacer">
           Effacer cette carte
         </Bouton>
       </div>

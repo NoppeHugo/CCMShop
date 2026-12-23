@@ -21,8 +21,9 @@ export function prixExact(cents: number) {
 
 const enDate = (v: Date | string) => (typeof v === "string" ? new Date(`${v}T12:00:00Z`) : v);
 
+/** Le premier du mois s'écrit « 1er », ce que le navigateur ne sait pas. */
 const ecrireDate = (v: Date | string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("fr-BE", { timeZone: FUSEAU, ...options }).format(enDate(v));
+  new Intl.DateTimeFormat("fr-BE", { timeZone: FUSEAU, ...options }).format(enDate(v)).replace(/^1(?=\s|$)/, "1er");
 
 export const dateLongue = (v: Date | string) => ecrireDate(v, { day: "numeric", month: "long", year: "numeric" });
 

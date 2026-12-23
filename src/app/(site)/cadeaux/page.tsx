@@ -36,7 +36,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
           </li>
           <li>
             <h2>On l&apos;envoie chez la personne</h2>
-            <p>Directement chez elle si vous voulez. Aucun prix dans le colis : la facture arrive dans vos mails.</p>
+            <p>Directement chez elle si vous voulez. Aucun prix dans le colis&nbsp;: la facture arrive dans vos mails.</p>
           </li>
         </ol>
 
@@ -60,7 +60,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
         )}
         {atelierOuvert() && (
           <p className={s.composer}>
-            Vous connaissez ses couleurs préférées ? <Link href="/composer">Composez-lui un collier</Link>.
+            Vous connaissez ses couleurs préférées&nbsp;? <Link href="/composer">Composez-lui un collier</Link>.
           </p>
         )}
       </div>
@@ -69,7 +69,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
           <div className={`contenu ${s.penseDedans}`}>
             <div>
               <h2>Le pense-bête</h2>
-              <p>L&apos;anniversaire de Mamie, la fête des mères, vos dix ans de mariage. Notez la date une fois : on vous écrit deux semaines avant, chaque année. C&apos;est gratuit, et ça s&apos;efface d&apos;un clic.</p>
+              <p>L&apos;anniversaire de Mamie, la fête des mères, vos dix ans de mariage. Notez la date une fois&nbsp;: on vous écrit deux semaines avant, chaque année. C&apos;est gratuit, et ça s&apos;efface d&apos;un clic.</p>
             </div>
             <PenseBete />
           </div>

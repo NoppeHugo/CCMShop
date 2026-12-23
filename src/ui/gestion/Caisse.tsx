@@ -105,7 +105,7 @@ export function Caisse({ articles, jour, marche, carte }: Proprietes) {
         .filter((v) => v.etat === "refusee")
         .map((v) => (
           <p key={v.cle} className={`avis alerte ${s.avis}`}>
-            Une vente de {prix(v.totalCents)} n&apos;a pas pu être enregistrée : {v.souci}{" "}
+            Une vente de {prix(v.totalCents)} n&apos;a pas pu être enregistrée&nbsp;: {v.souci}{" "}
             <button type="button" className="lien-simple" onClick={() => retirerVente(v.cle)}>
               L&apos;enlever d&apos;ici
             </button>
@@ -186,7 +186,7 @@ function Etal({ articles, sorties, ticket }: { articles: ArticleCaisse[]; sortie
           );
         })}
       </ul>
-      {montres.length === 0 && <p className="avis soleil">{articles.length ? "Rien à ce nom. Touchez « Autre chose » pour l'encaisser quand même." : "Pas encore de bijou dans la boutique. « Autre chose » permet déjà d'encaisser."}</p>}
+      {montres.length === 0 && <p className="avis soleil">{articles.length ? "Rien à ce nom. Touchez «\u00a0Autre chose\u00a0» pour l'encaisser quand même." : "Pas encore de bijou dans la boutique. «\u00a0Autre chose\u00a0» permet déjà d'encaisser."}</p>}
     </div>
   );
 }
@@ -303,7 +303,7 @@ function Payer({ ticket, retour, encaisser }: { ticket: Ticket; retour: () => vo
         </section>
 
         <fieldset>
-          <legend className="legende">Comment ?</legend>
+          <legend className="legende">Comment&nbsp;?</legend>
           <div className={s.paiements}>
             {PAIEMENTS.map((p) => (
               <button key={p.cle} type="button" className="languette" aria-current={paiement === p.cle || undefined} aria-pressed={paiement === p.cle} onClick={() => setPaiement(p.cle)}>
@@ -367,7 +367,7 @@ function Vendu({ cle, totalCents, rendreCents, carte, suivante }: { cle: string;
 
   return (
     <div className={s.vendu}>
-      <h1>Vendu !</h1>
+      <h1>Vendu&nbsp;!</h1>
       {rendreCents > 0 ? (
         <p className={s.monnaie}>
           Rendre <strong className="prix">{prix(rendreCents)}</strong>
@@ -381,7 +381,7 @@ function Vendu({ cle, totalCents, rendreCents, carte, suivante }: { cle: string;
         <p className="main">Glissez une carte dans le sachet</p>
         {carte ? (
           <>
-            <p>{carte.promesse}. Pas de carte sous la main ? Le client peut viser le téléphone.</p>
+            <p>{carte.promesse}. Pas de carte sous la main&nbsp;? Le client peut viser le téléphone.</p>
             <QrPleinEcran carte={carte} />
           </>
         ) : (
@@ -391,8 +391,8 @@ function Vendu({ cle, totalCents, rendreCents, carte, suivante }: { cle: string;
         )}
       </section>
       {demande ? (
-        <div className="g-question" role="group" aria-label="Annuler cette vente ?">
-          <p>Annuler cette vente ? Les bijoux reviennent dans le stock.</p>
+        <div className="g-question" role="group" aria-label="Annuler cette vente&nbsp;?">
+          <p>Annuler cette vente&nbsp;? Les bijoux reviennent dans le stock.</p>
           <button type="button" className="bouton petit" onClick={annuler} disabled={enCours}>
             Oui, annuler
           </button>

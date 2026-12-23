@@ -17,12 +17,12 @@ export default async function PageTelephone({ searchParams }: PageProps<"/admin/
     <div className="g-page">
       <Tete
         titre={bienvenue ? `Bienvenue ${u.nom}` : "Sur le téléphone"}
-        sous={bienvenue ? "Votre mot de passe est enregistré. Une dernière chose : mettons la boutique sur votre téléphone." : "Pour ouvrir la boutique d'un doigt, et savoir tout de suite qu'une commande est arrivée."}
+        sous={bienvenue ? "Votre mot de passe est enregistré. Une dernière chose\u00a0: mettons la boutique sur votre téléphone." : "Pour ouvrir la boutique d'un doigt, et savoir tout de suite qu'une commande est arrivée."}
       />
       <Telephone clePublique={clePublique()} qr={await qrVers("/admin/telephone")} />
       {appareils.length > 0 && (
         <p className="discret" style={{ marginTop: 26 }}>
-          Sonnent à chaque commande : {appareils.map((a) => `${a.appareil} de ${noms.get(a.utilisateurId) ?? "?"}`).join(", ")}.
+          Sonnent à chaque commande&nbsp;: {appareils.map((a) => `${a.appareil} de ${noms.get(a.utilisateurId) ?? "?"}`).join(", ")}.
         </p>
       )}
     </div>

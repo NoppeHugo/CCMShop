@@ -35,7 +35,7 @@ export function preparatifs(utilisateurId: number): Preparatif[] {
       cle: "entreprise",
       fait: Boolean(r.entreprise.rue && r.entreprise.bce && r.entreprise.email),
       titre: "Compléter vos coordonnées",
-      aide: "Adresse, mail et numéro d'entreprise : ils doivent figurer sur le site et les factures.",
+      aide: "Adresse, mail et numéro d'entreprise\u00a0: ils doivent figurer sur le site et les factures.",
       lien: "/admin/reglages/entreprise",
     },
     { cle: "bijoux", fait: bijoux > 0, titre: "Mettre un premier bijou en ligne", aide: "Une photo, un nom, un prix.", lien: "/admin/bijoux/nouveau" },

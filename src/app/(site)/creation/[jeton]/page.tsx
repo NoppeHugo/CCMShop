@@ -40,7 +40,7 @@ export default async function UneCreation({ params }: PageProps<"/creation/[jeto
           <p className={`prix ${s.prix}`}>{prix(etat.prixCents)}</p>
           {etat.probleme ? (
             <p className="avis soleil">
-              On ne peut pas le monter tel quel aujourd&apos;hui : {etat.probleme.charAt(0).toLowerCase() + etat.probleme.slice(1)} Partez de celui-ci et changez une perle.
+              On ne peut pas le monter tel quel aujourd&apos;hui&nbsp;: {etat.probleme.charAt(0).toLowerCase() + etat.probleme.slice(1)} Partez de celui-ci et changez une perle.
             </p>
           ) : (
             <AjouterCreation jeton={c.jeton} nom={c.nom || "Votre collier"} photo={c.apercu ? cheminPhoto(c.apercu, 400) : null} />

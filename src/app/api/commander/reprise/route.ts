@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     if (p.etat === "en_cours") await fermerPaiement(c);
   } catch (e) {
     // Stripe ne répond pas : on ne libère rien, un paiement est peut-être en route.
-    console.error("Reprise du panier :", e);
+    console.error("Reprise du panier\u00a0:", e);
     return reponseJson({ etat: "en_cours" });
   }
   annulerEnAttente(c.id);

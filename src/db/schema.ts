@@ -371,6 +371,16 @@ export const abonnes = sqliteTable("abonnes", {
   desinscritLe: date("desinscrit_le"),
 });
 
+/** Les mails écrits à tous les inscrits. La clé vient de la page d'écriture : le même mail ne part pas deux fois. */
+export const nouvelles = sqliteTable("nouvelles", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  cle: text("cle").notNull().unique(),
+  sujet: text("sujet").notNull(),
+  texte: text("texte").notNull(),
+  destinataires: integer("destinataires").notNull(),
+  creeLe: date("cree_le").notNull().default(maintenant),
+});
+
 /** Pense-bête cadeau : « rappelez-moi l'anniversaire de Mamie ». */
 export const rappels = sqliteTable(
   "rappels",

@@ -38,7 +38,7 @@ function expliquer(corps: unknown, statut: number) {
   const details = [...(c?.errors ?? []).map((e) => e.detail ?? e.message ?? e.title), c?.error?.message, c?.detail].filter(Boolean);
   if (statut === 401 || statut === 403) return "Sendcloud refuse les clés d'accès. Vérifiez-les dans le fichier de configuration du serveur.";
   if (statut === 402) return "Sendcloud demande de régler le paiement de votre compte avant de créer des étiquettes.";
-  return details.length > 0 ? `Sendcloud répond : ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
+  return details.length > 0 ? `Sendcloud répond\u00a0: ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
 }
 
 async function appeler(chemin: string, { methode = "GET", corps, accepte = "application/json" }: { methode?: string; corps?: unknown; accepte?: string } = {}) {

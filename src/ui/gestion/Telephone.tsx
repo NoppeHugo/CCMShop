@@ -133,9 +133,9 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
           ) : notifications === "impossible" ? (
             <p>
               {genre === "iphone" && !installee
-                ? "Sur un iPhone, il faut d'abord l'étape 1. Ouvrez ensuite la boutique depuis son icône, et revenez ici : Plus, puis Sur le téléphone."
+                ? "Sur un iPhone, il faut d'abord l'étape 1. Ouvrez ensuite la boutique depuis son icône, et revenez ici\u00a0: Plus, puis Sur le téléphone."
                 : genre === "iphone"
-                  ? "Cet iPhone est trop ancien, ou pas à jour. Il faut iOS 16.4 au moins : Réglages, Général, Mise à jour logicielle."
+                  ? "Cet iPhone est trop ancien, ou pas à jour. Il faut iOS 16.4 au moins\u00a0: Réglages, Général, Mise à jour logicielle."
                   : "Ce navigateur ne sait pas recevoir de notifications. Ouvrez cette page avec Chrome."}
             </p>
           ) : notifications === "bloquees" ? (
@@ -161,6 +161,6 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
 const Perle = ({ n, fait }: { n: number; fait: boolean }) => (
   <span className={s.perle}>
     {fait ? <Icone nom="coche" taille={24} /> : n}
-    {fait && <span className="lecteur-seul">Fait :</span>}
+    {fait && <span className="lecteur-seul">Fait&nbsp;:</span>}
   </span>
 );

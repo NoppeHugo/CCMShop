@@ -23,7 +23,7 @@ async function verifier(c: CommandeComplete) {
     if (p.etat === "paye") return { c: confirmerCommande(c.id, { stripePaiement: p.paiement }) ?? c, attente: false, reprendre: null };
     return { c, attente: p.etat === "attente", reprendre: p.etat === "en_cours" ? await adressePaiement(c) : null };
   } catch (e) {
-    console.error("Vérification du paiement :", e);
+    console.error("Vérification du paiement\u00a0:", e);
     return { c, attente: true, reprendre: null };
   }
 }
@@ -41,11 +41,11 @@ function resume(c: CommandeComplete) {
     case "payee":
       return "Sylvie a reçu votre commande. Elle la prépare.";
     case "prete":
-      return retrait ? "C'est prêt ! Sylvie vous a écrit pour convenir d'un moment." : "C'est emballé. Le colis part très bientôt.";
+      return retrait ? "C'est prêt\u00a0! Sylvie vous a écrit pour convenir d'un moment." : "C'est emballé. Le colis part très bientôt.";
     case "expediee":
       return retrait ? "Votre commande vous attend." : "Votre colis est en route.";
     case "livree":
-      return "Votre commande est arrivée. Prenez-en bien soin !";
+      return "Votre commande est arrivée. Prenez-en bien soin\u00a0!";
     case "remboursee":
       return "Cette commande a été remboursée.";
     default:
@@ -163,7 +163,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
           </dl>
           {c.messageCadeau && (
             <div className={s.mot}>
-              <p className="discret">Le mot que Sylvie recopie :</p>
+              <p className="discret">Le mot que Sylvie recopie&nbsp;:</p>
               <p className="main">{c.messageCadeau}</p>
             </div>
           )}

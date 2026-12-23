@@ -156,7 +156,7 @@ export const BIJOUX: BijouExemple[] = [
     stock: 1,
     pieceUnique: true,
     vedette: true,
-    description: "Rayures, fleurs, pois : toutes les perles qui d'habitude restent seules dans leur bocal, enfin réunies.",
+    description: "Rayures, fleurs, pois\u00a0: toutes les perles qui d'habitude restent seules dans leur bocal, enfin réunies.",
     matieres: "Perles rayées, fleuries, à pois et mouchetées, câble acier, fermoir argenté",
     poidsGrammes: 52,
     composition: {

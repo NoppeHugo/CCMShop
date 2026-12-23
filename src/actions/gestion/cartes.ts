@@ -27,7 +27,7 @@ export const garderCarte = async (id: number | null, saisie: SaisieCampagne) =>
 export const changerCarte = async (id: number, actif: boolean) =>
   gerer(() => {
     activerCampagne(carte(id).id, z.boolean().parse(actif));
-    return { ok: true, message: actif ? "La réduction marche à nouveau." : "C'est arrêté : le code ne donne plus de réduction." };
+    return { ok: true, message: actif ? "La réduction marche à nouveau." : "C'est arrêté\u00a0: le code ne donne plus de réduction." };
   });
 
 /** Glisser cette réduction dans le mail de remerciement, ou l'en sortir. */
@@ -42,7 +42,7 @@ export const mettreDansLeMerci = async (id: number, oui: boolean) =>
 export const effacerCarte = async (id: number) =>
   gerer(() => {
     const c = carte(id);
-    if (!supprimerCampagne(c.id)) return refus("Des gens ont déjà cette carte en main. Arrêtez-la plutôt : son QR code mènera toujours à la boutique.");
+    if (!supprimerCampagne(c.id)) return refus("Des gens ont déjà cette carte en main. Arrêtez-la plutôt\u00a0: son QR code mènera toujours à la boutique.");
     if (lireReglages().marketing.merciCampagneId === c.id) ecrireReglages("marketing", { merciCampagneId: null });
     return { ok: true, message: `${c.nom} est effacé.`, vers: "/admin/cartes" };
   });

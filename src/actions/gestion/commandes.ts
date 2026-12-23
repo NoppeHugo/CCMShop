@@ -40,7 +40,7 @@ export const expedier = async (id: number, f: FormData) =>
     );
     if (!lu.ok) return lu.retour;
     const c = annoncerExpedition(commande(id).id, lu.v);
-    return c ? { ok: true, message: `C'est parti ! ${c.prenom} vient de recevoir un mail.` } : refus(DEJA_FAIT);
+    return c ? { ok: true, message: `C'est parti\u00a0! ${c.prenom} vient de recevoir un mail.` } : refus(DEJA_FAIT);
   });
 
 /** Le client est venu chercher sa commande, ou le colis est arrivé. */

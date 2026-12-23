@@ -14,10 +14,10 @@ export const metadata: Metadata = { title: "Votre carte", robots: { index: false
 const estUnRobot = (ua: string) => /bot|crawl|spider|preview|facebookexternalhit|whatsapp|slurp/i.test(ua);
 
 const ACCROCHES = {
-  marche: "Merci d'être passé au marché !",
-  colis: "Vous avez reçu un collier de Sylvie ?",
-  mail: "Contente de vous revoir !",
-  autre: "Bienvenue !",
+  marche: "Merci d'être passé au marché\u00a0!",
+  colis: "Vous avez reçu un collier de Sylvie\u00a0?",
+  mail: "Contente de vous revoir\u00a0!",
+  autre: "Bienvenue\u00a0!",
 };
 
 export default async function Carte({ params }: PageProps<"/c/[slug]">) {

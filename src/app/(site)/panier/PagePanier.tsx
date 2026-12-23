@@ -89,7 +89,7 @@ export function PagePanier({ cadeau }: { cadeau: number | null }) {
             <section className={s.cadeau} aria-labelledby="cadeau">
               <h2 id="cadeau">
                 <Icone nom="cadeau" taille={34} />
-                C&apos;est un cadeau ?
+                C&apos;est un cadeau&nbsp;?
               </h2>
               {cadeau !== null && (
                 <label className="case">
@@ -101,7 +101,7 @@ export function PagePanier({ cadeau }: { cadeau: number | null }) {
               )}
               <div className="champ">
                 <label htmlFor="mot">Un mot à glisser dans la boîte</label>
-                <textarea id="mot" className="main" maxLength={300} rows={3} value={garde.messageCadeau} placeholder="Joyeux Noël Mamie !" onChange={(e) => changerPanier({ messageCadeau: e.target.value })} />
+                <textarea id="mot" className="main" maxLength={300} rows={3} value={garde.messageCadeau} placeholder="Joyeux Noël Mamie&nbsp;!" onChange={(e) => changerPanier({ messageCadeau: e.target.value })} />
                 <p className="aide">Sylvie le recopie à la main. La facture, elle, part par mail.</p>
               </div>
             </section>
@@ -136,7 +136,7 @@ function Jauge({ manque, sousTotal }: { manque: number | null; sousTotal: number
   const pleines = manque === 0 ? PERLES : Math.min(PERLES - 1, Math.floor((sousTotal / (sousTotal + manque)) * PERLES));
   return (
     <div className={s.jauge}>
-      <p>{manque === 0 ? <strong>La livraison est offerte !</strong> : <>Encore <strong>{prix(manque)}</strong> et la livraison est offerte.</>}</p>
+      <p>{manque === 0 ? <strong>La livraison est offerte&nbsp;!</strong> : <>Encore <strong>{prix(manque)}</strong> et la livraison est offerte.</>}</p>
       <div aria-hidden="true">
         {Array.from({ length: PERLES }, (_, i) => (
           <i key={i} data-pleine={i < pleines || undefined} />
@@ -173,7 +173,7 @@ function Code({ code, garde }: { code: EtatCode; garde: string }) {
         changerPanier({ code: saisie.trim().toUpperCase(), offre: "" });
       }}
     >
-      <label htmlFor="code">Un code sur votre carte ?</label>
+      <label htmlFor="code">Un code sur votre carte&nbsp;?</label>
       <input id="code" className="saisie" value={saisie} onChange={(e) => setSaisie(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} aria-describedby="code-erreur" />
       <button className="bouton clair petit" disabled={!saisie.trim()}>
         Ajouter

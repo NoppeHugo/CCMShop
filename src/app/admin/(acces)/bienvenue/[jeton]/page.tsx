@@ -12,7 +12,7 @@ export default async function PageBienvenue({ params }: PageProps<"/admin/bienve
     return (
       <>
         <h1>Ce lien ne marche plus</h1>
-        <p>Il a déjà servi, ou il est trop vieux. Rien de grave : demandez-en un nouveau.</p>
+        <p>Il a déjà servi, ou il est trop vieux. Rien de grave&nbsp;: demandez-en un nouveau.</p>
         <Link href="/admin/oubli" className="bouton">
           Recevoir un nouveau lien
         </Link>

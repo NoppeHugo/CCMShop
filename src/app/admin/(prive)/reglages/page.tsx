@@ -30,7 +30,7 @@ export default async function Reglages() {
       href: "boutique",
       icone: "porte",
       titre: "Ouverture et vacances",
-      etat: !r.boutique.ouverte ? "Fermée : on ne peut pas commander" : r.boutique.vacances ? "En vacances" : `Ouverte, postée en ${pluriel(r.boutique.delaiJours, "jour")}`,
+      etat: !r.boutique.ouverte ? "Fermée\u00a0: on ne peut pas commander" : r.boutique.vacances ? "En vacances" : `Ouverte, postée en ${pluriel(r.boutique.delaiJours, "jour")}`,
       souci: !r.boutique.ouverte,
     },
     { href: "livraison", icone: "camion", titre: "Livraison", etat: belgique ? `${enumerer(pays.map((z) => NOMS_PAYS[z.pays]!))}. ${prix(belgique.domicileCents)} en Belgique` : pays.length ? enumerer(pays.map((z) => NOMS_PAYS[z.pays]!)) : "Retrait à l'atelier seulement" },
@@ -39,7 +39,7 @@ export default async function Reglages() {
     { href: "histoire", icone: "crayon", titre: "Votre histoire", etat: r.histoire.photo ? r.histoire.titre : "Il manque une photo de vous" },
     { href: "entreprise", icone: "maison", titre: "Vos coordonnées", etat: manque.length ? `Il manque ${enumerer(manque)}` : `${e.rue}, ${e.ville}`, souci: manque.length > 0 },
     { href: "acces", icone: "cle", titre: "Qui a accès", etat: enumerer(listerComptes().map((c) => c.nom)) },
-    { href: "branchements", icone: "reglage", titre: "Branchements", etat: bloques ? `${pluriel(bloques, "mail bloqué", "mails bloqués")}` : aBrancher.length ? `À brancher : ${enumerer(aBrancher)}` : "Tout est branché", souci: bloques > 0 },
+    { href: "branchements", icone: "reglage", titre: "Branchements", etat: bloques ? `${pluriel(bloques, "mail bloqué", "mails bloqués")}` : aBrancher.length ? `À brancher\u00a0: ${enumerer(aBrancher)}` : "Tout est branché", souci: bloques > 0 },
     { href: "exemples", icone: "bocal", titre: "Exemples et copies de sécurité", etat: exemplesPresents() ? "Des exemples sont encore dans la boutique" : "Une copie est faite chaque nuit" },
   ];
   return (

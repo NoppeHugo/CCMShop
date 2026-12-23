@@ -140,7 +140,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   };
   const faireEtDire = (r: { edition: Edition; enlevees: number } | null, refus = "") => {
     faire(r?.edition ?? null, refus);
-    if (r && r.enlevees > 0) annoncer(`Ça ne tenait plus : on a retiré ${pluriel(r.enlevees, "perle")}. « Annuler » les remet.`);
+    if (r && r.enlevees > 0) annoncer(`Ça ne tenait plus\u00a0: on a retiré ${pluriel(r.enlevees, "perle")}. «\u00a0Annuler\u00a0» les remet.`);
   };
 
   const prendre = (id: number) => {
@@ -253,7 +253,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
             <div className={s.depart}>
               <button type="button" className="bouton petit" onClick={() => faire(surprise(e, ctx))}>
                 <Icone nom="des" />
-                Surprise !
+                Surprise&nbsp;!
               </button>
               {modeles.length > 0 && (
                 <button type="button" className="bouton petit clair" onClick={() => ouvrir("idees")}>

@@ -14,12 +14,12 @@ export function PenseBete() {
     <form action={envoyer} className={`etiquette ${s.formulaire}`} noValidate>
       {etat?.ok && (
         <p className="avis" role="status">
-          {etat.message} Une autre date ?
+          {etat.message} Une autre date&nbsp;?
         </p>
       )}
       <div className="rangee deux">
-        <Champ nom="pourQui" libelle="Pour qui ?" placeholder="Mamie" required erreur={champs.pourQui} defaultValue={etat?.saisie?.pourQui} />
-        <Champ nom="occasion" libelle="Quelle occasion ?" placeholder="L'anniversaire" list={`${id}-occasions`} required erreur={champs.occasion} defaultValue={etat?.saisie?.occasion} />
+        <Champ nom="pourQui" libelle="Pour qui&nbsp;?" placeholder="Mamie" required erreur={champs.pourQui} defaultValue={etat?.saisie?.pourQui} />
+        <Champ nom="occasion" libelle="Quelle occasion&nbsp;?" placeholder="L'anniversaire" list={`${id}-occasions`} required erreur={champs.occasion} defaultValue={etat?.saisie?.occasion} />
         <datalist id={`${id}-occasions`}>
           {["L'anniversaire", "La fête", "La fête des mères", "La Saint-Valentin", "L'anniversaire de mariage"].map((o) => (
             <option key={o} value={o} />
@@ -27,7 +27,7 @@ export function PenseBete() {
         </datalist>
       </div>
       <fieldset className={s.date}>
-        <legend className="legende">Quel jour ?</legend>
+        <legend className="legende">Quel jour&nbsp;?</legend>
         <select name="jour" className="saisie" aria-label="Jour" defaultValue={etat?.saisie?.jour ?? "1"} key={`j${etat?.saisie?.jour}`}>
           {Array.from({ length: 31 }, (_, i) => (
             <option key={i}>{i + 1}</option>

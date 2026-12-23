@@ -340,6 +340,21 @@ button.g-rang:hover {
   flex: 0 0 auto;
 }
 
+.g-barre .g-question {
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.g-barre .g-question p {
+  text-align: center;
+}
+
+.g-barre .g-question .bouton {
+  flex: 0 1 auto;
+}
+
 body:has(.g-barre) .g-onglets {
   display: none;
 }

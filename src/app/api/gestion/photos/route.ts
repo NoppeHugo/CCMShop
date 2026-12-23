@@ -11,7 +11,7 @@ export const POST = reserve(async (req) => {
     return reponseJson(await enregistrerPhoto(contenu));
   } catch (e) {
     if (e instanceof PhotoIllisible) return reponseJson({ erreur: e.message }, 422);
-    console.error("Photo :", e);
+    console.error("Photo\u00a0:", e);
     return reponseJson({ erreur: "La photo n'a pas pu être enregistrée. Réessayez." }, 500);
   }
 });

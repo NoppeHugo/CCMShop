@@ -7,7 +7,7 @@ import { bijouParId } from "@/metier/catalogue";
 import { gerer, refus, Souci, verifier } from "./commun";
 
 const numero = z.number().int().positive();
-const PHOTO_D_ABORD = "Ajoutez une photo d'abord : sans elle, personne ne l'achètera.";
+const PHOTO_D_ABORD = "Ajoutez une photo d'abord\u00a0: sans elle, personne ne l'achètera.";
 
 function bijou(id: number) {
   const b = bijouParId(numero.parse(id));

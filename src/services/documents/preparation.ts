@@ -92,7 +92,7 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
     y += mm(7);
     point(`${d.fil}, à couper à ${d.longueurCm + 8} cm (${d.longueurCm} cm fini)`);
     point(d.fermoir);
-    if (d.pendentif) point(`Pendentif : ${d.pendentif}`);
+    if (d.pendentif) point(`Pendentif\u00a0: ${d.pendentif}`);
     for (const p of d.aPreparer) point(`${p.nombre} × ${p.nom}`);
 
     y = Math.max(y + mm(3), haut + mm(82));

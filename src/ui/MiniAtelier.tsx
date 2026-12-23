@@ -39,7 +39,7 @@ export function MiniAtelier({ perles, depart }: { perles: Fourniture[]; depart: 
 
   return (
     <div className={s.atelier}>
-      <svg viewBox="0 0 700 132" className={s.fil} role="img" aria-label={`Votre fil : ${enfilees.map((p) => p.nom).join(", ") || "vide"}`}>
+      <svg viewBox="0 0 700 132" className={s.fil} role="img" aria-label={`Votre fil\u00a0: ${enfilees.map((p) => p.nom).join(", ") || "vide"}`}>
         <defs dangerouslySetInnerHTML={{ __html: definitions }} />
         <path d={`M-40 ${hauteur(-40)}Q350 ${hauteur(350) * 2 - hauteur(-40)} 740 ${hauteur(740)}`} fill="none" stroke={P.mirabelle} strokeWidth="4" />
         {posees.map(({ p, x }, i) => (

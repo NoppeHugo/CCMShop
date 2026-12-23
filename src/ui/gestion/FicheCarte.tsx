@@ -46,17 +46,17 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
       </div>
       <div className="g-pile">
         <section className="g-bloc">
-          <Options libelle="Où la donnerez-vous ?" options={USAGES} valeur={v.support} changer={(x) => poser("support", x)} />
-          <Options libelle="Qu'est-ce qu'elle offre ?" options={GENRES} valeur={v.genre} changer={(x) => poser("genre", x)} />
+          <Options libelle="Où la donnerez-vous&nbsp;?" options={USAGES} valeur={v.support} changer={(x) => poser("support", x)} />
+          <Options libelle="Qu'est-ce qu'elle offre&nbsp;?" options={GENRES} valeur={v.genre} changer={(x) => poser("genre", x)} />
           {v.genre === "pourcentage" && (
             <div className={s.combien}>
-              <Options libelle="Combien ?" options={[10, 15, 20, 25].map((n) => ({ cle: n, nom: `${n} %` }))} valeur={v.pourcent} changer={(x) => poser("pourcent", x)} erreur={champs.pourcent} />
+              <Options libelle="Combien&nbsp;?" options={[10, 15, 20, 25].map((n) => ({ cle: n, nom: `${n} %` }))} valeur={v.pourcent} changer={(x) => poser("pourcent", x)} erreur={champs.pourcent} />
               <Compteur valeur={v.pourcent} changer={(n) => poser("pourcent", n)} libelle="Pourcentage offert" unite="%" max={100} />
             </div>
           )}
           {v.genre === "montant" && (
             <div className={s.court}>
-              <Texte libelle="Combien ?" valeur={v.montant} changer={(x) => poser("montant", x)} erreur={champs.montant} unite="€" inputMode="decimal" placeholder="5" autoComplete="off" />
+              <Texte libelle="Combien&nbsp;?" valeur={v.montant} changer={(x) => poser("montant", x)} erreur={champs.montant} unite="€" inputMode="decimal" placeholder="5" autoComplete="off" />
             </div>
           )}
         </section>
@@ -68,7 +68,7 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
               valeur={v.code}
               changer={(x) => poser("code", x)}
               erreur={champs.code}
-              aide={distribuee ? "Des cartes portent déjà ce code : gardez-le." : "Pour ceux qui ne scannent pas."}
+              aide={distribuee ? "Des cartes portent déjà ce code\u00a0: gardez-le." : "Pour ceux qui ne scannent pas."}
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}
@@ -77,8 +77,8 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
             />
             <Texte libelle="Jusqu'au" facultatif type="date" valeur={v.fin} changer={(x) => poser("fin", x)} erreur={champs.fin} />
           </div>
-          <Texte libelle="Un petit mot, en haut" facultatif valeur={v.titre} changer={(x) => poser("titre", x)} erreur={champs.titre} maxLength={40} placeholder="Merci de votre visite !" autoCapitalize="sentences" autoComplete="off" />
-          <Texte libelle="Le texte" facultatif long valeur={v.message} changer={(x) => poser("message", x)} erreur={champs.message} maxLength={110} placeholder="Scannez, choisissez : c'est déjà déduit." autoCapitalize="sentences" />
+          <Texte libelle="Un petit mot, en haut" facultatif valeur={v.titre} changer={(x) => poser("titre", x)} erreur={champs.titre} maxLength={40} placeholder="Merci de votre visite&nbsp;!" autoCapitalize="sentences" autoComplete="off" />
+          <Texte libelle="Le texte" facultatif long valeur={v.message} changer={(x) => poser("message", x)} erreur={champs.message} maxLength={110} placeholder="Scannez, choisissez&nbsp;: c'est déjà déduit." autoCapitalize="sentences" />
         </section>
 
         <details className="g-plus">

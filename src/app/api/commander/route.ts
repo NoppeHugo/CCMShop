@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   try {
     return reponseJson({ jeton: c.jeton, url: await ouvrirPaiement(c) });
   } catch (e) {
-    console.error("Ouverture du paiement :", e);
+    console.error("Ouverture du paiement\u00a0:", e);
     // Les pièces reviennent tout de suite en vitrine : la personne peut réessayer sans attendre.
     annulerEnAttente(c.id);
     return reponseJson({ erreur: "La page de paiement ne s'ouvre pas. Rien n'a été débité. Réessayez dans un instant." }, 502);

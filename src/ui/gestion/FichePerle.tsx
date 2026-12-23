@@ -140,7 +140,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
       <div className="g-pile">
         {faites.length > 0 && (
           <div className={s.enfilees} role="status">
-            <strong>{pluriel(faites.length, "pièce encodée", "pièces encodées")}. À la suivante !</strong>
+            <strong>{pluriel(faites.length, "pièce encodée", "pièces encodées")}. À la suivante&nbsp;!</strong>
             <ul aria-hidden="true">
               {faites.slice(-14).map((f) => (
                 <li key={f.cle}>
@@ -152,7 +152,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
         )}
         {repris && initial === repris && (
           <p className="avis soleil">
-            Vous aviez commencé quelque chose : le revoici.{" "}
+            Vous aviez commencé quelque chose&nbsp;: le revoici.{" "}
             <button
               type="button"
               className="lien-simple"
@@ -217,12 +217,12 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
         )}
 
         <section className="g-bloc">
-          <Texte libelle="Son nom" valeur={v.nom} changer={(x) => poser("nom", x)} erreur={champs.nom} maxLength={60} placeholder={propose} autoComplete="off" autoCapitalize="sentences" aide={v.nom ? undefined : `Sans rien écrire, ce sera « ${propose} ».`} />
+          <Texte libelle="Son nom" valeur={v.nom} changer={(x) => poser("nom", x)} erreur={champs.nom} maxLength={60} placeholder={propose} autoComplete="off" autoCapitalize="sentences" aide={v.nom ? undefined : `Sans rien écrire, ce sera «\u00a0${propose}\u00a0».`} />
           <div className={s.duo}>
             <Texte libelle={auMetre ? "Prix du mètre" : "Prix de la pièce"} valeur={v.prix} changer={(x) => poser("prix", x)} erreur={champs.prix} unite="€" inputMode="decimal" placeholder={auMetre ? "2,20" : "0,80"} autoComplete="off" />
             <div className={s.stock}>
-              <strong>{auMetre ? "Combien de mètres ?" : "Combien en avez-vous ?"}</strong>
-              <Compteur valeur={auMetre ? v.stock / 100 : v.stock} decimales={auMetre} unite={auMetre ? "m" : undefined} max={auMetre ? 9999 : 99_999} changer={(n) => poser("stock", auMetre ? Math.round(n * 100) : n)} libelle="Combien en avez-vous ?" />
+              <strong>{auMetre ? "Combien de mètres\u00a0?" : "Combien en avez-vous\u00a0?"}</strong>
+              <Compteur valeur={auMetre ? v.stock / 100 : v.stock} decimales={auMetre} unite={auMetre ? "m" : undefined} max={auMetre ? 9999 : 99_999} changer={(n) => poser("stock", auMetre ? Math.round(n * 100) : n)} libelle="Combien en avez-vous&nbsp;?" />
             </div>
           </div>
         </section>
@@ -307,7 +307,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
             <div className={s.alerte}>
               <span>
                 <strong>Me prévenir quand il en reste</strong>
-                <span className="discret">Zéro : seulement quand il n&apos;y en a plus.</span>
+                <span className="discret">Zéro&nbsp;: seulement quand il n&apos;y en a plus.</span>
               </span>
               <Compteur valeur={auMetre ? v.seuilAlerte / 100 : v.seuilAlerte} decimales={auMetre} unite={auMetre ? "m" : undefined} changer={(n) => poser("seuilAlerte", auMetre ? Math.round(n * 100) : n)} libelle="Me prévenir quand il en reste" />
             </div>

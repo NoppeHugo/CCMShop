@@ -41,7 +41,7 @@ export function Papier({ href, nom, icone = "imprimante", className = "bouton pe
   return (
     <a href={href} target="_blank" rel="noopener" className={className} aria-busy={enCours} onClick={ouvrir}>
       <Icone nom={icone} taille={22} />
-      {pret ? "Il est prêt : ouvrir" : children}
+      {pret ? "Il est prêt\u00a0: ouvrir" : children}
     </a>
   );
 }

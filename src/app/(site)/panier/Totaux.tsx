@@ -30,7 +30,7 @@ export function Totaux({ panier: { total, code }, livraison, occupe }: { panier:
         <dt>Total</dt>
         <dd className="prix">{prix(total.totalCents)}</dd>
       </div>
-      {total.tvaCents > 0 && <p className="discret">TVA comprise : {prixExact(total.tvaCents)}</p>}
+      {total.tvaCents > 0 && <p className="discret">TVA comprise&nbsp;: {prixExact(total.tvaCents)}</p>}
     </dl>
   );
 }

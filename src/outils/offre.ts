@@ -21,4 +21,4 @@ export function decrireConditions(c: { unParClient: boolean; finLe: Date | strin
   return phrase ? `${phrase[0]!.toUpperCase()}${phrase.slice(1)}.` : "";
 }
 
-export const MESSAGE_CARTE = "Scannez, choisissez : c'est déjà déduit.";
+export const MESSAGE_CARTE = "Scannez, choisissez\u00a0: c'est déjà déduit.";

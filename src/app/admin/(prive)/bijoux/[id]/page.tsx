@@ -49,12 +49,12 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
           Partir de lui pour un autre
         </Bouton>
         {b.statut === "en_ligne" && (
-          <Bouton action={changerStatut.bind(null, b.id, "brouillon")} className="bouton petit clair" icone="oeil" question="Le retirer de la vente ? Sa fiche reste ici.">
+          <Bouton action={changerStatut.bind(null, b.id, "brouillon")} className="bouton petit clair" icone="oeil" question="Le retirer de la vente&nbsp;? Sa fiche reste ici.">
             Le retirer de la vente
           </Bouton>
         )}
         {b.statut !== "archive" && b.publieLe && (
-          <Bouton action={changerStatut.bind(null, b.id, "archive")} className="bouton petit clair" icone="colis" question="Le ranger ? Il quitte la boutique et cette liste, mais vous le retrouverez dans « Rangés ».">
+          <Bouton action={changerStatut.bind(null, b.id, "archive")} className="bouton petit clair" icone="colis" question="Le ranger&nbsp;? Il quitte la boutique et cette liste, mais vous le retrouverez dans «&nbsp;Rangés&nbsp;».">
             Le ranger
           </Bouton>
         )}
@@ -64,7 +64,7 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
           </Bouton>
         )}
         {(b.statut === "archive" || !b.publieLe) && (
-          <Bouton action={effacerBijou.bind(null, b.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon ? On ne pourra pas revenir en arrière." oui="Oui, effacer">
+          <Bouton action={effacerBijou.bind(null, b.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon&nbsp;? On ne pourra pas revenir en arrière." oui="Oui, effacer">
             L&apos;effacer
           </Bouton>
         )}

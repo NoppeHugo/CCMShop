@@ -58,7 +58,7 @@ export default function Accueil() {
         <span className={s.reflet} aria-hidden="true" />
         <Vrac perles={bocaux.length > 0 ? bocaux : SUITE} />
         <p className={`main ${s.annotation}`} aria-hidden="true">
-          poussez-les !
+          poussez-les&nbsp;!
           <svg viewBox="0 0 62 58" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M50 3C58 24 41 40 12 47M25 34 10 47.500 28 55" />
           </svg>
@@ -137,7 +137,7 @@ export default function Accueil() {
         <Passage x={-3} />
         <div className={`contenu ${s.offrirDedans}`}>
           <div>
-            <h2>C'est pour offrir ?</h2>
+            <h2>C'est pour offrir&nbsp;?</h2>
             <ul className={s.promesses}>
               {r.cadeau.actif && (
                 <li>
@@ -172,7 +172,7 @@ export default function Accueil() {
           </div>
           <div className={s.carte} aria-hidden="true">
             <p className="main">
-              Joyeux anniversaire Mamie !<br />
+              Joyeux anniversaire Mamie&nbsp;!<br />
               On l'a choisi tous les trois.
               <br />
               Gros bisous

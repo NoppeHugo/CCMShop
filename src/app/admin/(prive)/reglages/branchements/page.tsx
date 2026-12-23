@@ -45,9 +45,9 @@ export default async function Branchements() {
         <Branche titre="Paiements" etat={stripeBranche() ? (stripeEnTest() ? "essai" : "oui") : modeDemonstration() ? "essai" : "non"}>
           {stripeBranche() ? (
             <>
-              <p>{stripeEnTest() ? "Stripe est en mode test : aucun argent ne bouge. Remplacez la clé sk_test_ par la clé sk_live_ pour ouvrir." : "Stripe encaisse pour de vrai."}</p>
+              <p>{stripeEnTest() ? "Stripe est en mode test\u00a0: aucun argent ne bouge. Remplacez la clé sk_test_ par la clé sk_live_ pour ouvrir." : "Stripe encaisse pour de vrai."}</p>
               <p className="discret">
-                {avis ? `Stripe a donné des nouvelles ${ilYa(avis)}.` : "Stripe n'a encore jamais prévenu la boutique d'un paiement."} Son adresse d&apos;avis : <code>{lienAbsolu("/api/stripe")}</code>
+                {avis ? `Stripe a donné des nouvelles ${ilYa(avis)}.` : "Stripe n'a encore jamais prévenu la boutique d'un paiement."} Son adresse d&apos;avis&nbsp;: <code>{lienAbsolu("/api/stripe")}</code>
               </p>
             </>
           ) : (
@@ -112,7 +112,7 @@ export default async function Branchements() {
                 Les étiquettes s&apos;impriment depuis chaque commande. Les transporteurs se choisissent dans <Link href="/admin/reglages/livraison">Livraison</Link>.
               </p>
               <p className="discret">
-                Adresse à donner à Sendcloud pour le suivi : <code>{lienAbsolu("/api/sendcloud")}</code>
+                Adresse à donner à Sendcloud pour le suivi&nbsp;: <code>{lienAbsolu("/api/sendcloud")}</code>
               </p>
               <Bouton action={essayerSendcloud} className="bouton petit clair" icone="camion">
                 Vérifier que Sendcloud répond

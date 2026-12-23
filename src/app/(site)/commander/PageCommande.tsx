@@ -373,7 +373,7 @@ function ChoixRelais({ pays, codePostal, ville, choisi, choisir, erreur }: { pay
     };
   }, [cle]);
 
-  if (!complet) return <p className="avis soleil">Tapez votre code postal : les points relais les plus proches s&apos;affichent ici.</p>;
+  if (!complet) return <p className="avis soleil">Tapez votre code postal&nbsp;: les points relais les plus proches s&apos;affichent ici.</p>;
   if (lu?.cle !== cle) return <p className="discret">On cherche les points relais autour de chez vous…</p>;
   return (
     <div className={s.relais} role="radiogroup" aria-label="Point relais" aria-invalid={Boolean(erreur) || undefined} tabIndex={erreur ? -1 : undefined}>

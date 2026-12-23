@@ -31,7 +31,7 @@ export default async function PagePiece({ params }: PageProps<"/admin/perles/[id
           <Icone nom="copie" taille={22} />
           La même, dans une autre couleur
         </Link>
-        <Bouton action={effacerPerle.bind(null, f.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon ? On ne pourra pas revenir en arrière." oui="Oui, effacer">
+        <Bouton action={effacerPerle.bind(null, f.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon&nbsp;? On ne pourra pas revenir en arrière." oui="Oui, effacer">
           L&apos;effacer
         </Bouton>
       </div>

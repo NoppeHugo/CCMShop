@@ -14,7 +14,7 @@ export type Abonne = typeof t.abonnes.$inferSelect;
 export const schemaAbonne = z.object({
   email: champEmail,
   prenom: z.string().trim().max(60).default(""),
-  origine: z.enum(["site", "commande", "carte"]).default("site"),
+  origine: z.enum(["site", "commande", "carte", "marche"]).default("site"),
 });
 
 /** Inscrit, ou réinscrit quelqu'un qui était parti. */
@@ -49,6 +49,12 @@ export function jetonDeRefus(adresse: string) {
 export const refuserTout = (jeton: string) =>
   bd().update(t.abonnes).set({ desinscritLe: new Date(), origine: "refus" }).where(eq(t.abonnes.jeton, jeton)).returning().get();
 
+export const abonneParId = (id: number) => bd().select().from(t.abonnes).where(eq(t.abonnes.id, id)).get();
+
+/** Garde une trace d'un mail à tous. Rend faux si ce mail est déjà parti. */
+export const noterNouvelle = (v: Pick<typeof t.nouvelles.$inferInsert, "cle" | "sujet" | "texte" | "destinataires">) => bd().insert(t.nouvelles).values(v).onConflictDoNothing().run().changes > 0;
+export const nouvellesEnvoyees = () => bd().select().from(t.nouvelles).orderBy(desc(t.nouvelles.id)).limit(60).all();
+
 /* ---------- Pense-bête cadeau ---------- */
 
 export type Rappel = typeof t.rappels.$inferSelect;
@@ -58,8 +64,8 @@ export const AVANCE_JOURS = 14;
 export const schemaRappel = z
   .object({
     email: champEmail,
-    pourQui: z.string().trim().min(1, "Pour qui ?").max(60),
-    occasion: z.string().trim().min(1, "Quelle occasion ?").max(60),
+    pourQui: z.string().trim().min(1, "Pour qui\u00a0?").max(60),
+    occasion: z.string().trim().min(1, "Quelle occasion\u00a0?").max(60),
     jour: z.coerce.number().int().min(1).max(31),
     mois: z.coerce.number().int().min(1).max(12),
   })

@@ -65,13 +65,13 @@ export const inviterQuelquun = async (f: FormData) =>
     mailInvitation(compte, lien);
     return smtpRegle()
       ? { ok: true, message: `Un mail est parti vers ${compte.email}.` }
-      : { ok: true, message: "L'accès est créé. Les mails ne sont pas branchés : envoyez-lui le lien vous-même.", lien };
+      : { ok: true, message: "L'accès est créé. Les mails ne sont pas branchés\u00a0: envoyez-lui le lien vous-même.", lien };
   });
 
 export const retirerAcces = async (id: number) =>
   gerer((u) => {
     if (u.id === id) return refus("C'est votre propre accès. Demandez à quelqu'un d'autre de le retirer.");
-    return retirerCompte(z.number().int().parse(id)) ? { ok: true, message: "Cet accès est retiré." } : refus("C'est le dernier accès : il faut en garder un.");
+    return retirerCompte(z.number().int().parse(id)) ? { ok: true, message: "Cet accès est retiré." } : refus("C'est le dernier accès\u00a0: il faut en garder un.");
   });
 
 export const deconnecterAppareil = async (sessionId: string) =>

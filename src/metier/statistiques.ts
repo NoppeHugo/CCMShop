@@ -73,6 +73,16 @@ export function ventesParMois(nombre = 12, maintenant = new Date()): Mois[] {
   return [...table.values()];
 }
 
+/** Une année en trois chiffres : ce qui est entré, la TVA dedans, et combien de ventes. */
+export function bilanAnnee(annee: number) {
+  const ventes = ventesDepuis(`${annee}-01-01`).filter((v) => v.jour.startsWith(`${annee}-`) && v.netCents > 0);
+  return {
+    totalCents: ventes.reduce((s, v) => s + v.netCents, 0),
+    tvaCents: ventes.reduce((s, v) => s + tvaComprise(v.netCents, v.tauxTva), 0),
+    nombre: ventes.length,
+  };
+}
+
 /** Le total du jour, pour l'écran d'accueil et la caisse du marché. */
 export function ventesDuJour(maintenant = new Date()) {
   const jour = jourCivil(maintenant);

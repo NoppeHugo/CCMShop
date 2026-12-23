@@ -17,7 +17,7 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
         <p>
           Votre rétractation pour la commande n° {etat.numero} est reçue ce {etat.quand}. L&apos;accusé de réception est parti vers <strong>{etat.email}</strong>.
         </p>
-        <p>Renvoyez les bijoux dans les 14 jours, bien protégés, à : {retour}. Sylvie vous rembourse dès qu&apos;ils sont là, livraison de départ comprise.</p>
+        <p>Renvoyez les bijoux dans les 14 jours, bien protégés, à&nbsp;: {retour}. Sylvie vous rembourse dès qu&apos;ils sont là, livraison de départ comprise.</p>
       </div>
     );
 
@@ -38,7 +38,7 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
             </label>
           ))}
         </fieldset>
-        <Champ nom="motif" libelle="Pourquoi ? Ça aide Sylvie" long />
+        <Champ nom="motif" libelle="Pourquoi&nbsp;? Ça aide Sylvie" long />
         <p className="discret">
           Au nom de {etat.nom}, {etat.email}.
         </p>

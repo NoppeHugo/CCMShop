@@ -31,7 +31,7 @@ export const oublierCetAppareil = async (adresse: string) =>
 export const essayerNotification = async () =>
   gerer(async (u) => {
     const { envoyees, perdues } = await notifier(
-      { titre: "Ça marche !", corps: `Bonjour ${u.nom}. C'est comme ça que vous saurez qu'une commande est arrivée.`, lien: "/admin", etiquette: "essai", pastille: nombreAPreparer() },
+      { titre: "Ça marche\u00a0!", corps: `Bonjour ${u.nom}. C'est comme ça que vous saurez qu'une commande est arrivée.`, lien: "/admin", etiquette: "essai", pastille: nombreAPreparer() },
       { utilisateurId: u.id },
     );
     if (envoyees > 0) return { ok: true, message: "La notification est partie. Elle arrive dans quelques secondes." };
@@ -63,7 +63,7 @@ export const essayerSendcloud = async () =>
     try {
       const options = await optionsEnvoi("BE");
       return options.length > 0
-        ? { ok: true, message: `Sendcloud répond : ${pluriel(options.length, "façon")} d'envoyer un petit colis en Belgique.` }
+        ? { ok: true, message: `Sendcloud répond\u00a0: ${pluriel(options.length, "façon")} d'envoyer un petit colis en Belgique.` }
         : refus("Sendcloud répond, mais ne propose aucun transporteur. Activez-en un dans votre compte Sendcloud.");
     } catch (e) {
       if (e instanceof EnvoiRefuse) return refus(e.message);

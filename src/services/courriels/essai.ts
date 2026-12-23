@@ -10,7 +10,7 @@ export async function essayerMail(adresse: string): Promise<string | null> {
     sujet: "La boutique sait écrire",
     titre: "La boutique sait écrire",
     apercu: "Un mail d'essai, envoyé depuis les réglages.",
-    blocs: [{ p: "Si vous lisez ceci, les mails de la boutique fonctionnent. Regardez aussi où il est arrivé : s'il est dans les indésirables, prévenez Hugo, il y a encore un réglage à faire." }],
+    blocs: [{ p: "Si vous lisez ceci, les mails de la boutique fonctionnent. Regardez aussi où il est arrivé\u00a0: s'il est dans les indésirables, prévenez Hugo, il y a encore un réglage à faire." }],
     pied: { lignes: ["Envoyé depuis les réglages de votre boutique."] },
   });
   try {
@@ -20,7 +20,7 @@ export async function essayerMail(adresse: string): Promise<string | null> {
     const { code, response } = e as { code?: string; response?: string };
     if (code === "EAUTH") return "Le serveur refuse le nom d'utilisateur ou le mot de passe.";
     if (code === "ETIMEDOUT" || code === "ECONNECTION" || code === "ESOCKET" || code === "EDNS") return "Le serveur de mail ne répond pas. Vérifiez son nom et le port.";
-    return `Le serveur a répondu : ${response ?? (e instanceof Error ? e.message : "erreur inconnue")}`;
+    return `Le serveur a répondu\u00a0: ${response ?? (e instanceof Error ? e.message : "erreur inconnue")}`;
   } finally {
     transport.close();
   }

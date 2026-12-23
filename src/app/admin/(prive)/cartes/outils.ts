@@ -25,11 +25,11 @@ export function departCarte(modele: Modele | null, aujourdhui = jourCivil()): Sa
       code: codeLibre(noel ? "NOEL20" : "MARCHE20"),
       pourcent: 20,
       fin: finDeMois(aujourdhui, 2),
-      titre: "Merci de votre visite !",
+      titre: "Merci de votre visite\u00a0!",
     };
   }
   if (modele === "colis")
-    return { ...commun, support: "colis", nom: "La carte dans les colis", code: codeLibre("MERCI15"), pourcent: 15, titre: "Il vous plaît ?", message: "Pour le prochain, ou pour en offrir un : scannez, c'est déjà déduit." };
+    return { ...commun, support: "colis", nom: "La carte dans les colis", code: codeLibre("MERCI15"), pourcent: 15, titre: "Il vous plaît\u00a0?", message: "Pour le prochain, ou pour en offrir un\u00a0: scannez, c'est déjà déduit." };
   return { ...commun, support: "autre", nom: "", code: codeLibre("SYLVIE10"), pourcent: 10 };
 }
 

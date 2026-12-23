@@ -27,11 +27,11 @@ export default async function ReglerAttentions() {
           </Bascule>
         </section>
         <section className="g-bloc">
-          <Bascule nom="merciActif" mot="Remercier après la livraison" aide="Un petit mail part tout seul : « Il vous va bien ? »" defaut={m.merciActif}>
+          <Bascule nom="merciActif" mot="Remercier après la livraison" aide="Un petit mail part tout seul&nbsp;: «&nbsp;Il vous va bien&nbsp;?&nbsp;»" defaut={m.merciActif}>
             <div style={{ maxWidth: 260 }}>
-              <Champ nom="merciJours" libelle="Combien de jours après ?" defaut={String(m.merciJours)} unite="jours" inputMode="numeric" />
+              <Champ nom="merciJours" libelle="Combien de jours après&nbsp;?" defaut={String(m.merciJours)} unite="jours" inputMode="numeric" />
             </div>
-            <Menu nom="merciCampagneId" libelle="Avec une réduction ?" defaut={String(m.merciCampagneId ?? "")}>
+            <Menu nom="merciCampagneId" libelle="Avec une réduction&nbsp;?" defaut={String(m.merciCampagneId ?? "")}>
               <option value="">Non, juste le mot</option>
               {cartes.map((c) => (
                 <option key={c.id} value={c.id}>

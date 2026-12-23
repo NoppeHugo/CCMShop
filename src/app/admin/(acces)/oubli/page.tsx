@@ -10,7 +10,7 @@ export default function PageOubli() {
     <>
       <h1>Ça arrive</h1>
       <p>Donnez l&apos;adresse mail de votre accès. Vous recevrez un lien pour choisir un autre mot de passe.</p>
-      {!smtpRegle() && process.env.NODE_ENV === "production" && <p className="avis alerte">Les mails de la boutique ne sont pas branchés : le lien ne partira pas. Demandez-le à Hugo.</p>}
+      {!smtpRegle() && process.env.NODE_ENV === "production" && <p className="avis alerte">Les mails de la boutique ne sont pas branchés&nbsp;: le lien ne partira pas. Demandez-le à Hugo.</p>}
       <Oubli />
       <Link href="/admin/connexion" className="lien-simple">
         Revenir à l&apos;entrée

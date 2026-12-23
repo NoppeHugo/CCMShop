@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { and, asc, count, desc, eq, lt, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, lt, lte } from "drizzle-orm";
 import nodemailer, { type Transporter } from "nodemailer";
 import { bd, t } from "@/db";
 import { listerComptes } from "@/securite/comptes";
@@ -43,7 +43,8 @@ export function mettreEnFile(
     .insert(t.courriels)
     .values(adresses.map((a) => ({ destinataire: a, sujet, html, texte, ...options })))
     .run();
-  void envoyerCourriels();
+  // Juste après le travail en cours : les mails demandés ensemble partent dans le même paquet.
+  queueMicrotask(() => void envoyerCourriels());
 }
 
 const memoire = globalThis as unknown as { __mail?: { transport: Transporter | null; enCours: Promise<number> | null } };
@@ -80,7 +81,7 @@ async function deposer(c: EnAttente) {
   await fs.mkdir(dossier, { recursive: true });
   const nom = `${String(c.id).padStart(5, "0")}-${c.destinataire.replace(/[^a-z0-9@.]/gi, "_")}`;
   await fs.writeFile(path.join(dossier, `${nom}.html`), c.html);
-  await fs.writeFile(path.join(dossier, `${nom}.txt`), `À : ${c.destinataire}\nSujet : ${c.sujet}\n\n${c.texte}`);
+  await fs.writeFile(path.join(dossier, `${nom}.txt`), `À\u00a0: ${c.destinataire}\nSujet\u00a0: ${c.sujet}\n\n${c.texte}`);
 }
 
 async function envoyer(c: EnAttente) {
@@ -108,7 +109,8 @@ async function vider() {
     .select()
     .from(t.courriels)
     .where(and(eq(t.courriels.statut, "a_envoyer"), lte(t.courriels.prochainEssaiLe, new Date())))
-    .orderBy(asc(t.courriels.prochainEssaiLe), asc(t.courriels.id))
+    // Une confirmation de commande passe devant les nouvelles de l'atelier.
+    .orderBy(isNotNull(t.courriels.desinscription), asc(t.courriels.prochainEssaiLe), asc(t.courriels.id))
     .limit(PAR_PASSAGE)
     .all();
   for (const c of file) {

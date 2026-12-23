@@ -11,7 +11,7 @@ export type Bloc =
   | { p: string }
   | { sousTitre: string }
   | { bouton: string; lien: string }
-  | { articles: { nom: string; detail?: string; montant?: string; photo?: string | null }[] }
+  | { articles: { nom: string; detail?: string; montant?: string; photo?: string | null; lien?: string }[] }
   | { totaux: { libelle: string; montant: string; fort?: boolean }[] }
   | { encadre: string; lignes: string[] }
   | { code: string; offre: string; note?: string }
@@ -35,9 +35,10 @@ function enHtml(b: Bloc): string {
     return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 24px"><tr><td style="background:${P.framboise};border:3px solid ${P.mure};border-bottom-width:6px;border-radius:9px"><a href="${e(b.lien)}" style="display:inline-block;padding:13px 24px;font:700 17px/1.2 ${POLICE};color:#ffffff;text-decoration:none">${e(b.bouton)}</a></td></tr></table>`;
   if ("articles" in b)
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${b.articles
+      .map((a) => ({ ...a, relier: (html: string) => (a.lien ? `<a href="${e(a.lien)}" style="color:${P.mure}">${html}</a>` : html) }))
       .map(
         (a) =>
-          `<tr>${a.photo ? `<td width="76" style="padding:8px 14px 8px 0" valign="top"><img src="${e(a.photo)}" width="62" height="62" alt="" style="display:block;width:62px;height:62px;border:2px solid ${P.mure};border-radius:8px;object-fit:cover"></td>` : ""}<td ${a.photo ? "" : 'colspan="2" '}style="padding:9px 12px 9px 0;font:400 16px/1.45 ${POLICE};color:${P.mure}"><strong>${e(a.nom)}</strong>${a.detail ? `<br><span style="font-size:14px;color:#6b4f5c">${enLignes(a.detail)}</span>` : ""}</td><td align="right" valign="top" style="padding:9px 0;font:700 16px/1.45 ${POLICE};color:${P.mure};white-space:nowrap">${e(a.montant ?? "")}</td></tr>`,
+          `<tr>${a.photo ? `<td width="76" style="padding:8px 14px 8px 0" valign="top">${a.relier(`<img src="${e(a.photo)}" width="62" height="62" alt="" style="display:block;width:62px;height:62px;border:2px solid ${P.mure};border-radius:8px;object-fit:cover">`)}</td>` : ""}<td ${a.photo ? "" : 'colspan="2" '}style="padding:9px 12px 9px 0;font:400 16px/1.45 ${POLICE};color:${P.mure}"><strong>${a.relier(e(a.nom))}</strong>${a.detail ? `<br><span style="font-size:14px;color:#6b4f5c">${enLignes(a.detail)}</span>` : ""}</td><td align="right" valign="top" style="padding:9px 0;font:700 16px/1.45 ${POLICE};color:${P.mure};white-space:nowrap">${e(a.montant ?? "")}</td></tr>`,
       )
       .join("")}</table>`;
   if ("totaux" in b)
@@ -60,7 +61,7 @@ function enTexte(b: Bloc): string {
   if ("sousTitre" in b) return `\n${b.sousTitre.toUpperCase()}`;
   if ("bouton" in b) return `${b.bouton} : ${b.lien}`;
   if ("articles" in b)
-    return b.articles.map((a) => `- ${a.nom}${a.montant ? ` : ${a.montant}` : ""}${a.detail ? `\n  ${a.detail.replace(/\n/g, "\n  ")}` : ""}`).join("\n");
+    return b.articles.map((a) => `- ${a.nom}${a.montant ? ` : ${a.montant}` : ""}${a.detail ? `\n  ${a.detail.replace(/\n/g, "\n  ")}` : ""}${a.lien ? `\n  ${a.lien}` : ""}`).join("\n");
   if ("totaux" in b) return b.totaux.map((l) => `${l.libelle} : ${l.montant}`).join("\n");
   if ("encadre" in b) return `${b.encadre}\n${b.lignes.join("\n")}`;
   if ("code" in b) return `${b.offre} avec le code ${b.code}${b.note ? `\n${b.note}` : ""}`;
@@ -95,7 +96,7 @@ ${blocs.map(enHtml).join("\n")}
     titre.toUpperCase(),
     ...blocs.map(enTexte),
     "--",
-    [...pied.lignes, lienAbsolu("/"), ...(pied.desinscription ? [`Ne plus recevoir ces mails : ${pied.desinscription}`] : [])].join("\n"),
+    [...pied.lignes, lienAbsolu("/"), ...(pied.desinscription ? [`Ne plus recevoir ces mails\u00a0: ${pied.desinscription}`] : [])].join("\n"),
   ].join("\n\n");
   return { sujet, html, texte };
 }

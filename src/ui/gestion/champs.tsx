@@ -27,7 +27,7 @@ function Habillage({ id, libelle, aide, erreur, facultatif, children }: Base & {
   );
 }
 
-type Saisie = Base & { valeur: string; changer: (v: string) => void; unite?: string; long?: boolean } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "id">;
+type Saisie = Base & { valeur: string; changer: (v: string) => void; unite?: string; long?: boolean; rows?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "id">;
 
 /** Un champ dont la page tient la valeur. */
 export function Texte({ libelle, aide, erreur, facultatif, valeur, changer, unite, long, ...reste }: Saisie) {

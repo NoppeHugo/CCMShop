@@ -51,7 +51,7 @@ export function Fil({ edition, parId, choisie, choisir }: { edition: Edition; pa
   };
 
   const accroche = pendentif && (
-    <li key="pendentif" className={s.accroche} aria-label={`Pendentif : ${pendentif.nom}`}>
+    <li key="pendentif" className={s.accroche} aria-label={`Pendentif\u00a0: ${pendentif.nom}`}>
       <Dessin f={pendentif} haut={54} />
     </li>
   );
@@ -62,7 +62,7 @@ export function Fil({ edition, parId, choisie, choisir }: { edition: Edition; pa
         <defs dangerouslySetInnerHTML={{ __html: definitions }} />
       </svg>
       {rang.length === 0 && !pendentif ? (
-        <p className={`main ${s.vide}`}>Touchez un bocal !</p>
+        <p className={`main ${s.vide}`}>Touchez un bocal&nbsp;!</p>
       ) : (
         <ol aria-label="Votre collier, perle par perle">
           {rang.map((p, i) => {

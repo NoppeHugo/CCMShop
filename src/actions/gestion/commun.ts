@@ -26,7 +26,7 @@ export async function gerer(travail: (u: Utilisateur) => Retour | Promise<Retour
   } catch (e) {
     unstable_rethrow(e);
     if (e instanceof Souci) return refus(e.message);
-    console.error("Action de gestion :", e);
+    console.error("Action de gestion\u00a0:", e);
     return refus("Quelque chose a coincé. Réessayez. Si ça continue, prévenez Hugo.");
   }
 }

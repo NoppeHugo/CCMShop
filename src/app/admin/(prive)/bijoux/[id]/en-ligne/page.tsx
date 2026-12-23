@@ -18,14 +18,14 @@ export default async function EnLigne({ params }: PageProps<"/admin/bijoux/[id]/
   if (b.statut !== "en_ligne") redirect(`/admin/bijoux/${b.id}`);
   return (
     <div className={`g-page ${s.fete}`}>
-      <h1>{b.nom} est en ligne !</h1>
+      <h1>{b.nom} est en ligne&nbsp;!</h1>
       <figure className={s.polaroid}>
         <img src={cheminPhoto(b.photos[0]!.fichier, 800)} alt="" />
         <figcaption className="main">{prix(b.prixCents)}</figcaption>
       </figure>
       <div className={s.suite}>
         <p>Un bijou qui vient d&apos;arriver se vend mieux quand on en parle. Vos amis Facebook sont les premiers à prévenir.</p>
-        <Partager titre={b.nom} texte={`${b.nom}, ${prix(b.prixCents)}. Il vient d'arriver dans la boutique !`} chemin={`/boutique/${b.slug}`} mot="Le partager" className="bouton" />
+        <Partager titre={b.nom} texte={`${b.nom}, ${prix(b.prixCents)}. Il vient d'arriver dans la boutique\u00a0!`} chemin={`/boutique/${b.slug}`} mot="Le partager" className="bouton" />
         <Link href="/admin/bijoux/nouveau" className="bouton soleil">
           Ajouter un autre bijou
         </Link>

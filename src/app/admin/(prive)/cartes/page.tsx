@@ -24,7 +24,7 @@ export default async function PageCartes() {
   const modeles = MODELES.filter((m) => !encours.has(m.cle));
   return (
     <div className="g-page">
-      <Tete titre="Cartes et codes" sous="Une carte avec un QR code, et une réduction au bout : de quoi donner envie de revenir.">
+      <Tete titre="Cartes et codes" sous="Une carte avec un QR code, et une réduction au bout&nbsp;: de quoi donner envie de revenir.">
         {cartes.length > 0 && (
           <Link href="/admin/cartes/nouvelle" className="bouton petit">
             <Icone nom="plus" taille={22} />

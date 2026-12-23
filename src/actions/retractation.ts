@@ -37,7 +37,7 @@ function preparer(c: CommandeComplete): Choix | string {
       refus: rendues.has(l.id)
         ? "Rétractation déjà reçue."
         : l.genre === "creation" && !creation.retractable
-          ? "Vous l'avez composé vous-même : il est fait rien que pour vous et ne peut pas être rendu."
+          ? "Vous l'avez composé vous-même\u00a0: il est fait rien que pour vous et ne peut pas être rendu."
           : "",
     })),
   };

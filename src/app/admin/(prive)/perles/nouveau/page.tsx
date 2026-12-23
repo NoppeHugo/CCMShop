@@ -16,7 +16,7 @@ export default async function NouvellePiece({ searchParams }: PageProps<"/admin/
   const genre = TYPES.find((t) => t.cle === type)!;
   return (
     <div className="g-page large">
-      <Tete titre={genre.nouveau} retour={{ href: `/admin/perles?type=${type}`, nom: genre.nom }} sous={depuis ? `Partie de « ${depuis.nom} ».` : undefined} />
+      <Tete titre={genre.nouveau} retour={{ href: `/admin/perles?type=${type}`, nom: genre.nom }} sous={depuis ? `Partie de «\u00a0${depuis.nom}\u00a0».` : undefined} />
       <FichePerle key={`${type}${depuis?.id ?? ""}`} id={null} version={`neuf${depuis?.id ?? ""}`} {...departPiece(type, depuis, true)} />
     </div>
   );

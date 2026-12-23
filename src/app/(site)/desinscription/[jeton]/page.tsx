@@ -28,7 +28,7 @@ export default async function Desinscription({ params }: PageProps<"/desinscript
         </>
       ) : (
         <>
-          <h1>Ne plus recevoir nos mails ?</h1>
+          <h1>Ne plus recevoir nos mails&nbsp;?</h1>
           <p>Il ne partira plus rien vers {a.email}, à part ce qui concerne vos commandes.</p>
           <form action={nePlusRecevoir.bind(null, jeton)}>
             <button className="bouton">Ne plus m&apos;écrire</button>

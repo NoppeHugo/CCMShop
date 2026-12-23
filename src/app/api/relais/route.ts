@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     return reponseJson({ relais: await chercherRelais(lu.data.pays, lu.data.codePostal, lu.data.ville) });
   } catch (e) {
     if (!(e instanceof EnvoiRefuse)) throw e;
-    console.error("Points relais :", e.message);
+    console.error("Points relais\u00a0:", e.message);
     return reponseJson({ erreur: "La liste des points relais ne répond pas. Réessayez, ou choisissez la livraison à domicile." }, 502);
   }
 }

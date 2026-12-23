@@ -17,14 +17,14 @@ export default function Conditions() {
 
       <h2>1. Qui vend</h2>
       <p>
-        {e.nom}, {e.gerante}, {adresse}.{e.bce && <> Numéro d&apos;entreprise et de TVA : BE {e.bce}.</>}
-        {e.email && <> Mail : {e.email}.</>}
-        {e.telephone && <> Téléphone : {e.telephone}.</>}
+        {e.nom}, {e.gerante}, {adresse}.{e.bce && <> Numéro d&apos;entreprise et de TVA&nbsp;: BE {e.bce}.</>}
+        {e.email && <> Mail&nbsp;: {e.email}.</>}
+        {e.telephone && <> Téléphone&nbsp;: {e.telephone}.</>}
       </p>
 
       <h2>2. Les bijoux</h2>
       <p>
-        Chaque collier est monté à la main. De petites différences de couleur, de taille ou de place d&apos;une perle à l&apos;autre sont normales, et les photos ou la 3D ne rendent pas toujours la couleur exacte. Les perles sont petites : ces bijoux ne sont pas des jouets et ne conviennent pas aux enfants de moins de trois ans.
+        Chaque collier est monté à la main. De petites différences de couleur, de taille ou de place d&apos;une perle à l&apos;autre sont normales, et les photos ou la 3D ne rendent pas toujours la couleur exacte. Les perles sont petites&nbsp;: ces bijoux ne sont pas des jouets et ne conviennent pas aux enfants de moins de trois ans.
       </p>
 
       <h2>3. Les prix</h2>
@@ -34,7 +34,7 @@ export default function Conditions() {
 
       <h2>4. La commande</h2>
       <p>
-        Vous choisissez vos articles, vous vérifiez votre panier, vous remplissez vos coordonnées puis vous touchez « Commander et payer ». Ce bouton vous engage à payer. La vente est conclue quand le paiement est accepté, et vous recevez aussitôt une confirmation et une facture par mail. Si une pièce manque malgré tout, on vous prévient et on vous rembourse sans attendre.
+        Vous choisissez vos articles, vous vérifiez votre panier, vous remplissez vos coordonnées puis vous touchez «&nbsp;Commander et payer&nbsp;». Ce bouton vous engage à payer. La vente est conclue quand le paiement est accepté, et vous recevez aussitôt une confirmation et une facture par mail. Si une pièce manque malgré tout, on vous prévient et on vous rembourse sans attendre.
       </p>
 
       <h2>5. Le paiement</h2>
@@ -42,9 +42,9 @@ export default function Conditions() {
 
       <h2>6. La livraison</h2>
       <p>
-        {pays && <>Nous livrons dans ces pays : {pays}. </>}
+        {pays && <>Nous livrons dans ces pays&nbsp;: {pays}. </>}
         {r.livraison.retrait && <>Vous pouvez aussi venir chercher votre commande à l&apos;atelier. </>}
-        Une commande est postée sous {pluriel(Math.max(1, r.boutique.delaiJours), "jour ouvrable", "jours ouvrables")} environ, et au plus tard trente jours après l&apos;achat. Le risque de perte ou de casse passe chez vous quand vous recevez le colis, pas avant. Si le colis n&apos;arrive pas ou arrive abîmé, écrivez-nous : c&apos;est à nous de régler le problème.
+        Une commande est postée sous {pluriel(Math.max(1, r.boutique.delaiJours), "jour ouvrable", "jours ouvrables")} environ, et au plus tard trente jours après l&apos;achat. Le risque de perte ou de casse passe chez vous quand vous recevez le colis, pas avant. Si le colis n&apos;arrive pas ou arrive abîmé, écrivez-nous&nbsp;: c&apos;est à nous de régler le problème.
       </p>
 
       <h2>7. Changer d&apos;avis</h2>
@@ -62,7 +62,7 @@ export default function Conditions() {
 
       <h2>8. La garantie</h2>
       <p>
-        Tous les bijoux sont couverts par la garantie légale de conformité : deux ans à partir de la livraison. En cas de défaut, écrivez-nous avec une photo. Nous réparons, nous remplaçons ou, si ce n&apos;est pas possible, nous remboursons, sans frais pour vous. La garantie ne couvre pas l&apos;usure normale, les chocs, l&apos;eau, les produits ou un fil tiré trop fort.
+        Tous les bijoux sont couverts par la garantie légale de conformité&nbsp;: deux ans à partir de la livraison. En cas de défaut, écrivez-nous avec une photo. Nous réparons, nous remplaçons ou, si ce n&apos;est pas possible, nous remboursons, sans frais pour vous. La garantie ne couvre pas l&apos;usure normale, les chocs, l&apos;eau, les produits ou un fil tiré trop fort.
       </p>
 
       <h2>9. Les codes de réduction</h2>
@@ -70,7 +70,7 @@ export default function Conditions() {
 
       <h2>10. Une plainte, un désaccord</h2>
       <p>
-        Écrivez-nous d&apos;abord, on trouve presque toujours une solution. Sinon, le Service de médiation pour le consommateur vous aide gratuitement : <a href="https://mediationconsommateur.be" rel="noopener noreferrer" target="_blank">mediationconsommateur.be</a>, boulevard du Roi Albert II 8, boîte 1, 1000 Bruxelles. Le droit belge s&apos;applique. Si vous habitez un autre pays de l&apos;Union européenne, vous gardez la protection des règles impératives de votre pays.
+        Écrivez-nous d&apos;abord, on trouve presque toujours une solution. Sinon, le Service de médiation pour le consommateur vous aide gratuitement&nbsp;: <a href="https://mediationconsommateur.be" rel="noopener noreferrer" target="_blank">mediationconsommateur.be</a>, boulevard du Roi Albert II 8, boîte 1, 1000 Bruxelles. Le droit belge s&apos;applique. Si vous habitez un autre pays de l&apos;Union européenne, vous gardez la protection des règles impératives de votre pays.
       </p>
     </div>
   );

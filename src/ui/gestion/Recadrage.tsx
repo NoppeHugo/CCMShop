@@ -169,7 +169,7 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
   return (
     <div className={s.recadrage}>
       <p>
-        <strong>{photo.trouvee ? "On l'a trouvée. Elle remplit bien le cercle ?" : "Placez la perle dans le cercle."}</strong>
+        <strong>{photo.trouvee ? "On l'a trouvée. Elle remplit bien le cercle\u00a0?" : "Placez la perle dans le cercle."}</strong>
         <span className="discret">Glissez la photo d&apos;un doigt. Le trait montre où passe le fil.</span>
       </p>
       <div
@@ -210,7 +210,7 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
           <input type="range" min={-90} max={90} step={1} value={angle} onChange={(e) => setAngle(Number(e.target.value))} />
         </label>
       </div>
-      {jaune && <Interrupteur mot="Corriger la lumière" aide="La feuille n'est pas blanche sur la photo : on la remet au blanc." checked={corriger} onChange={(e) => setCorriger(e.target.checked)} />}
+      {jaune && <Interrupteur mot="Corriger la lumière" aide="La feuille n'est pas blanche sur la photo&nbsp;: on la remet au blanc." checked={corriger} onChange={(e) => setCorriger(e.target.checked)} />}
       <div className={s.vues}>
         <span>{couleurs.length > 1 ? "Ses couleurs" : "Sa couleur"}</span>
         {couleurs.map((x) => (

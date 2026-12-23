@@ -151,7 +151,7 @@ export const schemaCampagne = z
     const souci = (champ: string, message: string) => ctx.addIssue({ code: "custom", path: [champ], message });
     const enCents = montant.trim() ? lirePrix(montant) : null;
     const minimumCents = minimum.trim() ? lirePrix(minimum) : 0;
-    if (v.genre === "pourcentage" && pourcent < 1) souci("pourcent", "Combien offrez-vous ?");
+    if (v.genre === "pourcentage" && pourcent < 1) souci("pourcent", "Combien offrez-vous\u00a0?");
     if (v.genre === "montant" && !enCents) souci("montant", "Écrivez un montant, par exemple 5.");
     if (minimumCents === null) souci("minimum", "Écrivez un montant, par exemple 30.");
     if (debut && fin && fin < debut) souci("fin", "La fin est avant le début.");

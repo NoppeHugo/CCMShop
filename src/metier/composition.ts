@@ -110,8 +110,8 @@ export function problemeComposition(c: Composition, atelier: Atelier, parId = in
     const f = parId.get(fournitureId)!;
     if (f.stock < quantite)
       return f.type === "perle"
-        ? `Il ne reste que ${Math.max(0, f.stock)} « ${f.nom} ».`
-        : `« ${f.nom} » est épuisé.`;
+        ? `Il ne reste que ${Math.max(0, f.stock)} «\u00a0${f.nom}\u00a0».`
+        : `«\u00a0${f.nom}\u00a0» est épuisé.`;
   }
   return null;
 }

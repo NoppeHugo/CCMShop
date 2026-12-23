@@ -64,7 +64,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
           <section key={x.id} className="g-bloc alerte">
             <h2>Rétractation</h2>
             <p>
-              Reçue le {dateLongue(x.recueLe)}. <strong>{x.nom}</strong> renvoie : {x.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom)).join(", ")}.{x.motif && ` « ${x.motif} »`}
+              Reçue le {dateLongue(x.recueLe)}. <strong>{x.nom}</strong> renvoie&nbsp;: {x.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom)).join(", ")}.{x.motif && ` «\u00a0${x.motif}\u00a0»`}
             </p>
             <p>Rendez l&apos;argent quand le colis est revenu, ou quand le client prouve qu&apos;il l&apos;a envoyé. Au plus tard le {dateLongue(new Date(x.recueLe.getTime() + 14 * 86_400_000))}, sauf si vous attendez encore le colis.</p>
             <RendreArgent
@@ -100,7 +100,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
             {c.adresse?.destinataire && <p>Il part directement chez {c.adresse.destinataire}. Ne mettez ni facture ni prix dans la boîte.</p>}
             {c.messageCadeau && (
               <>
-                <p>Le mot à recopier à la main :</p>
+                <p>Le mot à recopier à la main&nbsp;:</p>
                 <p className={`main ${s.mot}`}>{c.messageCadeau}</p>
               </>
             )}
@@ -176,7 +176,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                 </Papier>
               ))}
             </div>
-            <p className="discret">{auMarche ? "Pas de facture pour une vente au marché : elle est dans l'export des ventes." : `${c.prenom} a déjà reçu sa facture par mail.`}</p>
+            <p className="discret">{auMarche ? "Pas de facture pour une vente au marché\u00a0: elle est dans l'export des ventes." : `${c.prenom} a déjà reçu sa facture par mail.`}</p>
           </section>
         </div>
 
@@ -187,7 +187,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
         )}
 
         {auMarche && c.statut === "livree" && (
-          <Bouton action={annulerVente.bind(null, c.id)} className="bouton clair" icone="retour" question="Annuler cette vente ? Les bijoux reviennent dans le stock." oui="Oui, annuler">
+          <Bouton action={annulerVente.bind(null, c.id)} className="bouton clair" icone="retour" question="Annuler cette vente&nbsp;? Les bijoux reviennent dans le stock." oui="Oui, annuler">
             Je me suis trompée, annuler
           </Bouton>
         )}
@@ -200,8 +200,8 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
         )}
 
         {!auMarche && ["prete", "expediee", "livree"].includes(c.statut) && (
-          <Bouton action={revenirEnArriere.bind(null, c.id)} className="lien-simple" question="Remettre cette commande dans « À préparer » ? Aucun mail ne part.">
-            Fausse manœuvre : la remettre à préparer
+          <Bouton action={revenirEnArriere.bind(null, c.id)} className="lien-simple" question="Remettre cette commande dans «&nbsp;À préparer&nbsp;»&nbsp;? Aucun mail ne part.">
+            Fausse manœuvre&nbsp;: la remettre à préparer
           </Bouton>
         )}
       </div>
@@ -218,7 +218,7 @@ function AFaire({ c }: { c: CommandeComplete }) {
         <h2>En route</h2>
         <p>
           Partie {c.expedieeLe && `le ${dateLongue(c.expedieeLe)}`}
-          {c.transporteur && ` avec ${c.transporteur}`}.{c.numeroSuivi && ` Suivi : ${c.numeroSuivi}.`}
+          {c.transporteur && ` avec ${c.transporteur}`}.{c.numeroSuivi && ` Suivi\u00a0: ${c.numeroSuivi}.`}
         </p>
         <div className="g-boutons">
           {c.lienSuivi && (
@@ -267,7 +267,7 @@ function AFaire({ c }: { c: CommandeComplete }) {
           Ouvrir l&apos;étiquette
         </Papier>
         <Expedier id={c.id} prenom={c.prenom} simple />
-        <Bouton action={jeterEtiquette.bind(null, c.id)} className="lien-simple" question="Annuler cette étiquette chez Sendcloud ?" oui="Oui, annuler">
+        <Bouton action={jeterEtiquette.bind(null, c.id)} className="lien-simple" question="Annuler cette étiquette chez Sendcloud&nbsp;?" oui="Oui, annuler">
           Annuler l&apos;étiquette
         </Bouton>
       </section>
@@ -319,7 +319,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
             <span>
               <strong>{l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom}</strong>
               <br />
-              <span className="discret">{l.genre === "creation" ? "Composé dans l'atelier : la recette est dessous" : prix(l.prixCents)}</span>
+              <span className="discret">{l.genre === "creation" ? "Composé dans l'atelier\u00a0: la recette est dessous" : prix(l.prixCents)}</span>
             </span>
           </span>
         );

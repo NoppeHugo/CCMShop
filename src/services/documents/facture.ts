@@ -24,7 +24,7 @@ export async function pdfFacture(f: Facture): Promise<Buffer> {
   doc.font("gras").fontSize(13).fillColor(P.framboise).text(f.numero, GAUCHE, mm(29.5), { width: LARGEUR, align: "right" });
   doc.font("texte").fontSize(10).fillColor(P.mure);
   const details = [
-    `Date : ${dateLongue(f.emiseLe)}`,
+    `Date\u00a0: ${dateLongue(f.emiseLe)}`,
     `Commande n° ${d.commande}`,
     ...(d.corrige ? [`Corrige la facture ${d.corrige}`] : []),
   ];
@@ -90,9 +90,9 @@ export async function pdfFacture(f: Facture): Promise<Buffer> {
 
   y += mm(6);
   doc.font("texte").fontSize(10.5).fillColor(P.mure);
-  doc.text([d.paiement, d.motif ? `Motif : ${d.motif}` : ""].filter(Boolean).join("\n"), GAUCHE, y, { width: mm(110), lineGap: 2 });
+  doc.text([d.paiement, d.motif ? `Motif\u00a0: ${d.motif}` : ""].filter(Boolean).join("\n"), GAUCHE, y, { width: mm(110), lineGap: 2 });
 
-  doc.font("main").fontSize(15).fillColor(P.myrtille).text(note ? "À bientôt" : "Merci !", GAUCHE, mm(262), { width: LARGEUR, align: "center" });
+  doc.font("main").fontSize(15).fillColor(P.myrtille).text(note ? "À bientôt" : "Merci\u00a0!", GAUCHE, mm(262), { width: LARGEUR, align: "center" });
   doc.font("texte").fontSize(8.5).fillColor(P.mure);
   doc.text([d.vendeur.nom, d.vendeur.adresse.join(", "), d.vendeur.tva && `TVA ${d.vendeur.tva}`].filter(Boolean).join("  ·  "), GAUCHE, mm(278), { width: LARGEUR, align: "center" });
   return terminer(doc);

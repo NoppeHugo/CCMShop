@@ -34,7 +34,7 @@ import { notifier, type Notification } from "./notifications";
 /** Ce qui se passe après chaque moment important : qui reçoit quoi. */
 
 /** Une notification qui échoue ne doit jamais bloquer une commande. */
-const prevenir = (n: Notification) => void notifier(n).catch((e) => console.error("Notification :", e));
+const prevenir = (n: Notification) => void notifier(n).catch((e) => console.error("Notification\u00a0:", e));
 
 /**
  * Le paiement est confirmé. Appelé par Stripe, par le retour du client et par la tâche de fond :

@@ -63,7 +63,7 @@ export const garderBoutique = async (f: FormData) =>
     const lu = verifier(z.object({ ouverte: oui, annonce: texte(140), delaiJours: entier(0, 60), vacances: oui, vacancesMessage: texte(300) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("boutique", lu.v);
-    return { ok: true, message: !lu.v.ouverte ? "La boutique est fermée." : lu.v.vacances ? "Bonnes vacances ! Les clients sont prévenus." : "C'est enregistré." };
+    return { ok: true, message: !lu.v.ouverte ? "La boutique est fermée." : lu.v.vacances ? "Bonnes vacances\u00a0! Les clients sont prévenus." : "C'est enregistré." };
   });
 
 export const garderEntreprise = async (f: FormData) =>
@@ -142,7 +142,7 @@ export const garderHistoire = async (f: FormData) =>
     const lu = verifier(z.object({ titre: texte(120).pipe(z.string().min(1, "Un titre")), texte: texte(4000).pipe(z.string().min(1, "Quelques mots sur vous")), photo: z.string().regex(/^([a-z0-9]{8,40})?$/) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("histoire", lu.v);
-    return { ok: true, message: "C'est en ligne, sur la page « L'atelier de Sylvie »." };
+    return { ok: true, message: "C'est en ligne, sur la page «\u00a0L'atelier de Sylvie\u00a0»." };
   });
 
 export const garderAttentions = async (f: FormData) =>
@@ -172,7 +172,7 @@ export const garderAlertes = async (f: FormData) =>
     if (!lu.ok) return lu.retour;
     const adresses = lu.v.copie.split(/[\s,;]+/).filter(Boolean);
     const fausse = adresses.find((a) => !champEmail.safeParse(a).success);
-    if (fausse) return refus(`« ${fausse} » n'a pas l'air d'une adresse mail.`, { copie: `« ${fausse} » n'a pas l'air d'une adresse mail.` });
+    if (fausse) return refus(`«\u00a0${fausse}\u00a0» n'a pas l'air d'une adresse mail.`, { copie: `«\u00a0${fausse}\u00a0» n'a pas l'air d'une adresse mail.` });
     ecrireReglages("alertes", { stockBas: lu.v.stockBas, copie: adresses.join(", ") });
     return { ok: true, message: "C'est enregistré." };
   });

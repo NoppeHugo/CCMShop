@@ -15,7 +15,7 @@ export function traiterAvisStripe(corps: string, signature: string): number {
   try {
     avis = lireAvis(corps, signature);
   } catch (e) {
-    console.error("Avis Stripe refusé :", e instanceof Error ? e.message.split("\n")[0] : e);
+    console.error("Avis Stripe refusé\u00a0:", e instanceof Error ? e.message.split("\n")[0] : e);
     return 400;
   }
   if (avisDejaVu(avis.id)) return 200;

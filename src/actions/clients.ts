@@ -28,7 +28,7 @@ const erreurs = (e: { issues: { path: PropertyKey[]; message: string }[] }, f: F
 const estUnRobot = (f: FormData) => Boolean(f.get("site"));
 
 export async function sAbonner(_avant: Reponse, f: FormData): Promise<Reponse> {
-  const message = "C'est noté ! Un petit mail vient de partir vers votre boîte.";
+  const message = "C'est noté\u00a0! Un petit mail vient de partir vers votre boîte.";
   if (estUnRobot(f)) return { ok: true, message };
   if (!autoriser(`nouvelles:${await adresseIp()}`, 5, HEURE)) return trop(f);
   const lu = schemaAbonne.safeParse({ email: f.get("email"), origine: "site" });
@@ -58,7 +58,7 @@ export async function noterRappel(_avant: Reponse, f: FormData): Promise<Reponse
   const r = ajouterRappel(lu.data);
   if (!r) return { ok: false, message: "Vous avez déjà vingt rappels. Effacez-en un depuis un de nos mails.", saisie: saisieDe(f) };
   mailRappelInscrit(r);
-  return { ok: true, message: `C'est noté : on vous écrit deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}.` };
+  return { ok: true, message: `C'est noté\u00a0: on vous écrit deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}.` };
 }
 
 export async function effacerRappel(jeton: string) {

@@ -84,7 +84,7 @@ export async function installerExemples() {
     const composition = enComposition(m.composition, id);
     const apercu = await creerApercu(composition, lireAtelier());
     const r = enregistrerCreation(composition, { nom: m.nom, apercu, modele: true });
-    if (!r.ok) throw new Error(`Modèle « ${m.nom} » : ${r.raison}`);
+    if (!r.ok) throw new Error(`Modèle «\u00a0${m.nom}\u00a0»\u00a0: ${r.raison}`);
     bd().update(t.creations).set({ exemple: true, ordre }).where(eq(t.creations.id, r.creation.id)).run();
     modeles++;
   }

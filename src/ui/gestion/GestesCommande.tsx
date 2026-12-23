@@ -16,7 +16,7 @@ export function Expedier({ id, prenom, simple }: { id: number; prenom: string; s
         <>
           <div className="rangee deux">
             <div className="champ">
-              <label htmlFor={`${base}t`}>Avec qui ?</label>
+              <label htmlFor={`${base}t`}>Avec qui&nbsp;?</label>
               <input id={`${base}t`} name="transporteur" list={`${base}l`} placeholder="bpost" autoComplete="off" />
               <datalist id={`${base}l`}>
                 {["bpost", "Mondial Relay", "Colissimo", "DPD", "GLS", "En main propre"].map((n) => (
@@ -68,7 +68,7 @@ export function RendreArgent({ id, propose, maximum, lignes, retractation, enDem
       {retractation && <input type="hidden" name="retractation" value={retractation} />}
       <div className="rangee deux">
         <div className="champ">
-          <label htmlFor={`${base}m`}>Combien rendre ?</label>
+          <label htmlFor={`${base}m`}>Combien rendre&nbsp;?</label>
           <span className="g-unite">
             <input id={`${base}m`} name="montant" inputMode="decimal" defaultValue={propose} autoComplete="off" aria-invalid={Boolean(champs.montant) || undefined} />
             <span>€</span>
@@ -84,19 +84,19 @@ export function RendreArgent({ id, propose, maximum, lignes, retractation, enDem
       </div>
       <label className="case">
         <input type="checkbox" name="retour" value="1" defaultChecked={Boolean(retractation)} />
-        <span>{retractation ? "Les bijoux sont revenus en bon état : les remettre en stock" : "Remettre les bijoux en stock"}</span>
+        <span>{retractation ? "Les bijoux sont revenus en bon état\u00a0: les remettre en stock" : "Remettre les bijoux en stock"}</span>
       </label>
       <button className="bouton soleil" aria-busy={enCours} disabled={enCours}>
         <Icone nom="retour" />
         Rendre l&apos;argent
       </button>
-      <p className="discret">{enDemonstration ? "Commande d'essai : rien ne bouge sur un vrai compte." : "L'argent repart tout seul sur la carte ou le compte du client, en quelques jours."}</p>
+      <p className="discret">{enDemonstration ? "Commande d'essai\u00a0: rien ne bouge sur un vrai compte." : "L'argent repart tout seul sur la carte ou le compte du client, en quelques jours."}</p>
     </form>
   );
 }
 
 export const ClasserRetractation = ({ id }: { id: number }) => (
-  <Bouton action={() => classerRetractation(id)} className="lien-simple" question="On s'est arrangé autrement, sans rendre d'argent ?" oui="Oui, classer">
+  <Bouton action={() => classerRetractation(id)} className="lien-simple" question="On s'est arrangé autrement, sans rendre d'argent&nbsp;?" oui="Oui, classer">
     C&apos;est réglé autrement
   </Bouton>
 );

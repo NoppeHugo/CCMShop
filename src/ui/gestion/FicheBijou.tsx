@@ -74,7 +74,7 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
     <form className="g-pile" onSubmit={(e) => e.preventDefault()} noValidate>
       {enReprise && (
         <p className="avis soleil">
-          Vous aviez commencé quelque chose : le revoici.{" "}
+          Vous aviez commencé quelque chose&nbsp;: le revoici.{" "}
           <button
             type="button"
             className="lien-simple"
@@ -163,8 +163,8 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
               </fieldset>
             ) : (
               <div className={s.stock}>
-                <strong>Combien en avez-vous ?</strong>
-                <Compteur valeur={premiere.stock} changer={(n) => changerCouleur(premiere.cle, { stock: n })} libelle="Combien en avez-vous ?" />
+                <strong>Combien en avez-vous&nbsp;?</strong>
+                <Compteur valeur={premiere.stock} changer={(n) => changerCouleur(premiere.cle, { stock: n })} libelle="Combien en avez-vous&nbsp;?" />
               </div>
             )}
           </>
@@ -180,7 +180,7 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
           changer={(x) => poser("description", x)}
           erreur={champs.description}
           maxLength={3000}
-          aide="Deux phrases suffisent : ses couleurs, d'où vient l'idée, avec quoi le porter."
+          aide="Deux phrases suffisent&nbsp;: ses couleurs, d'où vient l'idée, avec quoi le porter."
         />
       </section>
 
@@ -210,7 +210,7 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
             <div className={s.stock}>
               <span>
                 <strong>Me prévenir quand il en reste</strong>
-                <span className="discret">Zéro : seulement quand il n&apos;y en a plus.</span>
+                <span className="discret">Zéro&nbsp;: seulement quand il n&apos;y en a plus.</span>
               </span>
               <Compteur valeur={v.seuilAlerte} changer={(n) => poser("seuilAlerte", n)} libelle="Me prévenir quand il en reste" max={99} />
             </div>

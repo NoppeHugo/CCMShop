@@ -189,7 +189,7 @@ export function marquerPayee(id: number, { stripePaiement = null }: { stripePaie
         tx.transaction((sous) => retirer(sous, besoinsDe(c.lignes), "vente_site", id));
       } catch (e) {
         if (!(e instanceof StockInsuffisant)) throw e;
-        note = `Payée après expiration : une pièce est partie entre-temps, vérifier le stock avant de préparer.\n${note}`.trim();
+        note = `Payée après expiration\u00a0: une pièce est partie entre-temps, vérifier le stock avant de préparer.\n${note}`.trim();
       }
     }
     const maintenant = new Date();

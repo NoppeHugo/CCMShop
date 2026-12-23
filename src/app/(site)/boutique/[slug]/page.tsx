@@ -85,7 +85,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
                 <strong>Celui-ci est parti.</strong> Sylvie peut souvent en refaire un dans le même esprit.
               </p>
               <p>
-                <Link href={`/contact?sujet=${encodeURIComponent(`Un collier comme « ${b.nom} »`)}`}>Lui demander</Link>
+                <Link href={`/contact?sujet=${encodeURIComponent(`Un collier comme «\u00a0${b.nom}\u00a0»`)}`}>Lui demander</Link>
               </p>
             </div>
           )}
@@ -102,7 +102,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
             <li>
               <Icone nom="colis" />
               {boutique.vacances
-                ? "L'atelier est en pause : le colis partira au retour de Sylvie."
+                ? "L'atelier est en pause\u00a0: le colis partira au retour de Sylvie."
                 : boutique.delaiJours > 0
                   ? `Emballé et posté sous ${pluriel(boutique.delaiJours, "jour ouvrable", "jours ouvrables")}`
                   : "Emballé et posté le jour même"}

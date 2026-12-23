@@ -50,7 +50,7 @@ export default async function Boutique({ searchParams }: PageProps<"/boutique">)
 
       {atelierOuvert() && (
         <aside className={s.composer}>
-          <h2>Pas tout à fait celui-là ?</h2>
+          <h2>Pas tout à fait celui-là&nbsp;?</h2>
           <p>Choisissez le fil, les perles, le fermoir. Vous voyez votre collier en 3D pendant que vous l&apos;enfilez.</p>
           <Link href="/composer" className="bouton soleil">
             Composer le mien
