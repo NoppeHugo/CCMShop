@@ -1,0 +1,116 @@
+.recette > summary {
+  justify-content: flex-start;
+}
+
+.recette > summary::after {
+  margin-left: auto;
+}
+
+.recette h2 {
+  font: 700 1.1rem/1.25 var(--police-texte), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.recette > :global(.bouton) {
+  margin-top: 0;
+}
+
+/* Les étapes sont des perles sur un fil. */
+.fil {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.fil > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  counter-increment: etape;
+}
+
+.fil > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 15.7px;
+  top: 34px;
+  bottom: -16px;
+  width: 2.6px;
+  background: var(--mure);
+}
+
+.fil > li::before {
+  content: counter(etape);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle at 32% 26%, #fff 0 10%, transparent 14%), var(--mirabelle);
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+  font: 900 1.05rem/1 var(--police-titre), sans-serif;
+}
+
+.fil > li > span {
+  padding-top: 4px;
+  line-height: 1.5;
+}
+
+/* Sur papier : deux colonnes, à poser près des perles. */
+@media print {
+  .recettes {
+    display: block;
+    columns: 2;
+    column-gap: 14px;
+    font-size: 0.8rem;
+  }
+
+  .recette {
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .recette > summary {
+    min-height: 0;
+  }
+
+  .recette h2 {
+    font-size: 0.95rem;
+  }
+
+  .recette > summary::after {
+    display: none;
+  }
+
+  .fil {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .fil > li {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .fil > li::before {
+    width: 26px;
+    height: 26px;
+    border-width: 2px;
+    font-size: 0.85rem;
+  }
+
+  .fil > li > span {
+    padding-top: 2px;
+    line-height: 1.42;
+  }
+
+  .fil > li:not(:last-child)::after {
+    left: 11.7px;
+    top: 26px;
+    bottom: -7px;
+  }
+}

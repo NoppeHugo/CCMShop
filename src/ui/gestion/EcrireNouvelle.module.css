@@ -1,0 +1,183 @@
+.fiche {
+  display: grid;
+  gap: 28px;
+}
+
+.fiche > * {
+  min-width: 0;
+}
+
+/* On écrit entre les lignes du cahier. */
+textarea.texte {
+  padding: 32px 14px 32px 74px;
+  background: var(--papier-ecolier) local, var(--papier) !important;
+  line-height: 32px;
+  resize: vertical;
+}
+
+.bijoux {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px 10px;
+}
+
+.bijoux label {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.bijoux input {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  accent-color: var(--framboise);
+}
+
+.photo {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bijoux input:checked + .photo {
+  outline: 4px solid var(--framboise);
+  outline-offset: -1px;
+}
+
+.nom {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.apercu {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.mail {
+  display: grid;
+  justify-items: center;
+  padding: 0 10px 22px;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 14px;
+  overflow: clip;
+  font-size: 0.95rem;
+}
+
+.nappe {
+  width: calc(100% + 20px);
+  height: 26px;
+  background: url("/marque/nappe.svg") repeat-x 0 100%;
+}
+
+.pot {
+  width: 74px;
+  margin: 8px 0 10px;
+}
+
+.etiquette {
+  display: grid;
+  gap: 13px;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 16px;
+  background: var(--papier);
+  border: 4px solid var(--framboise);
+  border-radius: 12px;
+  outline: 1px solid var(--framboise);
+  outline-offset: -9px;
+}
+
+.etiquette p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.etiquette .titre {
+  font: 900 1.6rem/1.08 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+}
+
+.etiquette li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.etiquette li img {
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--mure);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.code {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: var(--mirabelle);
+  border: 3px dashed var(--mure);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.code strong {
+  font: 900 1.4rem/1.1 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+}
+
+.code code {
+  padding: 5px 14px;
+  background: var(--papier);
+  border: 2px solid var(--mure);
+  font: 700 1.15rem/1.3 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.bouton {
+  justify-self: start;
+  padding: 10px 20px;
+  background: var(--framboise);
+  border: 3px solid var(--mure);
+  border-bottom-width: 6px;
+  border-radius: 9px;
+  color: var(--papier);
+  font-weight: 700;
+}
+
+@media (min-width: 1240px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 34px;
+    align-items: start;
+  }
+
+  .apercu {
+    position: sticky;
+    top: 28px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+  }
+}

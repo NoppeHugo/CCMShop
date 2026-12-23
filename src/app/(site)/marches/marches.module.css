@@ -1,0 +1,34 @@
+.phrase {
+  max-width: 36em;
+  margin-top: 20px;
+  font-size: 1.2rem;
+}
+
+.liste {
+  margin-top: 44px;
+  border-top: var(--bord);
+}
+
+.liste li {
+  display: grid;
+  gap: 8px 40px;
+  padding-block: 24px;
+  border-bottom: var(--bord);
+}
+
+.quand {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--framboise);
+}
+
+.nom {
+  margin-right: 12px;
+  font-size: 1.2rem;
+}
+
+@media (min-width: 760px) {
+  .liste li {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+}

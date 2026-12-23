@@ -1,0 +1,192 @@
+.table {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  perspective: 1400px;
+}
+
+.table > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 85 mm de large : tout le reste se mesure en millimètres de carte. */
+.carte {
+  --large: min(100cqw, 460px);
+  --mm: calc(var(--large) / 85);
+  position: relative;
+  width: var(--large);
+  height: calc(55 * var(--mm));
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.carte[data-recto] {
+  transform: rotateY(180deg);
+}
+
+.verso,
+.recto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(1.2 * var(--mm));
+  background: center / calc(91 * var(--mm)) auto no-repeat;
+  box-shadow: 0 5px 14px rgb(43 15 30 / 28%);
+  backface-visibility: hidden;
+  line-height: 1.12;
+}
+
+.verso {
+  background-image: url("/api/gestion/cartes/fond/verso");
+}
+
+.recto {
+  background-image: url("/api/gestion/cartes/fond/recto");
+  transform: rotateY(180deg);
+}
+
+.recto p {
+  position: absolute;
+  left: calc(46.5 * var(--mm));
+  top: calc(16.4 * var(--mm));
+  font: 900 calc(5.8 * var(--mm)) / 0.9 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+}
+
+.mots {
+  position: absolute;
+  left: calc(9.2 * var(--mm));
+  top: calc(6 * var(--mm));
+  width: calc(36 * var(--mm));
+  height: calc(29.6 * var(--mm));
+  padding-top: calc(2.6 * var(--mm));
+  overflow: hidden;
+}
+
+/* L'écriture d'écolier monte et descend loin : elle a besoin de deux lignes de haut. */
+.titre {
+  margin: calc(-0.6 * var(--mm)) 0 calc(0.7 * var(--mm)) !important;
+  font-size: calc(2.85 * var(--mm)) !important;
+  line-height: 2.1;
+  white-space: nowrap;
+}
+
+.remise {
+  font: 900 calc(7.2 * var(--mm)) / 0.92 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+  color: var(--framboise);
+}
+
+.message {
+  margin-top: calc(1.6 * var(--mm));
+  font-size: calc(2.9 * var(--mm));
+  line-height: 1.5;
+}
+
+.mots[data-serre] .remise {
+  font-size: calc(5.4 * var(--mm));
+}
+
+.mots[data-serre] .message {
+  font-size: calc(2.35 * var(--mm));
+  line-height: 1.45;
+}
+
+.code {
+  position: absolute;
+  left: calc(9.2 * var(--mm));
+  top: calc(36 * var(--mm));
+  padding: calc(0.9 * var(--mm)) calc(2.5 * var(--mm));
+  border: calc(0.32 * var(--mm)) dashed var(--mure);
+  border-radius: calc(0.85 * var(--mm));
+  font-size: calc(3.15 * var(--mm));
+  font-weight: 700;
+}
+
+.conditions {
+  position: absolute;
+  left: calc(9.2 * var(--mm));
+  top: calc(43 * var(--mm));
+  width: calc(66 * var(--mm));
+  font-size: calc(2 * var(--mm));
+}
+
+.qr {
+  position: absolute;
+  right: calc(5.4 * var(--mm));
+  top: calc(8.6 * var(--mm));
+  width: calc(34 * var(--mm));
+  display: grid;
+  justify-items: center;
+  font-size: calc(2.26 * var(--mm));
+}
+
+.qr > span {
+  display: block;
+  width: calc(28.4 * var(--mm));
+  height: calc(28.4 * var(--mm));
+}
+
+.qr svg {
+  display: block;
+}
+
+.qr > span:not(.attente) svg {
+  width: 100%;
+  height: 100%;
+}
+
+.qr .attente {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  border: 2px dashed var(--mure-claire);
+  border-radius: 8px;
+  color: var(--mure-claire);
+  font-size: max(12px, calc(2.4 * var(--mm)));
+  text-align: center;
+}
+
+/* ---------- En tout petit ---------- */
+
+.mini {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 50px;
+  padding: 7px;
+  background: var(--vichy);
+  background-size: 10px 10px;
+  border: 2px solid var(--mure);
+  border-radius: 5px;
+}
+
+.mini > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--papier);
+  border: 2px solid var(--framboise);
+  border-radius: 5px;
+  corner-shape: bevel;
+  font: 900 1.15rem/1 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+  color: var(--framboise);
+  white-space: nowrap;
+}
+
+.mini[data-eteinte] {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte {
+    transition: none;
+  }
+}

@@ -1,0 +1,19 @@
+# Rien d'autre que le code : ni secrets, ni données, ni ce qui se reconstruit.
+.git
+.gitignore
+.env
+.env.*
+.next
+node_modules
+donnees
+tests
+docs
+deploiement
+CCMShop.wiki
+source-wiki
+*.md
+*.log
+*.tsbuildinfo
+docker-compose.yml
+Dockerfile
+.dockerignore

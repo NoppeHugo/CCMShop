@@ -1,0 +1,321 @@
+.retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 22px;
+  font-weight: 700;
+}
+
+.fiche {
+  display: grid;
+  gap: 30px clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.galerie {
+  min-width: 0;
+}
+
+.cadre {
+  position: relative;
+}
+
+/* La vue 3D prend la place des photos, dans le même cadre. */
+.tourne {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 18px;
+}
+
+/* En haut : en bas, il cacherait le pendentif. */
+.prendre {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.bande {
+  display: flex;
+  aspect-ratio: 4 / 5;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 18px;
+}
+
+.bande img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: center;
+}
+
+.bande .pot {
+  padding: 18%;
+  object-fit: contain;
+}
+
+.vignettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vignettes button {
+  width: 68px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: var(--bord);
+  border-radius: 10px;
+}
+
+.vignettes button[aria-current] {
+  box-shadow: 0 0 0 3px var(--framboise);
+}
+
+.vignettes .trois {
+  min-height: 68px;
+  background: var(--mirabelle);
+  font: 900 1.7rem/1 var(--police-titre), sans-serif;
+}
+
+.vignettes img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.texte {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.texte h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.3rem);
+}
+
+.tarif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.montant {
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--framboise);
+}
+
+.achat {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.couleurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.couleurs legend {
+  margin-bottom: 10px;
+}
+
+.couleurs label {
+  position: relative;
+}
+
+.couleurs input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.couleurs span {
+  display: block;
+  padding: 0.6em 1em;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.couleurs input:checked + span {
+  background: var(--mirabelle);
+  box-shadow: 0 4px 0 var(--mure);
+}
+
+.couleurs input:focus-visible + span {
+  outline: 3px solid var(--myrtille);
+  outline-offset: 3px;
+}
+
+.couleurs [data-parti] span {
+  border-style: dashed;
+  color: var(--mure-claire);
+  font-weight: 400;
+}
+
+.ajout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.ajout > button {
+  flex: 1 1 220px;
+  max-width: 380px;
+}
+
+.refaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.suites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+
+.reste {
+  color: var(--fraise-fonce);
+  font-weight: 700;
+}
+
+.description {
+  max-width: 38em;
+  font-size: 1.12rem;
+  text-wrap: pretty;
+}
+
+.pratique {
+  display: grid;
+  gap: 10px;
+}
+
+.pratique li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .fiche {
+    grid-template-columns: 1.06fr 1fr;
+  }
+
+  .galerie {
+    position: sticky;
+    top: calc(var(--nappe) + 40px);
+  }
+
+  .bande {
+    max-height: calc(100dvh - var(--nappe) - 160px);
+    min-height: 420px;
+    width: 100%;
+  }
+
+  .texte {
+    padding-top: 6px;
+  }
+}
+
+/* Téléphone couché : la photo tient dans l'écran, et le prix à côté. */
+@media (min-width: 600px) and (max-height: 540px) {
+  .fiche {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .galerie {
+    position: static;
+  }
+
+  .bande {
+    width: 100%;
+    height: calc(100dvh - var(--nappe) - 36px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .bande img {
+    object-fit: contain;
+  }
+}
+
+/* ---------- L'étiquette du pot ---------- */
+
+.etiquette {
+  position: relative;
+  max-width: 860px;
+  margin: clamp(64px, 9vw, 120px) auto 0;
+  transform: rotate(-0.6deg);
+}
+
+.etiquette h2 {
+  margin: 6px 0 18px;
+  text-align: center;
+  color: var(--framboise);
+}
+
+.etiquette dl {
+  margin: 0 clamp(0px, 3vw, 34px);
+}
+
+.etiquette dl > div {
+  display: grid;
+  gap: 2px 26px;
+  padding-block: 12px;
+  border-top: 1.6px solid var(--framboise);
+}
+
+.etiquette dt {
+  font-weight: 700;
+}
+
+.etiquette dd {
+  white-space: pre-line;
+}
+
+.fait {
+  margin: 12px 0 2px;
+  text-align: center;
+  transform: rotate(-1.5deg);
+}
+
+@media (min-width: 620px) {
+  .etiquette dl > div {
+    grid-template-columns: 10rem 1fr;
+  }
+}
+
+.voisins {
+  margin-top: clamp(80px, 11vw, 150px);
+}
+
+.voisins h2 {
+  margin-bottom: clamp(26px, 4vw, 44px);
+}

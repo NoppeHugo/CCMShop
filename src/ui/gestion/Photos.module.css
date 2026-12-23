@@ -1,0 +1,150 @@
+.photos {
+  display: grid;
+  gap: 14px;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo > span:not(:global(.lecteur-seul)) {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  font-size: 0.78rem;
+}
+
+.photo[aria-pressed="true"] {
+  outline: 5px solid var(--framboise);
+  outline-offset: -2px;
+}
+
+.photo[data-envoi="encours"]::after {
+  content: "";
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle at 34% 30%, #fff 0 14%, transparent 17%), var(--framboise);
+  border: 3px solid var(--mure);
+  border-radius: 50%;
+  animation: partir 0.8s infinite cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+.photo[data-envoi] img {
+  opacity: 0.55;
+}
+
+.photo > button {
+  position: relative;
+}
+
+@keyframes partir {
+  45% {
+    transform: translateY(-18px);
+  }
+}
+
+.ajouts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.ajout {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 108px;
+  padding: 12px;
+  background: var(--papier);
+  border: 2.5px dashed var(--mure);
+  border-radius: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ajout:hover,
+.ajout:has(:focus-visible) {
+  background: var(--mirabelle-pale);
+}
+
+.ajout:has(:focus-visible) {
+  outline: 3px solid var(--myrtille);
+  outline-offset: 3px;
+}
+
+.ajout input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.appareil {
+  background: var(--mirabelle);
+  border-style: solid;
+}
+
+/* Un ordinateur n'a pas d'appareil photo dans la main. */
+@media (hover: hover) and (pointer: fine) {
+  .appareil {
+    display: none;
+  }
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+}
+
+/* Une seule photo, à côté de ses deux boutons. */
+.une {
+  display: grid;
+  gap: 12px;
+}
+
+.une > .photo {
+  max-width: 170px;
+}
+
+@media (min-width: 480px) {
+  .une:has(> .photo) {
+    grid-template-columns: 170px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .une > .ajouts {
+    grid-column: auto;
+  }
+}

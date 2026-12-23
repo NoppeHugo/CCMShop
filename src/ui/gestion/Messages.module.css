@@ -1,0 +1,87 @@
+.pile {
+  display: grid;
+  gap: 12px;
+}
+
+.lettre {
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 14px;
+  corner-shape: bevel;
+  overflow: clip;
+}
+
+.lettre > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  min-height: 72px;
+  padding: 10px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lettre > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lettre > summary:hover {
+  background: var(--mirabelle-pale);
+}
+
+.lettre > summary:focus-visible {
+  outline-offset: -4px;
+}
+
+.lettre strong,
+.lettre summary :global(.discret) {
+  display: block;
+  line-height: 1.35;
+}
+
+/* Une perle pleine tant que la lettre n'est pas ouverte. */
+.perle {
+  width: 20px;
+  height: 20px;
+  background: var(--papier);
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+}
+
+.lettre[data-nouveau] .perle {
+  background: radial-gradient(circle at 32% 28%, #fff 0 12%, transparent 16%), var(--framboise);
+}
+
+.lettre[data-nouveau] {
+  background: var(--mirabelle-pale);
+}
+
+.quand {
+  text-align: right;
+}
+
+.feuille {
+  display: grid;
+  gap: 14px;
+  padding: 18px 16px 20px;
+  background: var(--papier);
+  border-top: 2px solid #eee4ea;
+}
+
+.texte {
+  max-width: 62ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .lettre > summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .quand {
+    grid-column: 2;
+    text-align: left;
+  }
+}

@@ -1,0 +1,34 @@
+.quantite {
+  display: inline-grid;
+  grid-template-columns: 48px minmax(40px, auto) 48px;
+  align-items: stretch;
+  min-height: 48px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 10px;
+}
+
+.quantite button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.quantite button:not(:disabled):hover {
+  background: var(--mirabelle);
+}
+
+.quantite button:disabled {
+  opacity: 0.3;
+}
+
+.quantite output {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}

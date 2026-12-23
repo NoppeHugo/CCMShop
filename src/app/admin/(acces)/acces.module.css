@@ -1,0 +1,26 @@
+.nappe {
+  display: grid;
+  place-items: center;
+  padding: calc(84px + env(safe-area-inset-top)) 14px 40px;
+  background: var(--vichy);
+}
+
+.porte {
+  position: relative;
+  width: min(100%, 460px);
+}
+
+.porte > img {
+  width: 132px;
+  margin: -96px auto 14px;
+}
+
+.porte h1 {
+  margin-bottom: 18px;
+  font-size: clamp(2rem, 9vw, 2.7rem);
+  text-align: center;
+}
+
+.porte > p {
+  margin-bottom: 18px;
+}

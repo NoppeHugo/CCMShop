@@ -1,0 +1,8 @@
+/* Quinze relais tiennent dans une fenêtre qui défile : la suite de la page reste à portée de pouce. */
+.relais {
+  display: grid;
+  gap: 10px;
+  max-height: 430px;
+  padding: 4px;
+  overflow-y: auto;
+}

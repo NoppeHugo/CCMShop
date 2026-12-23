@@ -1,0 +1,30 @@
+.inscrits {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  text-decoration: none;
+}
+
+.inscrits:hover strong {
+  text-decoration: underline;
+}
+
+.inscrits strong,
+.inscrits :global(.discret) {
+  display: block;
+  line-height: 1.4;
+}
+
+.nombre {
+  font: 900 3.2rem/0.9 var(--police-titre), sans-serif;
+}
+
+.quand {
+  display: block;
+  font-weight: 400;
+}
+
+.texte {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,132 @@
+.prix {
+  max-width: 220px;
+}
+
+.stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.stock > span {
+  flex: 1 1 200px;
+}
+
+.stock > span > * {
+  display: block;
+  line-height: 1.4;
+}
+
+.resume {
+  display: block;
+  font-weight: 400;
+}
+
+/* Les couleurs, enfilées l'une sous l'autre. */
+.couleurs {
+  display: grid;
+  margin: 12px 0 16px;
+}
+
+.couleurs > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.couleurs > li::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--mirabelle);
+}
+
+.couleurs > li:first-child::before {
+  top: 34px;
+}
+
+.couleurs > li:last-child::before {
+  bottom: auto;
+  height: 34px;
+}
+
+.couleurs > li:first-child:last-child::before {
+  display: none;
+}
+
+.rang {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle at 32% 26%, #fff 0 9%, transparent 12%), var(--framboise);
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+  color: var(--papier);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.couleurs > li:nth-child(3n + 2) .rang {
+  background-color: var(--mirabelle);
+  color: var(--mure);
+}
+
+.couleurs > li:nth-child(3n) .rang {
+  background-color: var(--myrtille);
+}
+
+.couleurs [role="group"] {
+  grid-column: 2;
+}
+
+.oter {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.couleurs .oter {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.oter:hover:not(:disabled) {
+  background: #ffe9e4;
+}
+
+.oter:disabled {
+  opacity: 0.3;
+}
+
+.couleurs :global(.erreur) {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 620px) {
+  .couleurs > li {
+    grid-template-columns: 34px minmax(0, 1fr) auto auto;
+    padding: 7px 0;
+  }
+
+  .couleurs [role="group"] {
+    grid-column: 3;
+  }
+
+  .couleurs .oter {
+    grid-column: 4;
+  }
+}

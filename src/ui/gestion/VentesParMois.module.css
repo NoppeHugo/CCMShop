@@ -1,0 +1,210 @@
+.bloc {
+  --site: var(--framboise);
+  --marche: var(--myrtille);
+  gap: 20px;
+}
+
+/* ---------- Ce que dit le mois choisi ---------- */
+
+.lecture {
+  display: grid;
+  gap: 4px;
+}
+
+.mois {
+  font-weight: 700;
+}
+
+.mois::first-letter {
+  text-transform: uppercase;
+}
+
+.total {
+  font: 900 clamp(2.9rem, 12vw, 4rem) / 0.95 var(--police-titre), sans-serif;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.legende li[data-canal]::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.bloc [data-canal="site"]::before,
+.pile [data-canal="site"] {
+  background: var(--site);
+}
+
+.bloc [data-canal="marche"]::before,
+.pile [data-canal="marche"] {
+  background: var(--marche);
+}
+
+/* ---------- Les douze mois, posés sur la planche ---------- */
+
+.graphique {
+  --planche: 40px;
+  position: relative;
+  padding-left: 52px;
+}
+
+.reperes {
+  position: absolute;
+  inset: 12px 0 var(--planche);
+  pointer-events: none;
+}
+
+.reperes span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid #e6dce2;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--mure-claire);
+  font-variant-numeric: tabular-nums;
+  padding-top: 5px;
+}
+
+.colonnes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.colonnes::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto -16px 0 -68px;
+  height: var(--planche);
+  background: var(--mirabelle);
+  border-block: var(--bord);
+}
+
+.colonne {
+  position: relative;
+  display: grid;
+  grid-template-rows: calc(190px + 12px) var(--planche);
+  cursor: pointer;
+}
+
+.colonne input {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  width: min(24px, 68%);
+  height: 190px;
+  margin: 12px auto 0;
+}
+
+.pile i {
+  flex: none;
+  display: block;
+  min-height: 2px;
+}
+
+.pile i:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.colonne:hover .pile i {
+  filter: brightness(1.13);
+}
+
+.lettre {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.colonne:hover .lettre {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Le mois choisi : la même étiquette blanche que l'onglet ouvert. */
+.colonne input:checked ~ .lettre {
+  margin: -7px 0 3px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 6px;
+  corner-shape: bevel;
+}
+
+.colonne input:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Les mêmes chiffres, en tableau ---------- */
+
+.tableau summary {
+  min-height: 44px;
+  padding-top: 8px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.tableau > div {
+  overflow-x: auto;
+}
+
+.tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau th,
+.tableau td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #eee4ea;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tableau th:first-child {
+  text-align: left;
+}
+
+.tableau tbody th {
+  font-weight: 400;
+}
+
+@media (max-width: 420px) {
+  .tableau table {
+    font-size: 0.92rem;
+  }
+
+  .tableau th,
+  .tableau td {
+    padding-inline: 3px;
+  }
+}

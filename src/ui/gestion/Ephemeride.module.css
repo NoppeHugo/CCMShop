@@ -1,0 +1,48 @@
+.feuillet {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  width: 74px;
+  height: 78px;
+  padding: 0 2px 6px;
+  background: var(--vichy);
+  background-size: 8px 8px;
+  border: var(--bord);
+  border-radius: 8px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Le papier commence sous la bande de tissu. */
+.feuillet::before {
+  content: "";
+  position: absolute;
+  inset: 14px 0 0;
+  background: var(--papier);
+  border-top: 2px solid var(--mure);
+}
+
+.jour,
+.mois {
+  position: relative;
+}
+
+.jour {
+  font: 900 2.1rem/1 var(--police-titre), sans-serif;
+}
+
+.jour[data-long] {
+  font-size: 1.45rem;
+  line-height: 1.35;
+}
+
+.mois {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.feuillet[data-passe] {
+  background: #e9e2e6;
+}

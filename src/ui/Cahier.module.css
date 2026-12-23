@@ -1,0 +1,30 @@
+.cahier {
+  padding: 40px clamp(20px, 4vw, 56px) 40px 82px;
+  background: var(--papier-ecolier), var(--papier);
+  border: var(--bord);
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: 0 7px 0 var(--mure);
+}
+
+.penche {
+  transform: rotate(-0.8deg);
+}
+
+.cahier h1,
+.cahier h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+/* Le texte tombe sur les lignes : un interligne de 32 px, celui de la réglure. */
+.cahier > p {
+  max-width: 34em;
+  margin-block: 20px;
+  font-size: 1.15rem;
+  line-height: 32px;
+}
+
+@media (max-width: 560px) {
+  .cahier {
+    padding: 34px 18px 34px 74px;
+  }
+}

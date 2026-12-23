@@ -1,0 +1,76 @@
+.feuille {
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: var(--reineclaude);
+  color: var(--mure);
+  border: 0;
+  border-right: var(--bord);
+  overscroll-behavior: contain;
+}
+
+.feuille[open] {
+  animation: glisser 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.feuille::backdrop {
+  background: rgb(43 15 30 / 0.55);
+}
+
+.dedans {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 100%;
+  padding: 10px 14px calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.dedans > button {
+  align-self: flex-start;
+}
+
+.dedans ul {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.dedans li a {
+  display: block;
+  padding: 7px 6px;
+  font: 900 clamp(1.9rem, 9.5vw, 2.7rem) / 1 var(--police-titre), sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.dedans li a[aria-current] {
+  color: var(--framboise);
+}
+
+.dedans > img {
+  position: absolute;
+  right: -34px;
+  bottom: -44px;
+  width: 190px;
+  transform: rotate(-9deg);
+}
+
+@media (max-height: 640px) {
+  .dedans > img {
+    display: none;
+  }
+}
+
+@keyframes glisser {
+  from {
+    transform: translateX(-60px);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,95 @@
+.entete {
+  position: sticky;
+  z-index: 60;
+  top: 0;
+  height: var(--nappe);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: var(--nappe);
+  align-items: center;
+  gap: 8px;
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+
+.entete::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -14px;
+  background: url("/marque/nappe.svg") repeat-x 0 100%;
+  pointer-events: none;
+}
+
+.cote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.droite {
+  justify-content: flex-end;
+}
+
+.pot {
+  align-self: start;
+  width: 104px;
+  margin-top: 5px;
+  /* Il pend sous la nappe et raccourcit quand on descend dans la page. */
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 3px 0 rgb(43 15 30 / 0.22));
+  border-radius: 20px;
+}
+
+.pot:hover img {
+  animation: balancer 0.9s ease-in-out;
+}
+
+.pot img {
+  width: 100%;
+  transform-origin: 50% 8%;
+}
+
+@keyframes balancer {
+  25% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  85% {
+    transform: rotate(2deg);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pot {
+      animation: remonter linear both;
+      animation-timeline: scroll(root);
+      animation-range: 40px 220px;
+    }
+  }
+}
+
+@keyframes remonter {
+  to {
+    transform: scale(0.62);
+  }
+}
+
+@media (max-width: 860px) {
+  .bureau {
+    display: none;
+  }
+
+  .pot {
+    width: 82px;
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 861px) {
+  .cote > button:first-child {
+    display: none;
+  }
+}

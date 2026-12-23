@@ -1,0 +1,55 @@
+.modeles {
+  display: grid;
+  gap: 16px;
+}
+
+.modeles :global(.bouton) {
+  justify-self: start;
+  align-self: end;
+}
+
+@media (min-width: 720px) {
+  .modeles {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .modeles > li {
+    grid-template-rows: auto auto 1fr auto;
+  }
+}
+
+.scene {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.scene > :first-child {
+  width: min(100%, 460px);
+}
+
+/* Trois petits chiffres, en grand. */
+.bilan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+
+.bilan > div {
+  padding: 4px 6px;
+}
+
+.bilan > div + div {
+  border-left: 2px dashed var(--mure-claire);
+}
+
+.bilan dt {
+  color: var(--mure-claire);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.bilan dd {
+  margin: 0;
+  font: 900 clamp(1.7rem, 8vw, 2.4rem) / 1.1 var(--police-titre), sans-serif;
+}

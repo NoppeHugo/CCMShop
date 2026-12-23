@@ -1,0 +1,54 @@
+.ecran {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  background: var(--vichy);
+  background-size: 48px 48px;
+  border: 0;
+}
+
+.ecran[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px;
+  justify-items: center;
+}
+
+.carte {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 460px);
+  max-height: 100%;
+  padding: 18px 20px 22px;
+  overflow: auto;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 26px;
+  corner-shape: bevel;
+  text-align: center;
+}
+
+.carte img {
+  width: 84px;
+}
+
+.promesse {
+  max-width: 12em;
+  font: 900 clamp(1.7rem, 8vw, 2.4rem) / 0.98 var(--police-titre), sans-serif;
+  text-transform: uppercase;
+}
+
+.qr {
+  width: min(100%, 46dvh);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

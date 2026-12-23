@@ -1,0 +1,36 @@
+.branche > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.branche code {
+  padding: 0.1em 0.35em;
+  background: var(--mirabelle-pale);
+  border-radius: 5px;
+  font: 700 0.88em/1.5 ui-monospace, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.branche > button {
+  justify-self: start;
+}
+
+.bloques {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.bloques .discret,
+.bloques :global(.discret) {
+  display: block;
+}
+
+.copies {
+  display: grid;
+  gap: 4px;
+}

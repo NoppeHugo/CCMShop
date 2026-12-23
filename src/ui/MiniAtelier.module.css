@@ -1,0 +1,120 @@
+.atelier {
+  --nom: 34px;
+  display: grid;
+}
+
+.fil {
+  width: min(100%, 860px);
+  margin: 0 auto -6px;
+  overflow: visible;
+}
+
+.perle {
+  animation: tomber 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes tomber {
+  from {
+    transform: translateY(-26px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.bocaux {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 0 1.5%;
+}
+
+/* La planche où les bocaux sont posés. */
+.bocaux::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 var(--nom);
+  height: 14px;
+  background: var(--mirabelle);
+  border: var(--bord);
+  border-radius: 3px;
+}
+
+.bocaux button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.bocal {
+  display: block;
+  padding-inline: 7%;
+  margin-bottom: -4px;
+  transform-origin: 50% 100%;
+  transition: transform 0.18s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.bocaux button:hover .bocal {
+  transform: translateY(-5px) rotate(-1.5deg);
+}
+
+.bocaux button:active .bocal {
+  transform: scale(0.95, 0.9);
+}
+
+.nom {
+  justify-self: center;
+  display: grid;
+  place-content: center;
+  max-width: 100%;
+  height: var(--nom);
+  padding: 0 8px;
+  overflow: hidden;
+  background: var(--papier);
+  border: 2px solid var(--mure);
+  border-radius: 6px;
+  color: var(--mure);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 26px;
+  margin-top: 34px;
+}
+
+@media (max-width: 760px) {
+  .atelier {
+    --nom: 42px;
+  }
+
+  .bocaux {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 22px;
+    padding: 0;
+  }
+
+  .bocaux::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(50% + 11px + var(--nom));
+    height: 14px;
+    background: var(--mirabelle);
+    border: var(--bord);
+    border-radius: 3px;
+  }
+
+  .nom {
+    font-size: 0.8125rem;
+    padding-inline: 5px;
+  }
+}

@@ -1,0 +1,132 @@
+.colis {
+  display: grid;
+  gap: 16px;
+}
+
+.colis > li + li {
+  padding-top: 16px;
+  border-top: 2px solid #eee4ea;
+}
+
+.article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.article img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  background: var(--reineclaude);
+  border: 2px solid var(--mure);
+  border-radius: 10px;
+}
+
+.recette {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.recette > img {
+  width: 100%;
+  max-width: 420px;
+  border: var(--bord);
+  border-radius: 12px;
+}
+
+.pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pieces > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  background: var(--reineclaude-pale);
+  border: 2px solid var(--mure);
+  border-radius: 99px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* La recette suit le fil : chaque groupe est accroché au suivant. */
+.suite {
+  counter-reset: rang;
+  display: grid;
+  gap: 0;
+  padding-left: 17px;
+  border-left: 5px solid var(--mirabelle);
+}
+
+.suite > li {
+  position: relative;
+}
+
+.suite > li::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  background: var(--papier);
+  border: 2.5px solid var(--mure);
+  border-radius: 50%;
+  translate: 0 -50%;
+}
+
+.perle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mot {
+  padding: 26px 18px 26px 74px;
+  background: var(--papier-ecolier), var(--papier);
+  border: var(--bord);
+  border-radius: 6px 12px 12px 6px;
+  line-height: 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.totaux {
+  display: grid;
+  gap: 4px;
+}
+
+.totaux > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.totaux dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totaux .somme {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--mure);
+  font-weight: 700;
+}
+
+.adresse {
+  font-style: normal;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+
+.adresse strong {
+  display: block;
+}

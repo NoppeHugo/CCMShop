@@ -1,0 +1,149 @@
+.etagere {
+  --ecart: clamp(14px, 2.6vw, 34px);
+  --planche: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(43%, 236px), 1fr));
+  gap: clamp(34px, 5vw, 60px) var(--ecart);
+  padding: 10px calc(var(--ecart) / 2) 14px;
+  overflow: clip;
+}
+
+.place {
+  position: relative;
+  min-width: 0;
+}
+
+.lien {
+  display: grid;
+  text-decoration: none;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-inline: 4px;
+  overflow: hidden;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  transition: transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo .pot {
+  padding: 16%;
+  object-fit: contain;
+}
+
+.verso {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+/* La planche : chaque place en porte un morceau, la dernière la prolonge jusqu'au mur. */
+.lien::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--ecart) / -2 - 1px);
+  right: calc(var(--ecart) / -2 - 1px);
+  height: var(--planche);
+  top: calc((100cqw - 8px) * 1.25);
+  background: var(--mirabelle);
+  border-block: var(--bord);
+}
+
+.place {
+  container-type: inline-size;
+}
+
+.place:last-child .lien::before {
+  right: -100vw;
+}
+
+/* L'étiquette accrochée au bord de la planche. */
+.prix {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  width: calc(100% - 6px);
+  margin-top: 4px;
+  padding: 9px 13px 10px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 8px;
+  corner-shape: bevel;
+  box-shadow: 0 4px 0 var(--mure);
+  transform: rotate(-0.7deg);
+}
+
+.place:nth-child(even) .prix {
+  transform: rotate(0.8deg);
+}
+
+.nom {
+  font: 700 1.05rem/1.2 var(--police-texte), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.montant {
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--framboise);
+}
+
+.pastille {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: -2px;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.place[data-parti] .photo {
+  filter: grayscale(0.75);
+  opacity: 0.7;
+}
+
+.place[data-parti] .montant {
+  color: var(--mure-claire);
+}
+
+@media (hover: hover) {
+  .lien:hover .photo {
+    transform: translateY(-9px) rotate(-0.6deg);
+  }
+
+  .lien:hover .verso {
+    opacity: 1;
+  }
+
+  .lien:hover .prix {
+    background: var(--mirabelle-pale);
+  }
+}
+
+@media (max-width: 560px) {
+  .prix {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nom {
+    font-size: 1rem;
+  }
+}

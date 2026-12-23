@@ -1,0 +1,46 @@
+.zone {
+  position: relative;
+}
+
+.nombre {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  margin-right: -6px;
+  padding-inline: 4px;
+  background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 12%), var(--framboise);
+  border: 2px solid var(--mure);
+  border-radius: 99px;
+  color: var(--papier);
+  font-size: 0.9rem;
+  line-height: 1;
+  animation: rebondir 0.45s cubic-bezier(0.2, 2, 0.4, 1);
+}
+
+.offre {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  padding: 0.2em 0.7em;
+  background: var(--mirabelle);
+  border: 2px solid var(--mure);
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: rotate(2deg);
+  pointer-events: none;
+}
+
+@keyframes rebondir {
+  0% {
+    transform: scale(0.3) translateY(-22px);
+  }
+}
+
+@media (max-width: 370px) {
+  .mot {
+    display: none;
+  }
+}

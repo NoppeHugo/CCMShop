@@ -1,0 +1,42 @@
+.idees {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 16px;
+}
+
+.idees a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: start;
+  text-decoration: none;
+}
+
+.idees img {
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--reineclaude);
+  border: var(--bord);
+  border-radius: 12px;
+  transition: transform 0.15s;
+}
+
+.idees a:hover img {
+  transform: rotate(-1.5deg) scale(1.02);
+}
+
+.idees strong {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.idees [data-absente] img {
+  opacity: 0.45;
+}
+
+.idees p {
+  margin-top: 6px;
+  line-height: 1.35;
+}
