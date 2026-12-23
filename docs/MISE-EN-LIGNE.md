@@ -24,11 +24,11 @@ Chez le registraire, deux enregistrements `A` vers l'adresse IP du serveur : `co
 
 ## 2. Le code et les réglages
 
-Si le dépôt est privé, une clé de déploiement en lecture seule (dépôt GitHub, Settings, Deploy keys) évite de laisser un accès complet sur le serveur.
-
 ```bash
-sudo install -d -o "$USER" /opt/colliers && git clone git@github.com:NoppeHugo/CCMShop.git /opt/colliers && cd /opt/colliers
+sudo install -d -o "$USER" /opt/colliers && git clone https://github.com/NoppeHugo/CCMShop.git /opt/colliers && cd /opt/colliers
 ```
+
+Cette adresse suffit tant que le dépôt est public. S'il devient privé, donnez au serveur une clé de déploiement en lecture seule (dépôt GitHub, Settings, Deploy keys), et clonez `git@github.com:NoppeHugo/CCMShop.git`.
 
 ```bash
 cp .env.example .env && chmod 600 .env && nano .env
