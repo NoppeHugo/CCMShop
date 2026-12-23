@@ -561,9 +561,10 @@ body:has(.g-corps) {
   border-top: var(--bord);
 }
 
+/* « Aujourd'hui » et « Commandes » sont plus longs que les trois autres. */
 .g-onglets ul.bas {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1.26fr)) repeat(2, minmax(0, 1fr)) minmax(0, 0.88fr);
 }
 
 .g-onglets .bas a {
@@ -573,7 +574,7 @@ body:has(.g-corps) {
   align-content: center;
   gap: 1px;
   height: 64px;
-  font-size: clamp(0.72rem, 3.2vw, 0.84rem);
+  font-size: clamp(0.66rem, 3.4vw, 0.84rem);
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
