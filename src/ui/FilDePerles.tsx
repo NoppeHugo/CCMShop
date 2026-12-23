@@ -10,7 +10,7 @@ export const Passage = ({ x }: { x: number }) => <span data-passage={x} classNam
 
 /**
  * Le fil conducteur, au sens propre : les perles tombées au fond du pot s'enfilent à mesure
- * qu'on descend, jusqu'au fermoir du pied de page.
+ * qu'on descend, jusqu'au fermoir du pied de page. Une perle enfilée le reste, même quand on remonte.
  */
 export function FilDePerles({ suite }: { suite: Apparence[] }) {
   const toile = useRef<SVGSVGElement>(null);
@@ -27,10 +27,24 @@ export function FilDePerles({ suite }: { suite: Apparence[] }) {
     let attente = 0;
     let largeurVue = 0;
     let hauteurVue = 0;
+    let plusBas = 0;
+
+    /** La ligne où les perles s'enfilent, aux trois quarts de l'écran, comptée depuis le haut de la page. */
+    const ici = () => window.innerHeight * 0.78 - parent.getBoundingClientRect().top;
+    const longueurA = (y: number) => {
+      let l = 0;
+      for (const h of hauteurs) {
+        if (h.y > y) break;
+        l = h.l;
+      }
+      return l;
+    };
 
     const tracer = () => {
       const boite = parent.getBoundingClientRect();
       const largeur = boite.width;
+      // Le téléphone tourné ou la barre d'adresse cachée changent la hauteur de la page : on garde sa place dedans.
+      if (hauteurVue > 0) plusBas = Math.max((plusBas * boite.height) / hauteurVue, ici());
       largeurVue = largeur;
       hauteurVue = boite.height;
       const points = [...parent.querySelectorAll<HTMLElement>("[data-passage]")].map((e) => ({
@@ -73,20 +87,24 @@ export function FilDePerles({ suite }: { suite: Apparence[] }) {
       const groupe = svg.querySelector("g:not(defs g)")!;
       const dedans = (x: number) => x > largeur * 0.04 && x < largeur * 0.96;
       let morceaux = "";
-      const places: number[] = [];
+      const places: { l: number; posee: boolean }[] = [];
+      const deja = longueurA(plusBas);
       let rang = 0;
       let dansGroupe = 0;
       for (let l = 90; l < total - 60; ) {
         const a = suite[rang % suite.length]!;
         const t = a.tailleMm * echelle;
-        const p = trait.getPointAtLength(l + t / 2);
+        const milieu = l + t / 2;
+        const p = trait.getPointAtLength(milieu);
         if (!dedans(p.x)) {
           l += 30;
           dansGroupe = 0;
           continue;
         }
-        morceaux += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${echelle})"><g class="${s.perle}"><use href="#e${rang % suite.length}"/></g></g>`;
-        places.push(l + t / 2);
+        // Déjà enfilée avant qu'on redessine : elle revient en place, sans retomber.
+        const posee = milieu <= deja;
+        morceaux += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${echelle})"><g class="${s.perle}"${posee ? " data-posee" : ""}><use href="#e${rang % suite.length}"/></g></g>`;
+        places.push({ l: milieu, posee });
         rang++;
         dansGroupe++;
         l += t;
@@ -96,28 +114,21 @@ export function FilDePerles({ suite }: { suite: Apparence[] }) {
         }
       }
       groupe.innerHTML = morceaux;
-      perles = [...groupe.children].map((n, i) => ({ l: places[i]!, noeud: n.firstElementChild as SVGElement, posee: false }));
+      perles = [...groupe.children].map((n, i) => ({ ...places[i]!, noeud: n.firstElementChild as SVGElement }));
       suivre();
     };
 
     const suivre = () => {
       attente = 0;
       if (!trait) return;
-      const y = calme ? Infinity : window.innerHeight * 0.78 - parent.getBoundingClientRect().top;
-      let jusquA = 0;
-      for (const h of hauteurs) {
-        if (h.y > y) break;
-        jusquA = h.l;
-      }
       const auBout = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 220;
-      if (auBout) jusquA = total;
+      plusBas = calme || auBout ? Infinity : Math.max(plusBas, ici());
+      const jusquA = longueurA(plusBas);
       trait.style.strokeDashoffset = `${total - jusquA}`;
       for (const p of perles) {
-        const posee = p.l <= jusquA;
-        if (posee !== p.posee) {
-          p.posee = posee;
-          p.noeud.toggleAttribute("data-posee", posee);
-        }
+        if (p.posee || p.l > jusquA) continue;
+        p.posee = true;
+        p.noeud.setAttribute("data-posee", "");
       }
       fermoir?.toggleAttribute("data-ferme", jusquA >= total - 1);
     };
