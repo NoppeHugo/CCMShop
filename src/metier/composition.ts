@@ -103,14 +103,14 @@ export function besoinsComposition(c: Composition): DetailsCreation["besoins"] {
 
 /** Renvoie la première raison pour laquelle ce collier ne peut pas être monté, ou null si tout va bien. */
 export function problemeComposition(c: Composition, atelier: Atelier, parId = index(atelier.fournitures)): string | null {
-  if (!atelier.longueurs.includes(c.longueurCm)) return "Cette longueur n'est plus proposée.";
+  if (!atelier.longueurs.includes(c.longueurCm)) return "Cette longueur n’est plus proposée.";
   const fil = parId.get(c.filId);
   if (!fil || fil.type !== "fil") return "Choisissez un fil.";
   const fermoir = parId.get(c.fermoirId);
   if (!fermoir || fermoir.type !== "fermoir") return "Choisissez un fermoir.";
   if (c.perles.length === 0 && !c.pendentifId) return "Ajoutez au moins une perle.";
-  if (c.perles.some((id) => parId.get(id)?.type !== "perle")) return "Une des perles n'est plus disponible.";
-  if (c.pendentifId && parId.get(c.pendentifId)?.type !== "pendentif") return "Ce pendentif n'est plus disponible.";
+  if (c.perles.some((id) => parId.get(id)?.type !== "perle")) return "Une des perles n’est plus disponible.";
+  if (c.pendentifId && parId.get(c.pendentifId)?.type !== "pendentif") return "Ce pendentif n’est plus disponible.";
   if (longueurOccupee(c, parId) > longueurDisponible(c) + 0.01) return "Il y a trop de perles pour cette longueur.";
   for (const { fournitureId, quantite } of besoinsComposition(c)) {
     const f = parId.get(fournitureId)!;

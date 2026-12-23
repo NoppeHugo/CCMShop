@@ -36,13 +36,13 @@ type Souci = { detail?: string; title?: string; message?: string; code?: string 
 function expliquer(corps: unknown, statut: number) {
   const c = corps as { errors?: Souci[]; error?: { message?: string }; detail?: string } | null;
   const details = [...(c?.errors ?? []).map((e) => e.detail ?? e.message ?? e.title), c?.error?.message, c?.detail].filter(Boolean);
-  if (statut === 401 || statut === 403) return "Sendcloud refuse les clés d'accès. Vérifiez-les dans le fichier de configuration du serveur.";
+  if (statut === 401 || statut === 403) return "Sendcloud refuse les clés d’accès. Vérifiez-les dans le fichier de configuration du serveur.";
   if (statut === 402) return "Sendcloud demande de régler le paiement de votre compte avant de créer des étiquettes.";
   return details.length > 0 ? `Sendcloud répond\u00a0: ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
 }
 
 async function appeler(chemin: string, { methode = "GET", corps, accepte = "application/json" }: { methode?: string; corps?: unknown; accepte?: string } = {}) {
-  if (!sendcloudBranche()) throw new EnvoiRefuse("Sendcloud n'est pas encore branché.");
+  if (!sendcloudBranche()) throw new EnvoiRefuse("Sendcloud n’est pas encore branché.");
   const cles = Buffer.from(`${process.env.SENDCLOUD_CLE_PUBLIQUE}:${process.env.SENDCLOUD_CLE_SECRETE}`).toString("base64");
   const url = chemin.startsWith("http") ? chemin : `${base()}${chemin}`;
   let reponse: Response;
@@ -226,18 +226,18 @@ const enCours = new Set<number>();
  */
 export async function creerEtiquette(commandeId: number): Promise<CommandeComplete> {
   const c = commandeParId(commandeId);
-  if (!c || !["payee", "prete"].includes(c.statut)) throw new EnvoiRefuse("Cette commande n'est plus à préparer.");
+  if (!c || !["payee", "prete"].includes(c.statut)) throw new EnvoiRefuse("Cette commande n’est plus à préparer.");
   if (c.etiquette) return c;
-  if (!c.adresse) throw new EnvoiRefuse("Cette commande n'a pas d'adresse d'envoi.");
+  if (!c.adresse) throw new EnvoiRefuse("Cette commande n’a pas d’adresse d’envoi.");
   const pays = (c.modeLivraison === "relais" ? c.relais?.pays : c.adresse.pays) ?? "BE";
   const zone = zoneDe(pays);
   const option = c.modeLivraison === "relais" ? zone?.optionRelais : zone?.optionDomicile;
-  if (!option) throw new EnvoiRefuse("Choisissez d'abord un transporteur pour ce pays, dans Réglages, Livraison.");
-  if (enCours.has(c.id)) throw new EnvoiRefuse("L'étiquette est déjà en route. Patientez un instant.");
+  if (!option) throw new EnvoiRefuse("Choisissez d’abord un transporteur pour ce pays, dans Réglages, Livraison.");
+  if (enCours.has(c.id)) throw new EnvoiRefuse("L’étiquette est déjà en route. Patientez un instant.");
 
   const { entreprise: e } = lireReglages();
   const depart = separerNumero(e.rue);
-  if (!depart.rue || !depart.numero || !e.codePostal) throw new EnvoiRefuse("Complétez d'abord l'adresse de l'atelier, dans Réglages, Entreprise.");
+  if (!depart.rue || !depart.numero || !e.codePostal) throw new EnvoiRefuse("Complétez d’abord l’adresse de l’atelier, dans Réglages, Entreprise.");
 
   enCours.add(c.id);
   try {

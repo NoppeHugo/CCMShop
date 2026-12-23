@@ -152,7 +152,7 @@ export function suivreColis(colisId: string, message: string, suivi: { numeroSui
   if (etape === "souci")
     return prevenir({
       titre: `Souci avec le colis ${c.numero}`,
-      corps: `Le colis de ${c.prenom} ${c.nom} n'a pas pu être livré. Regardez le suivi.`,
+      corps: `Le colis de ${c.prenom} ${c.nom} n’a pas pu être livré. Regardez le suivi.`,
       lien: `/admin/commandes/${c.id}`,
       etiquette: `colis-${c.id}`,
     });

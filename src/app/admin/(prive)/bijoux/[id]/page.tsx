@@ -34,7 +34,7 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
       <Tete
         titre={b.nom}
         retour={{ href: "/admin/bijoux", nom: "Bijoux" }}
-        sous={[b.exemple && "C'est un exemple.", b.publieLe && `En ligne depuis le ${dateLongue(b.publieLe)}.`, vendus > 0 && `${pluriel(vendus, "pièce vendue", "pièces vendues")}.`].filter(Boolean).join(" ") || undefined}
+        sous={[b.exemple && "C’est un exemple.", b.publieLe && `En ligne depuis le ${dateLongue(b.publieLe)}.`, vendus > 0 && `${pluriel(vendus, "pièce vendue", "pièces vendues")}.`].filter(Boolean).join(" ") || undefined}
       >
         <StatutBijou b={b} />
       </Tete>
@@ -54,15 +54,15 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
         {b.composition && pieces && <ApercuCollier composition={b.composition} pieces={pieces} />}
         <div>
           <h2 id="en-3d">En 3D</h2>
-          <p>{pieces ? "Les clients peuvent le faire tourner, le voir porté, et partir de lui pour composer le leur." : "Refaites-le perle par perle dans l'atelier\u00a0: les clients pourront le faire tourner et le voir porté."}</p>
+          <p>{pieces ? "Les clients peuvent le faire tourner, le voir porté, et partir de lui pour composer le leur." : "Refaites-le perle par perle dans l’atelier\u00a0: les clients pourront le faire tourner et le voir porté."}</p>
           <div className="g-boutons">
             <Link href={`/admin/bijoux/${b.id}/3d`} className="bouton petit clair">
               <Icone nom={pieces ? "crayon" : "tourner"} taille={22} />
               {pieces ? "La changer" : "Le refaire en 3D"}
             </Link>
             {pieces && (
-              <Bouton action={enleverVue3d.bind(null, b.id)} className="lien-simple" question="Enlever la vue 3D&nbsp;? Les photos restent." oui="L'enlever">
-                L&apos;enlever
+              <Bouton action={enleverVue3d.bind(null, b.id)} className="lien-simple" question="Enlever la vue 3D&nbsp;? Les photos restent." oui="L’enlever">
+                L’enlever
               </Bouton>
             )}
           </div>
@@ -89,8 +89,8 @@ export default async function PageBijou({ params }: PageProps<"/admin/bijoux/[id
           </Bouton>
         )}
         {(b.statut === "archive" || !b.publieLe) && (
-          <Bouton action={effacerBijou.bind(null, b.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon&nbsp;? On ne pourra pas revenir en arrière." oui="Oui, effacer">
-            L&apos;effacer
+          <Bouton action={effacerBijou.bind(null, b.id)} className="bouton petit clair" icone="poubelle" question="L’effacer pour de bon&nbsp;? On ne pourra pas revenir en arrière." oui="Oui, effacer">
+            L’effacer
           </Bouton>
         )}
       </div>

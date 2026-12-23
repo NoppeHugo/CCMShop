@@ -10,8 +10,8 @@ export const Copier = ({ texte, children, className = "bouton petit clair" }: { 
     className={className}
     onClick={() =>
       navigator.clipboard.writeText(texte).then(
-        () => annoncer("C'est copié."),
-        () => annoncer({ texte: "Le téléphone n'a pas voulu copier. Gardez le doigt appuyé sur le texte.", genre: "souci" }),
+        () => annoncer("C’est copié."),
+        () => annoncer({ texte: "Le téléphone n’a pas voulu copier. Gardez le doigt appuyé sur le texte.", genre: "souci" }),
       )
     }
   >

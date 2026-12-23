@@ -20,7 +20,7 @@ export default async function Inscrits() {
       <div className="g-pile">
         <AjouterInscrit />
         {inscrits.length === 0 ? (
-          <Vide mot="Personne pour l'instant. On peut s'inscrire au bas de chaque page du site, et en commandant." />
+          <Vide mot="Personne pour l’instant. On peut s’inscrire au bas de chaque page du site, et en commandant." />
         ) : (
           <ul className="g-liste">
             {inscrits.map((a) => (

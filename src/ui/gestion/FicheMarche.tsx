@@ -9,7 +9,7 @@ import { useAction } from "./useAction";
 
 export type ValeursMarche = { nom: string; lieu: string; debut: string; fin: string; horaires: string; visible: boolean };
 
-export function FicheMarche({ id, depart }: { id: number | null; depart: ValeursMarche }) {
+export function FicheMarche({ id, depart, passe }: { id: number | null; depart: ValeursMarche; passe?: boolean }) {
   const [v, setV] = useState(depart);
   const { lancer, enCours, champs } = useAction(garderMarche);
   const poser = (change: Partial<ValeursMarche>) => setV((a) => ({ ...a, ...change }));
@@ -26,13 +26,15 @@ export function FicheMarche({ id, depart }: { id: number | null; depart: Valeurs
         <Texte libelle="Les heures" facultatif valeur={v.horaires} changer={(horaires) => poser({ horaires })} erreur={champs.horaires} placeholder="de 10&nbsp;h à 20&nbsp;h" autoComplete="off" />
       </section>
       <section className="g-bloc">
-        <Interrupteur mot="Le montrer aux clients" aide="Sur la page Marchés, et sur l'accueil quand il approche." checked={v.visible} onChange={(e) => poser({ visible: e.target.checked })} />
+        <Interrupteur mot="Le montrer aux clients" aide="Sur la page Marchés, et sur l’accueil quand il approche." checked={v.visible} onChange={(e) => poser({ visible: e.target.checked })} />
       </section>
       {id !== null && (
         <div className="g-boutons">
-          <Link href={`/admin/nouvelles/ecrire?depart=marche&id=${id}`} className="bouton petit clair">
-            Écrire aux inscrits
-          </Link>
+          {!passe && (
+            <Link href={`/admin/nouvelles/ecrire?depart=marche&id=${id}`} className="bouton petit clair">
+              Écrire aux inscrits
+            </Link>
+          )}
           <Bouton action={effacerMarche.bind(null, id)} className="lien-simple" question="Effacer cette date&nbsp;?" oui="Effacer">
             Effacer
           </Bouton>

@@ -47,7 +47,7 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
       <div className="g-pile">
         <section className="g-bloc">
           <Options libelle="Où la donnerez-vous&nbsp;?" options={USAGES} valeur={v.support} changer={(x) => poser("support", x)} />
-          <Options libelle="Qu'est-ce qu'elle offre&nbsp;?" options={GENRES} valeur={v.genre} changer={(x) => poser("genre", x)} />
+          <Options libelle="Qu’est-ce qu’elle offre&nbsp;?" options={GENRES} valeur={v.genre} changer={(x) => poser("genre", x)} />
           {v.genre === "pourcentage" && (
             <div className={s.combien}>
               <Options libelle="Combien&nbsp;?" options={[10, 15, 20, 25].map((n) => ({ cle: n, nom: `${n} %` }))} valeur={v.pourcent} changer={(x) => poser("pourcent", x)} erreur={champs.pourcent} />
@@ -75,10 +75,10 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
               maxLength={20}
               className={s.code}
             />
-            <Texte libelle="Jusqu'au" facultatif type="date" valeur={v.fin} changer={(x) => poser("fin", x)} erreur={champs.fin} />
+            <Texte libelle="Jusqu’au" facultatif type="date" valeur={v.fin} changer={(x) => poser("fin", x)} erreur={champs.fin} />
           </div>
           <Texte libelle="Un petit mot, en haut" facultatif valeur={v.titre} changer={(x) => poser("titre", x)} erreur={champs.titre} maxLength={40} placeholder="Merci de votre visite&nbsp;!" autoCapitalize="sentences" autoComplete="off" />
-          <Texte libelle="Le texte" facultatif long valeur={v.message} changer={(x) => poser("message", x)} erreur={champs.message} maxLength={110} placeholder="Scannez, choisissez&nbsp;: c'est déjà déduit." autoCapitalize="sentences" />
+          <Texte libelle="Le texte" facultatif long valeur={v.message} changer={(x) => poser("message", x)} erreur={champs.message} maxLength={110} placeholder="Scannez, choisissez&nbsp;: c’est déjà déduit." autoCapitalize="sentences" />
         </section>
 
         <details className="g-plus">
@@ -86,10 +86,10 @@ export function FicheCarte({ id, depart, domaine, qr, distribuee }: { id: number
           <div className="g-pile serree">
             <Interrupteur mot="Une seule fois par personne" aide="On reconnaît les gens à leur adresse mail." checked={v.unParClient} onChange={(e) => poser("unParClient", e.target.checked)} />
             <div className="rangee deux">
-              <Texte libelle="À partir d'un achat de" facultatif valeur={v.minimum} changer={(x) => poser("minimum", x)} erreur={champs.minimum} unite="€" inputMode="decimal" placeholder="30" autoComplete="off" />
+              <Texte libelle="À partir d’un achat de" facultatif valeur={v.minimum} changer={(x) => poser("minimum", x)} erreur={champs.minimum} unite="€" inputMode="decimal" placeholder="30" autoComplete="off" />
               <Texte libelle="Valable à partir du" facultatif type="date" valeur={v.debut} changer={(x) => poser("debut", x)} erreur={champs.debut} />
             </div>
-            <Interrupteur mot="S'arrêter après un certain nombre" aide="Par exemple, pour les cinquante premiers." checked={v.maxUtilisations !== null} onChange={(e) => poser("maxUtilisations", e.target.checked ? 50 : null)} />
+            <Interrupteur mot="S’arrêter après un certain nombre" aide="Par exemple, pour les cinquante premiers." checked={v.maxUtilisations !== null} onChange={(e) => poser("maxUtilisations", e.target.checked ? 50 : null)} />
             {v.maxUtilisations !== null && <Compteur valeur={v.maxUtilisations} changer={(n) => poser("maxUtilisations", n)} libelle="Nombre de commandes" max={100_000} erreur={Boolean(champs.maxUtilisations)} />}
           </div>
         </details>

@@ -15,7 +15,7 @@ export function AjouterCreation({ jeton, nom, photo }: { jeton: string; nom: str
       }}
     >
       <Icone nom="panier" />
-      L&apos;ajouter au panier
+      L’ajouter au panier
     </button>
   );
 }

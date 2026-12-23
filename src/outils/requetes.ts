@@ -2,7 +2,7 @@ import "server-only";
 
 export const reponseJson = (donnees: unknown, statut = 200) => Response.json(donnees, { status: statut, headers: { "Cache-Control": "no-store" } });
 
-export const TROP_DE_DEMANDES = () => reponseJson({ erreur: "Beaucoup de demandes d'un coup. Réessayez dans quelques minutes." }, 429);
+export const TROP_DE_DEMANDES = () => reponseJson({ erreur: "Beaucoup de demandes d’un coup. Réessayez dans quelques minutes." }, 429);
 
 /** Lit le JSON envoyé par nos propres pages. Un autre site, un corps énorme ou illisible : undefined. */
 export async function lireCorps(req: Request, maximum = 100_000): Promise<unknown> {

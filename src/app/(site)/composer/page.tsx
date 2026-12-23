@@ -8,14 +8,14 @@ import s from "./composer.module.css";
 
 export const metadata: Metadata = {
   title: "Composer son collier en 3D",
-  description: "Choisissez vos perles une par une, voyez votre collier en trois dimensions, posé ou porté. Sylvie l'enfile à la main à Luingne et vous l'envoie.",
+  description: "Choisissez vos perles une par une, voyez votre collier en trois dimensions, posé ou porté. Sylvie l’enfile à la main à Luingne et vous l’envoie.",
 };
 
 export default async function Composer({ searchParams }: PageProps<"/composer">) {
   if (!atelierOuvert())
     return (
       <div className="contenu etroit page prose">
-        <h1>L&apos;atelier est fermé pour le moment</h1>
+        <h1>L’atelier est fermé pour le moment</h1>
         <p>
           Sylvie refait le plein de perles. En attendant, <Link href="/boutique">ses colliers à elle</Link> sont là, ou <Link href="/contact?sujet=Un%20collier%20sur%20mesure">dites-lui ce que vous cherchez</Link>.
         </p>

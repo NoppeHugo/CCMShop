@@ -12,7 +12,7 @@ import s from "./bijoux.module.css";
 export const metadata: Metadata = { title: "Bijoux" };
 
 const LISTES = [
-  { cle: "en_ligne", nom: "En vente", vide: "Aucun bijou en vente pour l'instant." },
+  { cle: "en_ligne", nom: "En vente", vide: "Aucun bijou en vente pour l’instant." },
   { cle: "brouillon", nom: "Pas encore en ligne", vide: "Rien en attente." },
   { cle: "archive", nom: "Rangés", vide: "Rien de rangé. Les bijoux que vous ne vendez plus viendront ici." },
 ] as const;

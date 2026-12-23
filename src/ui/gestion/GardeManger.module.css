@@ -1,5 +1,20 @@
-.etagere {
-  margin-bottom: 30px;
+.etageres {
+  display: grid;
+  gap: 30px;
+}
+
+/* Sur un grand écran, les petites étagères se mettent côte à côte. */
+@media (min-width: 1000px) {
+  .etageres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 34px 40px;
+  }
+
+  .etagere {
+    flex: 0 1 max(240px, calc(var(--n) * 122px));
+  }
 }
 
 .etagere h2 {

@@ -114,7 +114,7 @@ async function partir(): Promise<Envoi> {
       bilan = "parties";
     } else if (r.status === 400 || r.status === 422) {
       const { erreur } = (await r.json().catch(() => ({}))) as { erreur?: string };
-      modifier(v.cle, { etat: "refusee", souci: erreur ?? "La boutique n'en veut pas." });
+      modifier(v.cle, { etat: "refusee", souci: erreur ?? "La boutique n’en veut pas." });
     } else return "reseau";
   }
   return bilan;

@@ -80,7 +80,7 @@ export function relireArticles(articles: Article[], lien: Lien = bd()): LigneCom
           max === 0
             ? "Ce bijou vient de partir."
             : a.quantite > max
-              ? `Il n'en reste que ${max}.`
+              ? `Il n’en reste que ${max}.`
               : null,
         besoins: [{ varianteId: v.variante.id, quantite: a.quantite }],
         details: null,

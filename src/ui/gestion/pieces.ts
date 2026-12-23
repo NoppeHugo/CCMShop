@@ -4,10 +4,10 @@ import { nommerCouleur, type CleCouleur } from "@/outils/couleur";
 /** Comment on nomme les perles, les fils et les fermoirs, côté atelier. */
 
 export const TYPES: { cle: TypeFourniture; nom: string; un: string; nouveau: string; aide: string }[] = [
-  { cle: "perle", nom: "Perles", un: "une perle", nouveau: "Nouvelle perle", aide: "Aucune perle pour l'instant. Une photo, une taille, et la première est sur l'étagère." },
-  { cle: "fil", nom: "Fils et chaînes", un: "un fil", nouveau: "Nouveau fil", aide: "Aucun fil pour l'instant. Il en faut au moins un pour enfiler les perles." },
-  { cle: "fermoir", nom: "Fermoirs", un: "un fermoir", nouveau: "Nouveau fermoir", aide: "Aucun fermoir pour l'instant. Il en faut au moins un pour fermer un collier." },
-  { cle: "pendentif", nom: "Pendentifs", un: "un pendentif", nouveau: "Nouveau pendentif", aide: "Aucun pendentif. Ce n'est pas obligatoire\u00a0: l'atelier marche très bien sans." },
+  { cle: "perle", nom: "Perles", un: "une perle", nouveau: "Nouvelle perle", aide: "Aucune perle pour l’instant. Une photo, une taille, et la première est sur l’étagère." },
+  { cle: "fil", nom: "Fils et chaînes", un: "un fil", nouveau: "Nouveau fil", aide: "Aucun fil pour l’instant. Il en faut au moins un pour enfiler les perles." },
+  { cle: "fermoir", nom: "Fermoirs", un: "un fermoir", nouveau: "Nouveau fermoir", aide: "Aucun fermoir pour l’instant. Il en faut au moins un pour fermer un collier." },
+  { cle: "pendentif", nom: "Pendentifs", un: "un pendentif", nouveau: "Nouveau pendentif", aide: "Aucun pendentif. Ce n’est pas obligatoire\u00a0: l’atelier marche très bien sans." },
 ];
 
 type NomForme = { cle: Forme; nom: string; /** Place prise sur le fil, par rapport à la hauteur. */ long?: number };

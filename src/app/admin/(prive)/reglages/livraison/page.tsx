@@ -57,13 +57,13 @@ export default async function ReglerLivraison() {
         ))}
         {!branche && <p className="discret">Les points relais et les étiquettes à imprimer apparaîtront ici dès que Sendcloud sera branché.</p>}
         <section className="g-bloc">
-          <Bascule nom="retrait" mot="Venir chercher à l'atelier" aide="Gratuit pour le client." defaut={l.retrait}>
+          <Bascule nom="retrait" mot="Venir chercher à l’atelier" aide="Gratuit pour le client." defaut={l.retrait}>
             <Champ nom="retraitTexte" libelle="Où et quand" long defaut={l.retraitTexte} maxLength={300} />
           </Bascule>
         </section>
         <section className="g-bloc">
           <div style={{ maxWidth: 260 }}>
-            <Champ nom="emballageGrammes" libelle="Poids d'un emballage vide" defaut={String(l.emballageGrammes)} unite="g" inputMode="numeric" aide="Boîte, papier et enveloppe. Il s'ajoute au poids des bijoux." />
+            <Champ nom="emballageGrammes" libelle="Poids d’un emballage vide" defaut={String(l.emballageGrammes)} unite="g" inputMode="numeric" aide="Boîte, papier et enveloppe. Il s’ajoute au poids des bijoux." />
           </div>
         </section>
       </Reglage>

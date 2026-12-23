@@ -62,7 +62,7 @@ export function MiniAtelier({ perles, depart }: { perles: Fourniture[]; depart: 
       </ul>
       <div className={s.actions}>
         <Link href={rang.length > 0 ? `/composer?perles=${rang.join(",")}` : "/composer"} className="bouton soleil">
-          Continuer dans l'atelier 3D
+          Continuer dans l’atelier 3D
           <Icone nom="droite" />
         </Link>
         {rang.length > 0 && (

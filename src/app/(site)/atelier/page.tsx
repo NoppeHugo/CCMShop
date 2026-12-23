@@ -8,7 +8,7 @@ import { cheminPhoto, jeuPhotos } from "@/outils/photo";
 import { Cahier } from "@/ui/Cahier";
 import s from "./atelier.module.css";
 
-export const metadata: Metadata = { title: "L'atelier de Sylvie", description: "Qui enfile les perles\u00a0? Sylvie, à Luingne, près de Mouscron." };
+export const metadata: Metadata = { title: "L’atelier de Sylvie", description: "Qui enfile les perles\u00a0? Sylvie, à Luingne, près de Mouscron." };
 
 export default function Atelier() {
   const { histoire, entreprise: e } = lireReglages();

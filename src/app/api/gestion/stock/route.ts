@@ -30,5 +30,5 @@ export const POST = reserve(async (req) => {
     if (!avant) return null;
     return fixerStock(tx, cle[0] === "v" ? { varianteId: id } : { fournitureId: id }, valeur ?? avant.s + ecart!);
   });
-  return stock === null ? reponseJson({ erreur: "Il n'existe plus. Rechargez la page." }, 404) : reponseJson({ stock });
+  return stock === null ? reponseJson({ erreur: "Il n’existe plus. Rechargez la page." }, 404) : reponseJson({ stock });
 });

@@ -13,7 +13,7 @@ export function ImprimerRecettes() {
   return (
     <button type="button" className="bouton petit clair pas-imprimer" onClick={imprimer}>
       <Icone nom="imprimante" taille={22} />
-      L&apos;imprimer
+      L’imprimer
     </button>
   );
 }

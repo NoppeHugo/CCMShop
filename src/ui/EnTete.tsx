@@ -12,7 +12,7 @@ export function EnTete({ composer, marches }: { composer: boolean; marches: bool
   const menu: LienMenu[] = [
     ...gauche,
     { href: "/cadeaux", nom: "À offrir" },
-    { href: "/atelier", nom: "L'atelier" },
+    { href: "/atelier", nom: "L’atelier" },
     ...(marches ? [{ href: "/marches", nom: "Les marchés" }] : []),
     { href: "/questions", nom: "Livraison et questions" },
     { href: "/contact", nom: "Écrire à Sylvie" },
@@ -32,7 +32,7 @@ export function EnTete({ composer, marches }: { composer: boolean; marches: bool
       </Link>
       <div className={`${s.cote} ${s.droite}`}>
         <Link href="/atelier" className={`languette ${s.bureau}`}>
-          L'atelier
+          L’atelier
         </Link>
         <BoutonPanier className="languette" icone={<Icone nom="panier" taille={22} />} />
       </div>

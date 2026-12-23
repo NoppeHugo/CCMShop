@@ -38,7 +38,7 @@ export default async function PageStock({ searchParams }: PageProps<"/admin/stoc
     });
   return (
     <div className="g-page">
-      <Tete titre="Le stock" sous="Touchez + ou −, ou écrivez le nombre après avoir compté. C'est enregistré tout de suite." />
+      <Tete titre="Le stock" sous="Touchez + ou −, ou écrivez le nombre après avoir compté. C’est enregistré tout de suite." />
       <Stock lignes={[...bijoux, ...fournitures]} depart={montrer === "bas" ? "bas" : "bijoux"} />
     </div>
   );

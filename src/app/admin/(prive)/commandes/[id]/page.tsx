@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/admin/commandes/[
   return { title: c ? `Commande ${c.numero ?? ""}` : "Commande" };
 }
 
-const PAIEMENTS = { en_ligne: "Payée en ligne", especes: "Payée en espèces", carte: "Payée par carte", autre: "Payée", demonstration: "Paiement d'essai" } as const;
+const PAIEMENTS = { en_ligne: "Payée en ligne", especes: "Payée en espèces", carte: "Payée par carte", autre: "Payée", demonstration: "Paiement d’essai" } as const;
 /** « 34,50 », comme on l'écrit dans un champ. */
 const enSaisie = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
@@ -67,7 +67,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
             <p>
               Reçue le {dateLongue(x.recueLe)}. <strong>{x.nom}</strong> renvoie&nbsp;: {x.lignes.map((l) => (l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom)).join(", ")}.{x.motif && ` «\u00a0${x.motif}\u00a0»`}
             </p>
-            <p>Rendez l&apos;argent quand le colis est revenu, ou quand le client prouve qu&apos;il l&apos;a envoyé. Au plus tard le {dateLongue(new Date(x.recueLe.getTime() + 14 * 86_400_000))}, sauf si vous attendez encore le colis.</p>
+            <p>Rendez l’argent quand le colis est revenu, ou quand le client prouve qu’il l’a envoyé. Au plus tard le {dateLongue(new Date(x.recueLe.getTime() + 14 * 86_400_000))}, sauf si vous attendez encore le colis.</p>
             <RendreArgent
               id={c.id}
               propose={enSaisie(montantARendre(c, x.lignes))}
@@ -96,7 +96,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
 
         {cadeau && (
           <section className="g-bloc soleil">
-            <h2>C&apos;est un cadeau</h2>
+            <h2>C’est un cadeau</h2>
             {c.emballageCadeau && <Cocher cle={`${c.id}-emballage`}>Emballer en cadeau</Cocher>}
             {c.adresse?.destinataire && <p>Il part directement chez {c.adresse.destinataire}. Ne mettez ni facture ni prix dans la boîte.</p>}
             {c.messageCadeau && (
@@ -128,7 +128,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                       </span>
                     ))}
                   </address>
-                  {c.modeLivraison === "domicile" && <Copier texte={[nomSurColis(c), ...lignesAdresse(c.adresse)].join("\n")}>Copier l&apos;adresse</Copier>}
+                  {c.modeLivraison === "domicile" && <Copier texte={[nomSurColis(c), ...lignesAdresse(c.adresse)].join("\n")}>Copier l’adresse</Copier>}
                 </>
               )}
             </section>
@@ -177,7 +177,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
                 </Papier>
               ))}
             </div>
-            <p className="discret">{auMarche ? "Pas de facture pour une vente au marché\u00a0: elle est dans l'export des ventes." : `${c.prenom} a déjà reçu sa facture par mail.`}</p>
+            <p className="discret">{auMarche ? "Pas de facture pour une vente au marché\u00a0: elle est dans l’export des ventes." : `${c.prenom} a déjà reçu sa facture par mail.`}</p>
           </section>
         </div>
 
@@ -195,7 +195,7 @@ export default async function PageCommande({ params }: PageProps<"/admin/command
 
         {!auMarche && reste > 0 && attendues.length === 0 && (
           <details className="g-plus">
-            <summary>Rendre de l&apos;argent</summary>
+            <summary>Rendre de l’argent</summary>
             <RendreArgent id={c.id} propose={enSaisie(reste)} maximum={prix(reste)} enDemonstration={enDemonstration} />
           </details>
         )}
@@ -239,15 +239,15 @@ function AFaire({ c }: { c: CommandeComplete }) {
   if (c.modeLivraison === "retrait")
     return (
       <section className="g-bloc pomme">
-        <h2>{c.statut === "payee" ? "Quand c'est prêt" : "Elle attend chez vous"}</h2>
-        <p>{c.statut === "payee" ? `Quand tout est emballé, ${c.prenom} reçoit un mail pour venir la chercher.` : `${c.prenom} sait que c'est prêt. Fixez le moment ensemble, par mail ou par téléphone.`}</p>
+        <h2>{c.statut === "payee" ? "Quand c’est prêt" : "Elle attend chez vous"}</h2>
+        <p>{c.statut === "payee" ? `Quand tout est emballé, ${c.prenom} reçoit un mail pour venir la chercher.` : `${c.prenom} sait que c’est prêt. Fixez le moment ensemble, par mail ou par téléphone.`}</p>
         {c.statut === "payee" ? (
           <Bouton action={direPrete.bind(null, c.id)} icone="coche">
-            C&apos;est prêt, prévenir {c.prenom}
+            C’est prêt, prévenir {c.prenom}
           </Bouton>
         ) : (
           <Bouton action={remettre.bind(null, c.id)} icone="coche">
-            Je l&apos;ai remise à {c.prenom}
+            Je l’ai remise à {c.prenom}
           </Bouton>
         )}
       </section>
@@ -260,31 +260,31 @@ function AFaire({ c }: { c: CommandeComplete }) {
   if (c.colisId)
     return (
       <section className="g-bloc pomme">
-        <h2>L&apos;étiquette est prête</h2>
+        <h2>L’étiquette est prête</h2>
         <p>
           Imprimez-la, collez-la, déposez le colis{c.transporteur && ` chez ${c.transporteur}`}. Ensuite, prévenez {c.prenom}.
         </p>
         <Papier href={`/api/gestion/commandes/${c.id}/etiquette`} nom={`etiquette-${c.numero}.pdf`} className="bouton soleil">
-          Ouvrir l&apos;étiquette
+          Ouvrir l’étiquette
         </Papier>
         <Expedier id={c.id} prenom={c.prenom} simple />
         <Bouton action={jeterEtiquette.bind(null, c.id)} className="lien-simple" question="Annuler cette étiquette chez Sendcloud&nbsp;?" oui="Oui, annuler">
-          Annuler l&apos;étiquette
+          Annuler l’étiquette
         </Bouton>
       </section>
     );
 
   return (
     <section className="g-bloc pomme">
-      <h2>L&apos;envoyer</h2>
+      <h2>L’envoyer</h2>
       {parSendcloud ? (
         <>
-          <p>Emballez tout, puis demandez l&apos;étiquette. Elle est déjà remplie.</p>
+          <p>Emballez tout, puis demandez l’étiquette. Elle est déjà remplie.</p>
           <Bouton action={faireEtiquette.bind(null, c.id)} icone="imprimante">
-            Faire l&apos;étiquette
+            Faire l’étiquette
           </Bouton>
           <details className="g-plus">
-            <summary>L&apos;envoyer autrement</summary>
+            <summary>L’envoyer autrement</summary>
             <Expedier id={c.id} prenom={c.prenom} />
           </details>
         </>
@@ -320,7 +320,7 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
             <span>
               <strong>{l.quantite > 1 ? `${l.quantite} × ${l.nom}` : l.nom}</strong>
               <br />
-              <span className="discret">{l.genre === "creation" ? "Composé dans l'atelier\u00a0: la recette est dessous" : prix(l.prixCents)}</span>
+              <span className="discret">{l.genre === "creation" ? "Composé dans l’atelier\u00a0: la recette est dessous" : prix(l.prixCents)}</span>
             </span>
           </span>
         );

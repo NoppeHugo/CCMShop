@@ -87,7 +87,7 @@ export default function Accueil() {
         <section className={`contenu ${s.sortis}`}>
           <Passage x={103} />
           <div className={s.intitule}>
-            <h2>Tout juste sortis de l'atelier</h2>
+            <h2>Tout juste sortis de l’atelier</h2>
             <Link href="/boutique" className="bouton clair petit">
               Toute la boutique
               <Icone nom="droite" taille={20} />
@@ -102,7 +102,7 @@ export default function Accueil() {
         <section className={s.composer}>
           <Passage x={-3} />
           <div className="contenu">
-            <h2>Piochez, enfilez, c'est le vôtre</h2>
+            <h2>Piochez, enfilez, c’est le vôtre</h2>
             <p className={s.chapeau}>Les perles de Sylvie sont dans ces bocaux. Touchez-en un pour commencer. Vous verrez votre collier en 3D, à plat ou porté, puis elle le monte pour de vrai.</p>
             <MiniAtelier perles={bocaux} depart={depart} />
           </div>
@@ -118,7 +118,7 @@ export default function Accueil() {
           <p>{enFrancais(premierParagraphe)}</p>
           <p className={`main ${s.signature}`}>{r.entreprise.gerante.split(" ")[0]}</p>
           <Link href="/atelier" className="bouton clair petit">
-            Visiter l'atelier
+            Visiter l’atelier
             <Icone nom="droite" taille={20} />
           </Link>
         </Cahier>
@@ -137,13 +137,13 @@ export default function Accueil() {
         <Passage x={-3} />
         <div className={`contenu ${s.offrirDedans}`}>
           <div>
-            <h2>C'est pour offrir&nbsp;?</h2>
+            <h2>C’est pour offrir&nbsp;?</h2>
             <ul className={s.promesses}>
               {r.cadeau.actif && (
                 <li>
                   <Icone nom="cadeau" taille={30} />
                   <span>
-                    <strong>L'emballage cadeau</strong> {r.cadeau.prixCents > 0 ? <>pour {prix(r.cadeau.prixCents)}</> : "est offert"}
+                    <strong>L’emballage cadeau</strong> {r.cadeau.prixCents > 0 ? <>pour {prix(r.cadeau.prixCents)}</> : "est offert"}
                   </span>
                 </li>
               )}
@@ -173,7 +173,7 @@ export default function Accueil() {
           <div className={s.carte} aria-hidden="true">
             <p className="main">
               Joyeux anniversaire Mamie&nbsp;!<br />
-              On l'a choisi tous les trois.
+              On l’a choisi tous les trois.
               <br />
               Gros bisous
             </p>

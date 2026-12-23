@@ -23,9 +23,9 @@ export async function seConnecter(_avant: EtatAcces, f: FormData): Promise<EtatA
   const ip = await adresseIp();
   const essai = `connexion:${email}:${ip}`;
   if (!autoriser(essai, 8, 15 * MINUTE) || !autoriser(`connexion:${ip}`, 40, 15 * MINUTE) || !autoriser(`connexion:${email}`, 80, HEURE))
-    return { ok: false, message: "Beaucoup d'essais d'affilée. Attendez un quart d'heure, ou choisissez un nouveau mot de passe.", email };
+    return { ok: false, message: "Beaucoup d’essais d’affilée. Attendez un quart d’heure, ou choisissez un nouveau mot de passe.", email };
   const compte = await verifierConnexion(email, texte(f, "motDePasse", 200));
-  if (!compte) return { ok: false, message: "L'adresse ou le mot de passe n'est pas le bon. Vérifiez les majuscules.", email };
+  if (!compte) return { ok: false, message: "L’adresse ou le mot de passe n’est pas le bon. Vérifiez les majuscules.", email };
   oublierEssais(essai);
   await ouvrirSession(compte.id);
   redirect("/admin");
@@ -41,7 +41,7 @@ export async function demanderLien(_avant: EtatAcces, f: FormData): Promise<Etat
 }
 
 export async function choisirAcces(jeton: string, _avant: EtatAcces, f: FormData): Promise<EtatAcces> {
-  if (!autoriser(`bienvenue:${await adresseIp()}`, 20, HEURE)) return { ok: false, message: "Beaucoup d'essais d'affilée. Réessayez dans une heure." };
+  if (!autoriser(`bienvenue:${await adresseIp()}`, 20, HEURE)) return { ok: false, message: "Beaucoup d’essais d’affilée. Réessayez dans une heure." };
   const lu = schemaMotDePasse.safeParse(f.get("motDePasse"));
   if (!lu.success) return { ok: false, message: lu.error.issues[0]!.message };
   const id = await choisirMotDePasse(jeton, lu.data);
@@ -65,13 +65,13 @@ export const inviterQuelquun = async (f: FormData) =>
     mailInvitation(compte, lien);
     return smtpRegle()
       ? { ok: true, message: `Un mail est parti vers ${compte.email}.` }
-      : { ok: true, message: "L'accès est créé. Les mails ne sont pas branchés\u00a0: envoyez-lui le lien vous-même.", lien };
+      : { ok: true, message: "L’accès est créé. Les mails ne sont pas branchés\u00a0: envoyez-lui le lien vous-même.", lien };
   });
 
 export const retirerAcces = async (id: number) =>
   gerer((u) => {
-    if (u.id === id) return refus("C'est votre propre accès. Demandez à quelqu'un d'autre de le retirer.");
-    return retirerCompte(z.number().int().parse(id)) ? { ok: true, message: "Cet accès est retiré." } : refus("C'est le dernier accès\u00a0: il faut en garder un.");
+    if (u.id === id) return refus("C’est votre propre accès. Demandez à quelqu’un d’autre de le retirer.");
+    return retirerCompte(z.number().int().parse(id)) ? { ok: true, message: "Cet accès est retiré." } : refus("C’est le dernier accès\u00a0: il faut en garder un.");
   });
 
 export const deconnecterAppareil = async (sessionId: string) =>

@@ -19,7 +19,7 @@ export function FormulaireNouvelles() {
       </label>
       <input id="nouvelles-email" className="saisie" type="email" name="email" autoComplete="email" placeholder="vous@exemple.be" required aria-invalid={Boolean(champs.email) || undefined} aria-describedby="nouvelles-erreur" />
       <button className="bouton petit" aria-busy={enCours}>
-        Je m'inscris
+        Je m’inscris
       </button>
       <Piege />
       <p id="nouvelles-erreur" className={`erreur ${s.erreur}`} role="alert">

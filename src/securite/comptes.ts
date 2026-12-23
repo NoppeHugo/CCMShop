@@ -9,8 +9,8 @@ import { chiffrerMotDePasse, verifierMotDePasse } from "./motdepasse";
 
 export const schemaMotDePasse = z
   .string()
-  .min(10, "Au moins 10 caractères. Trois mots au hasard, c'est parfait.")
-  .max(200, "C'est un peu long.");
+  .min(10, "Au moins 10 caractères. Trois mots au hasard, c’est parfait.")
+  .max(200, "C’est un peu long.");
 
 const HEURE = 3_600_000;
 

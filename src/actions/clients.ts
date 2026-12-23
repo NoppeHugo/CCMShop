@@ -28,7 +28,7 @@ const erreurs = (e: { issues: { path: PropertyKey[]; message: string }[] }, f: F
 const estUnRobot = (f: FormData) => Boolean(f.get("site"));
 
 export async function sAbonner(_avant: Reponse, f: FormData): Promise<Reponse> {
-  const message = "C'est noté\u00a0! Un petit mail vient de partir vers votre boîte.";
+  const message = "C’est noté\u00a0! Un petit mail vient de partir vers votre boîte.";
   if (estUnRobot(f)) return { ok: true, message };
   if (!autoriser(`nouvelles:${await adresseIp()}`, 5, HEURE)) return trop(f);
   const lu = schemaAbonne.safeParse({ email: f.get("email"), origine: "site" });
@@ -41,7 +41,7 @@ export async function sAbonner(_avant: Reponse, f: FormData): Promise<Reponse> {
 }
 
 export async function ecrire(_avant: Reponse, f: FormData): Promise<Reponse> {
-  const message = "Votre message est chez Sylvie. Elle répond dès qu'elle lève le nez de ses perles.";
+  const message = "Votre message est chez Sylvie. Elle répond dès qu’elle lève le nez de ses perles.";
   if (estUnRobot(f)) return { ok: true, message };
   const lu = schemaMessage.safeParse(Object.fromEntries(f));
   if (!lu.success) return erreurs(lu.error, f);
@@ -52,13 +52,13 @@ export async function ecrire(_avant: Reponse, f: FormData): Promise<Reponse> {
 
 export async function noterRappel(_avant: Reponse, f: FormData): Promise<Reponse> {
   const lu = schemaRappel.safeParse(Object.fromEntries(f));
-  if (estUnRobot(f)) return { ok: true, message: "C'est noté." };
+  if (estUnRobot(f)) return { ok: true, message: "C’est noté." };
   if (!lu.success) return erreurs(lu.error, f);
   if (!autoriser(`rappel:${await adresseIp()}`, 10, HEURE)) return trop(f);
   const r = ajouterRappel(lu.data);
   if (!r) return { ok: false, message: "Vous avez déjà vingt rappels. Effacez-en un depuis un de nos mails.", saisie: saisieDe(f) };
   mailRappelInscrit(r);
-  return { ok: true, message: `C'est noté\u00a0: on vous écrit deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}.` };
+  return { ok: true, message: `C’est noté\u00a0: on vous écrit deux semaines avant ${r.occasion.toLowerCase()} de ${r.pourQui}.` };
 }
 
 export async function effacerRappel(jeton: string) {

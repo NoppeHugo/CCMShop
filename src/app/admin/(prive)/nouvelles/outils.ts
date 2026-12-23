@@ -33,7 +33,7 @@ function marcheAnnonce(m: Marche): Pick<SaisieNouvelle, "sujet" | "texte"> {
   const heures = m.horaires ? `, ${m.horaires}` : "";
   return {
     sujet: /^march[eé]/i.test(m.nom) ? `On se voit au ${m.nom.charAt(0).toLowerCase()}${m.nom.slice(1)}\u00a0?` : `On se voit bientôt\u00a0? ${m.nom}`,
-    texte: lettre(`Je déballe mes colliers ${periode(m.debut, m.fin)}${heures}\u00a0: ${m.nom}, ${m.lieu}.`, "Venez les essayer, toucher les perles et papoter un peu. Si l'un d'eux vous a tapé dans l'œil sur le site, dites-le-moi avant\u00a0: je l'emporte."),
+    texte: lettre(`Je déballe mes colliers ${periode(m.debut, m.fin)}${heures}\u00a0: ${m.nom}, ${m.lieu}.`, "Venez les essayer, toucher les perles et papoter un peu. Si l’un d’eux vous a tapé dans l'œil sur le site, dites-le-moi avant\u00a0: je l’emporte."),
   };
 }
 
@@ -44,7 +44,7 @@ export function departNouvelle(sujet: SujetNouvelle, marcheId: number): SaisieNo
       .filter((b) => b.stock > 0)
       .toSorted((a, b) => b.id - a.id)
       .slice(0, 4);
-    return { ...commun, sujet: "De nouveaux colliers sont sortis de l'atelier", texte: lettre("J'ai enfilé de nouveaux colliers ces derniers temps. Les voici, à peine sortis de la boîte à perles."), bijoux: derniers.map((b) => b.id) };
+    return { ...commun, sujet: "De nouveaux colliers sont sortis de l’atelier", texte: lettre("J’ai enfilé de nouveaux colliers ces derniers temps. Les voici, à peine sortis de la boîte à perles."), bijoux: derniers.map((b) => b.id) };
   }
   if (sujet === "marche") {
     const m = marcheParId(marcheId) ?? marchesAVenir(1)[0];

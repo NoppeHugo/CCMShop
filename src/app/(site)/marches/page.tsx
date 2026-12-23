@@ -14,7 +14,7 @@ export default function Marches() {
       <h1>Venez essayer en vrai</h1>
       {marches.length === 0 ? (
         <p className={s.phrase}>
-          Pas de date prévue pour l&apos;instant. Laissez votre adresse en bas de la page, on vous prévient du prochain, ou <Link href="/boutique">regardez la boutique</Link>.
+          Pas de date prévue pour l’instant. Laissez votre adresse en bas de la page, on vous prévient du prochain, ou <Link href="/boutique">regardez la boutique</Link>.
         </p>
       ) : (
         <>

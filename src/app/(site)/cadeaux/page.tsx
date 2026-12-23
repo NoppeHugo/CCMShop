@@ -26,8 +26,8 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
         <ol className={s.etapes}>
           {cadeau.actif && (
             <li>
-              <h2>On l&apos;emballe</h2>
-              <p>{cadeau.prixCents > 0 ? `Papier, ruban et petite boîte pour ${prix(cadeau.prixCents)}.` : "Papier, ruban et petite boîte, c'est offert."} Cochez la case dans le panier.</p>
+              <h2>On l’emballe</h2>
+              <p>{cadeau.prixCents > 0 ? `Papier, ruban et petite boîte pour ${prix(cadeau.prixCents)}.` : "Papier, ruban et petite boîte, c’est offert."} Cochez la case dans le panier.</p>
             </li>
           )}
           <li>
@@ -35,7 +35,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
             <p>Vous le tapez, {prenom} le recopie à la main sur une carte.</p>
           </li>
           <li>
-            <h2>On l&apos;envoie chez la personne</h2>
+            <h2>On l’envoie chez la personne</h2>
             <p>Directement chez elle si vous voulez. Aucun prix dans le colis&nbsp;: la facture arrive dans vos mails.</p>
           </li>
         </ol>
@@ -50,7 +50,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
                 </Link>
                 {paliers.map((p) => (
                   <Link key={p} href={`/cadeaux?budget=${p}#idees`} className="languette" aria-current={choisi === p ? "page" : undefined} scroll={false}>
-                    Jusqu&apos;à {p} €
+                    Jusqu’à {p} €
                   </Link>
                 ))}
               </nav>
@@ -69,7 +69,7 @@ export default async function Cadeaux({ searchParams }: PageProps<"/cadeaux">) {
           <div className={`contenu ${s.penseDedans}`}>
             <div>
               <h2>Le pense-bête</h2>
-              <p>L&apos;anniversaire de Mamie, la fête des mères, vos dix ans de mariage. Notez la date une fois&nbsp;: on vous écrit deux semaines avant, chaque année. C&apos;est gratuit, et ça s&apos;efface d&apos;un clic.</p>
+              <p>L’anniversaire de Mamie, la fête des mères, vos dix ans de mariage. Notez la date une fois&nbsp;: on vous écrit deux semaines avant, chaque année. C’est gratuit, et ça s’efface d’un clic.</p>
             </div>
             <PenseBete />
           </div>

@@ -35,7 +35,7 @@ export function QrPleinEcran({ carte, mot = "Montrer le QR code", className = "b
             <img src="/marque/pot-decoupe.svg" alt="" width={972} height={1032} />
             <p className={s.promesse}>{carte.promesse}</p>
             <div className={s.qr} dangerouslySetInnerHTML={{ __html: carte.svg }} />
-            <p className="main">Visez avec l&apos;appareil photo</p>
+            <p className="main">Visez avec l’appareil photo</p>
             <p className="discret">
               ou le code <strong>{carte.code}</strong> sur la boutique
             </p>

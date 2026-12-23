@@ -17,18 +17,18 @@ export default async function Nouvelles() {
   const derniere = parties[0];
   return (
     <div className="g-page">
-      <Tete titre="Écrire aux clients" sous="Un mail à tous ceux qui ont laissé leur adresse. Une ou deux fois par mois, pas plus&nbsp;: c'est comme ça qu'on aime vous lire." />
+      <Tete titre="Écrire aux clients" sous="Un mail à tous ceux qui ont laissé leur adresse. Une ou deux fois par mois, pas plus&nbsp;: c’est comme ça qu’on aime vous lire." />
       <div className="g-pile">
         <Link href="/admin/nouvelles/inscrits" className={`g-bloc pomme ${s.inscrits}`}>
           <span className={s.nombre}>{inscrits}</span>
           <span>
             <strong>{inscrits > 1 ? "personnes inscrites" : "personne inscrite"}</strong>
-            <span className="discret">{derniere ? `Votre dernier mail est parti ${ilYa(derniere.creeLe)}.` : "Voir la liste, ou ajouter quelqu'un rencontré au marché"}</span>
+            <span className="discret">{derniere ? `Votre dernier mail est parti ${ilYa(derniere.creeLe)}.` : "Voir la liste, ou ajouter quelqu’un rencontré au marché"}</span>
           </span>
           <Icone nom="droite" />
         </Link>
         <section className="g-pile serree" aria-labelledby="quoi">
-          <h2 id="quoi">Qu&apos;avez-vous à leur dire&nbsp;?</h2>
+          <h2 id="quoi">Qu’avez-vous à leur dire&nbsp;?</h2>
           <ul className="g-liste">
             {sujets().map((x) => (
               <li key={x.cle}>

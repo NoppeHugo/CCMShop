@@ -9,7 +9,7 @@ export const GET = () =>
   Response.json(
     {
       id: "/admin",
-      name: "Colliers-Colliers, l'arrière-boutique",
+      name: "Colliers-Colliers, l’arrière-boutique",
       short_name: "Ma boutique",
       description: "Commandes, bijoux, stock et caisse du marché.",
       lang: "fr-BE",

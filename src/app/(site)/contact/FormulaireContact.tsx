@@ -17,7 +17,7 @@ export function FormulaireContact({ sujet }: { sujet: string }) {
         <Champ nom="nom" libelle="Votre nom" autoComplete="name" required erreur={champs.nom} defaultValue={etat?.saisie?.nom} />
         <Champ nom="email" libelle="Votre adresse mail" type="email" autoComplete="email" required erreur={champs.email} defaultValue={etat?.saisie?.email} />
       </div>
-      <Champ nom="sujet" libelle="C'est à propos de" required defaultValue={etat?.saisie?.sujet ?? sujet} erreur={champs.sujet} />
+      <Champ nom="sujet" libelle="C’est à propos de" required defaultValue={etat?.saisie?.sujet ?? sujet} erreur={champs.sujet} />
       <Champ nom="message" libelle="Votre message" long required erreur={champs.message} defaultValue={etat?.saisie?.message} />
       <Piege />
       {etat && !etat.ok && (

@@ -7,11 +7,11 @@ import { bijouParId } from "@/metier/catalogue";
 import { gerer, refus, Souci, verifier } from "./commun";
 
 const numero = z.number().int().positive();
-const PHOTO_D_ABORD = "Ajoutez une photo d'abord\u00a0: sans elle, personne ne l'achètera.";
+const PHOTO_D_ABORD = "Ajoutez une photo d’abord\u00a0: sans elle, personne ne l’achètera.";
 
 function bijou(id: number) {
   const b = bijouParId(numero.parse(id));
-  if (!b) throw new Souci("Ce bijou n'existe plus.");
+  if (!b) throw new Souci("Ce bijou n’existe plus.");
   return b;
 }
 
@@ -35,7 +35,7 @@ export const changerStatut = async (id: number, statut: StatutBijou) =>
     const futur = z.enum(STATUTS_BIJOU).parse(statut);
     if (futur === "en_ligne" && b.photos.length === 0) return refus(PHOTO_D_ABORD);
     changerStatutBijou(b.id, futur);
-    const mots = { en_ligne: `${b.nom} est de nouveau en vente.`, brouillon: `${b.nom} n'est plus en vente.`, archive: `${b.nom} est rangé.` };
+    const mots = { en_ligne: `${b.nom} est de nouveau en vente.`, brouillon: `${b.nom} n’est plus en vente.`, archive: `${b.nom} est rangé.` };
     return { ok: true, message: mots[futur] };
   });
 
@@ -69,7 +69,7 @@ export const changerNomRayon = async (id: number, nom: string) =>
     const lu = verifier(nomRayon, nom);
     if (!lu.ok) return lu.retour;
     renommerRayon(numero.parse(id), lu.v);
-    return { ok: true, message: "C'est changé." };
+    return { ok: true, message: "C’est changé." };
   });
 
 export const effacerRayon = async (id: number) =>

@@ -20,13 +20,13 @@ export function Inviter() {
   });
   return (
     <form className="g-bloc pomme" onSubmit={envoyer} noValidate>
-      <h2>Inviter quelqu&apos;un</h2>
+      <h2>Inviter quelqu’un</h2>
       <div className="rangee deux">
         <Texte libelle="Son prénom" name="nom" valeur={nom} changer={setNom} erreur={champs.nom} autoComplete="off" autoCapitalize="words" />
         <Texte libelle="Son adresse mail" name="email" type="email" valeur={email} changer={setEmail} erreur={champs.email} inputMode="email" autoComplete="off" autoCapitalize="none" />
       </div>
       <button className="bouton petit" aria-busy={enCours} style={{ justifySelf: "start" }}>
-        L&apos;inviter
+        L’inviter
       </button>
       {lien && (
         <div className="avis soleil">

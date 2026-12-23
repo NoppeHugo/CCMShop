@@ -31,6 +31,6 @@ export async function envoyerPhoto(source: Blob): Promise<{ ok: true; photo: Pho
     const lu = await r.json();
     return r.ok ? { ok: true, photo: lu } : { ok: false, erreur: lu.erreur };
   } catch {
-    return { ok: false, erreur: "La photo n'est pas partie. Vérifiez le réseau." };
+    return { ok: false, erreur: "La photo n’est pas partie. Vérifiez le réseau." };
   }
 }

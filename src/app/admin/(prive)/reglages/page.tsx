@@ -22,7 +22,7 @@ export default async function Reglages() {
   const e = r.entreprise;
   const pays = r.livraison.zones.filter((z) => z.actif);
   const belgique = pays.find((z) => z.pays === "BE");
-  const manque = [!e.rue && "l'adresse", !e.bce && "le numéro d'entreprise", !e.email && "le mail"].filter((x) => x !== false);
+  const manque = [!e.rue && "l’adresse", !e.bce && "le numéro d’entreprise", !e.email && "le mail"].filter((x) => x !== false);
   const aBrancher = [(!stripeBranche() || stripeEnTest()) && "les paiements", !smtpRegle() && "les mails", !sendcloudBranche() && "les envois"].filter((x) => x !== false);
   const bloques = smtpRegle() ? mailsBloques().length : 0;
   const rangs: Rang[] = [
@@ -33,9 +33,9 @@ export default async function Reglages() {
       etat: !r.boutique.ouverte ? "Fermée\u00a0: on ne peut pas commander" : r.boutique.vacances ? "En vacances" : `Ouverte, postée en ${pluriel(r.boutique.delaiJours, "jour")}`,
       souci: !r.boutique.ouverte,
     },
-    { href: "livraison", icone: "camion", titre: "Livraison", etat: belgique ? `${enumerer(pays.map((z) => NOMS_PAYS[z.pays]!))}. ${prix(belgique.domicileCents)} en Belgique` : pays.length ? enumerer(pays.map((z) => NOMS_PAYS[z.pays]!)) : "Retrait à l'atelier seulement" },
-    { href: "atelier", icone: "collier", titre: "L'atelier en 3D", etat: r.creation.active ? `Ouvert, ${prix(r.creation.mainOeuvreCents)} de main-d'œuvre` : "Fermé" },
-    { href: "attentions", icone: "cadeau", titre: "Petites attentions", etat: [r.cadeau.actif && `Emballage à ${prix(r.cadeau.prixCents)}`, r.marketing.merciActif && "mail de remerciement"].filter(Boolean).join(", ") || "Rien pour l'instant" },
+    { href: "livraison", icone: "camion", titre: "Livraison", etat: belgique ? `${enumerer(pays.map((z) => NOMS_PAYS[z.pays]!))}. ${prix(belgique.domicileCents)} en Belgique` : pays.length ? enumerer(pays.map((z) => NOMS_PAYS[z.pays]!)) : "Retrait à l’atelier seulement" },
+    { href: "atelier", icone: "collier", titre: "L’atelier en 3D", etat: r.creation.active ? `Ouvert, ${prix(r.creation.mainOeuvreCents)} de main-d'œuvre` : "Fermé" },
+    { href: "attentions", icone: "cadeau", titre: "Petites attentions", etat: [r.cadeau.actif && `Emballage à ${prix(r.cadeau.prixCents)}`, r.marketing.merciActif && "mail de remerciement"].filter(Boolean).join(", ") || "Rien pour l’instant" },
     { href: "histoire", icone: "crayon", titre: "Votre histoire", etat: r.histoire.photo ? r.histoire.titre : "Il manque une photo de vous" },
     { href: "entreprise", icone: "maison", titre: "Vos coordonnées", etat: manque.length ? `Il manque ${enumerer(manque)}` : `${e.rue}, ${e.ville}`, souci: manque.length > 0 },
     { href: "acces", icone: "cle", titre: "Qui a accès", etat: enumerer(listerComptes().map((c) => c.nom)) },

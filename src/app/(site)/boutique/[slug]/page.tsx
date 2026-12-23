@@ -90,7 +90,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
                 <strong>Celui-ci est parti.</strong> Sylvie peut souvent en refaire un dans le même esprit.
               </p>
               <p className={s.suites}>
-                {aRefaire && <Link href={`/composer?bijou=${b.slug}`}>Le refaire dans l&apos;atelier 3D</Link>}
+                {aRefaire && <Link href={`/composer?bijou=${b.slug}`}>Le refaire dans l’atelier 3D</Link>}
                 <Link href={`/contact?sujet=${encodeURIComponent(`Un collier comme «\u00a0${b.nom}\u00a0»`)}`}>Lui demander</Link>
               </p>
             </div>
@@ -99,7 +99,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
           {aRefaire && b.stock > 0 && (
             <Link href={`/composer?bijou=${b.slug}`} className={`lien-simple ${s.refaire}`}>
               <Icone nom="crayon" taille={22} />
-              Changer ses perles dans l&apos;atelier 3D
+              Changer ses perles dans l’atelier 3D
             </Link>
           )}
 
@@ -115,7 +115,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
             <li>
               <Icone nom="colis" />
               {boutique.vacances
-                ? "L'atelier est en pause\u00a0: le colis partira au retour de Sylvie."
+                ? "L’atelier est en pause\u00a0: le colis partira au retour de Sylvie."
                 : boutique.delaiJours > 0
                   ? `Emballé et posté sous ${pluriel(boutique.delaiJours, "jour ouvrable", "jours ouvrables")}`
                   : "Emballé et posté le jour même"}
@@ -129,7 +129,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
             )}
             <li>
               <Icone nom="retour" />
-              14 jours pour changer d&apos;avis
+              14 jours pour changer d’avis
             </li>
           </ul>
           <Partager titre={b.nom} chemin={`/boutique/${b.slug}`} />
@@ -137,7 +137,7 @@ export default async function Fiche({ params }: PageProps<"/boutique/[slug]">) {
       </article>
 
       <section className={`etiquette ${s.etiquette}`} aria-labelledby="etiquette">
-        <h2 id="etiquette">Sur l&apos;étiquette</h2>
+        <h2 id="etiquette">Sur l’étiquette</h2>
         <dl>
           {etiquette.map((l) => (
             <div key={l.terme}>

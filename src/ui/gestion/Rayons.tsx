@@ -64,7 +64,7 @@ export function Rayons({ rayons }: { rayons: Rayon[] }) {
         </div>
         <button className="bouton petit" aria-busy={ajoute} style={{ justifySelf: "start" }}>
           <Icone nom="plus" taille={22} />
-          L&apos;ajouter
+          L’ajouter
         </button>
       </form>
     </div>

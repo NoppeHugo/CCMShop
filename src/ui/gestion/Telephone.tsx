@@ -34,14 +34,14 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
     setEnCours(true);
     try {
       const abonnement = await abonner(clePublique);
-      if (abonnement === "refuse") annoncer({ texte: "Le téléphone a dit non. Regardez juste au-dessus comment le faire changer d'avis.", genre: "souci" });
+      if (abonnement === "refuse") annoncer({ texte: "Le téléphone a dit non. Regardez juste au-dessus comment le faire changer d’avis.", genre: "souci" });
       else {
         const r = await abonnerCetAppareil(abonnement);
         if (r.ok) await essayerNotification();
-        annoncer(r.ok ? "C'est allumé. Une notification d'essai arrive." : { texte: r.message, genre: "souci" });
+        annoncer(r.ok ? "C’est allumé. Une notification d’essai arrive." : { texte: r.message, genre: "souci" });
       }
     } catch {
-      annoncer({ texte: "Le téléphone n'a pas voulu. Fermez l'application, rouvrez-la, et réessayez.", genre: "souci" });
+      annoncer({ texte: "Le téléphone n’a pas voulu. Fermez l’application, rouvrez-la, et réessayez.", genre: "souci" });
     }
     setVu(await lire());
     setEnCours(false);
@@ -66,7 +66,7 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
         <div className={s.qr} dangerouslySetInnerHTML={{ __html: qr }} />
         <div className="g-pile serree">
           <h2>Prenez votre téléphone</h2>
-          <p>Visez ce code avec l&apos;appareil photo. La page s&apos;ouvre sur le téléphone, et vous guide pour la suite.</p>
+          <p>Visez ce code avec l’appareil photo. La page s’ouvre sur le téléphone, et vous guide pour la suite.</p>
           {notifications !== "impossible" && (
             <button type="button" className="lien-simple" style={{ justifySelf: "start" }} onClick={allumer} disabled={enCours}>
               Recevoir aussi les notifications sur cet ordinateur
@@ -82,21 +82,21 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
         <li data-fait={installee || undefined}>
           <Perle n={1} fait={installee} />
           <div className="g-bloc">
-            <h2>Poser l&apos;icône sur l&apos;écran</h2>
+            <h2>Poser l’icône sur l’écran</h2>
             {installee ? (
-              <p>C&apos;est fait. Vous ouvrez la boutique comme n&apos;importe quelle application.</p>
+              <p>C’est fait. Vous ouvrez la boutique comme n’importe quelle application.</p>
             ) : genre === "iphone" ? (
               <ol className={s.gestes}>
                 <li>
-                  Touchez <Icone nom="partage" taille={20} /> <strong>Partager</strong>, en bas de l&apos;écran ou à côté de l&apos;adresse.
+                  Touchez <Icone nom="partage" taille={20} /> <strong>Partager</strong>, en bas de l’écran ou à côté de l’adresse.
                 </li>
                 <li>
-                  Descendez, et touchez <strong>Sur l&apos;écran d&apos;accueil</strong>.
+                  Descendez, et touchez <strong>Sur l’écran d’accueil</strong>.
                 </li>
                 <li>
                   Touchez <strong>Ajouter</strong>. Fermez Safari, et ouvrez la boutique depuis le pot de confiture.
                 </li>
-                <li>Remettez votre mot de passe. C&apos;est la seule fois.</li>
+                <li>Remettez votre mot de passe. C’est la seule fois.</li>
               </ol>
             ) : invitation ? (
               <button type="button" className="bouton" onClick={() => void installer()}>
@@ -106,7 +106,7 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
               <ol className={s.gestes}>
                 <li>Touchez les trois points, en haut à droite de Chrome.</li>
                 <li>
-                  Touchez <strong>Ajouter à l&apos;écran d&apos;accueil</strong>, puis <strong>Installer</strong>.
+                  Touchez <strong>Ajouter à l’écran d’accueil</strong>, puis <strong>Installer</strong>.
                 </li>
               </ol>
             )}
@@ -133,7 +133,7 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
           ) : notifications === "impossible" ? (
             <p>
               {genre === "iphone" && !installee
-                ? "Sur un iPhone, il faut d'abord l'étape 1. Ouvrez ensuite la boutique depuis son icône, et revenez ici\u00a0: Plus, puis Sur le téléphone."
+                ? "Sur un iPhone, il faut d’abord l’étape 1. Ouvrez ensuite la boutique depuis son icône, et revenez ici\u00a0: Plus, puis Sur le téléphone."
                 : genre === "iphone"
                   ? "Cet iPhone est trop ancien, ou pas à jour. Il faut iOS 16.4 au moins\u00a0: Réglages, Général, Mise à jour logicielle."
                   : "Ce navigateur ne sait pas recevoir de notifications. Ouvrez cette page avec Chrome."}
@@ -141,7 +141,7 @@ export function Telephone({ clePublique, qr }: { clePublique: string; qr: string
           ) : notifications === "bloquees" ? (
             <p>
               Les notifications sont bloquées pour la boutique.{" "}
-              {genre === "iphone" ? "Ouvrez Réglages, Notifications, Ma boutique, et allumez-les." : "Gardez le doigt sur l'icône de la boutique, touchez Infos, puis Notifications, et allumez-les."} Puis revenez ici.
+              {genre === "iphone" ? "Ouvrez Réglages, Notifications, Ma boutique, et allumez-les." : "Gardez le doigt sur l’icône de la boutique, touchez Infos, puis Notifications, et allumez-les."} Puis revenez ici.
             </p>
           ) : (
             <>

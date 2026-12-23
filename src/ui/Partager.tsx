@@ -16,13 +16,13 @@ export async function partagerLien({ titre, texte, chemin }: { titre: string; te
   }
   try {
     await navigator.clipboard.writeText(url);
-    annoncer("Le lien est copié. Il n'y a plus qu'à le coller dans un message.");
+    annoncer("Le lien est copié. Il n’y a plus qu’à le coller dans un message.");
   } catch {
     window.prompt("Copiez ce lien\u00a0:", url);
   }
 }
 
-export function Partager({ titre, texte, chemin, mot = "Envoyer à quelqu'un", className = "lien-simple" }: { titre: string; texte?: string; chemin: string; mot?: string; className?: string }) {
+export function Partager({ titre, texte, chemin, mot = "Envoyer à quelqu’un", className = "lien-simple" }: { titre: string; texte?: string; chemin: string; mot?: string; className?: string }) {
   return (
     <button type="button" className={className} onClick={() => partagerLien({ titre, texte, chemin })} style={{ display: "inline-flex", alignItems: "center", gap: "0.5em" }}>
       <Icone nom="partage" taille={22} />

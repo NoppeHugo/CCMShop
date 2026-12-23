@@ -37,7 +37,7 @@ function preparer(c: CommandeComplete): Choix | string {
       refus: rendues.has(l.id)
         ? "Rétractation déjà reçue."
         : l.genre === "creation" && !creation.retractable
-          ? "Vous l'avez composé vous-même\u00a0: il est fait rien que pour vous et ne peut pas être rendu."
+          ? "Vous l’avez composé vous-même\u00a0: il est fait rien que pour vous et ne peut pas être rendu."
           : "",
     })),
   };
@@ -52,7 +52,7 @@ export async function retractationDe(jeton: string): Promise<EtatRetractation> {
 
 export async function seRetracter(avant: EtatRetractation, f: FormData): Promise<EtatRetractation> {
   if (!autoriser(`retractation:${await adresseIp()}`, 15, HEURE))
-    return { etape: "recherche", erreur: "Trop d'essais d'un coup. Réessayez dans une heure, ou écrivez à Sylvie.", numero: "", email: "" };
+    return { etape: "recherche", erreur: "Trop d’essais d’un coup. Réessayez dans une heure, ou écrivez à Sylvie.", numero: "", email: "" };
 
   if (avant?.etape !== "choix") {
     const numero = String(f.get("numero") ?? "").replace(/\D/g, "");
@@ -83,7 +83,7 @@ export async function seRetracter(avant: EtatRetractation, f: FormData): Promise
           .get();
         return l && commandeParId(l.id);
       })();
-  const lu = c ? preparer(c) : "Cette commande n'existe plus.";
+  const lu = c ? preparer(c) : "Cette commande n’existe plus.";
   if (typeof lu === "string" || !c) return { etape: "recherche", erreur: typeof lu === "string" ? lu : "", numero: String(avant.numero), email: avant.email };
 
   const voulues = new Set(f.getAll("ligne").map(Number));

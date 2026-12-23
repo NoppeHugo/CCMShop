@@ -22,7 +22,7 @@ type Texte = (typeof TEXTES)[number];
 type Saisie = Record<Texte, string> & { pays: Pays; mode: ModeLivraison; ailleurs: boolean };
 
 const CLE = "commande-v1";
-const NOMS_MODES: Record<ModeLivraison, string> = { domicile: "À domicile", relais: "En point relais", retrait: "À l'atelier" };
+const NOMS_MODES: Record<ModeLivraison, string> = { domicile: "À domicile", relais: "En point relais", retrait: "À l’atelier" };
 
 /** Ce qui a déjà été tapé revient si la personne recharge la page ou revient du paiement. */
 function lireSaisie(pays: PaysLivre[]): Saisie {
@@ -144,7 +144,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
   return (
     <>
       <h1>Commander</h1>
-      {abandon && !souci && <p className={`avis soleil ${s.avis}`}>Le paiement n&apos;a pas été fait. Rien n&apos;a été débité, et votre panier est intact.</p>}
+      {abandon && !souci && <p className={`avis soleil ${s.avis}`}>Le paiement n’a pas été fait. Rien n’a été débité, et votre panier est intact.</p>}
       {vacances && <p className={`avis soleil ${s.avis}`}>{vacances}</p>}
       <form ref={formulaire} className={s.colonnes} onSubmit={commander} noValidate>
         <div className={s.parties}>
@@ -204,7 +204,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                   <label className="case">
                     <input type="checkbox" checked={f.ailleurs} onChange={(e) => changer({ ailleurs: e.target.checked })} />
                     <span>
-                      <strong>C&apos;est un cadeau, envoyez-le directement chez la personne.</strong> Aucun prix n&apos;est dans le colis.
+                      <strong>C’est un cadeau, envoyez-le directement chez la personne.</strong> Aucun prix n’est dans le colis.
                     </span>
                   </label>
                 )}
@@ -246,7 +246,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
           {panier ? (
             <>
               <Articles panier={panier} />
-              <Totaux panier={panier} livraison={f.mode === "retrait" ? "Retrait à l'atelier" : `Livraison ${f.mode === "relais" ? "en point relais" : "à domicile"}`} occupe={!aJour} />
+              <Totaux panier={panier} livraison={f.mode === "retrait" ? "Retrait à l’atelier" : `Livraison ${f.mode === "relais" ? "en point relais" : "à domicile"}`} occupe={!aJour} />
               {panier.code && !panier.code.ok && (
                 <p className="erreur">
                   {panier.code.raison}{" "}
@@ -257,7 +257,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
               )}
               {!panier.achetable && (
                 <p className="erreur">
-                  Un article n&apos;est plus disponible. <Link href="/panier">Voir le panier</Link>
+                  Un article n’est plus disponible. <Link href="/panier">Voir le panier</Link>
                 </p>
               )}
             </>
@@ -271,7 +271,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                 oublierErreurs(["conditions"]);
               }} aria-invalid={Boolean(champs.conditions) || undefined} />
             <span>
-              J&apos;accepte les <Link href="/conditions" target="_blank">conditions de vente</Link>.
+              J’accepte les <Link href="/conditions" target="_blank">conditions de vente</Link>.
             </span>
           </label>
           {champs.conditions && <p className="erreur">{champs.conditions}</p>}
@@ -295,7 +295,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
                 Bancontact ou carte, sur la page sécurisée de Stripe.
               </>
             ) : (
-              "La boutique n'encaisse pas encore. Revenez très vite."
+              "La boutique n’encaisse pas encore. Revenez très vite."
             )}
           </p>
         </aside>
@@ -373,13 +373,13 @@ function ChoixRelais({ pays, codePostal, ville, choisi, choisir, erreur }: { pay
     };
   }, [cle]);
 
-  if (!complet) return <p className="avis soleil">Tapez votre code postal&nbsp;: les points relais les plus proches s&apos;affichent ici.</p>;
+  if (!complet) return <p className="avis soleil">Tapez votre code postal&nbsp;: les points relais les plus proches s’affichent ici.</p>;
   if (lu?.cle !== cle) return <p className="discret">On cherche les points relais autour de chez vous…</p>;
   return (
     <div className={s.relais} role="radiogroup" aria-label="Point relais" aria-invalid={Boolean(erreur) || undefined} tabIndex={erreur ? -1 : undefined}>
       {erreur && <p className="erreur">{erreur}</p>}
       {lu.erreur && <p className="erreur">{lu.erreur}</p>}
-      {!lu.erreur && lu.liste.length === 0 && <p>Aucun point relais près d&apos;ici. Choisissez la livraison à domicile.</p>}
+      {!lu.erreur && lu.liste.length === 0 && <p>Aucun point relais près d’ici. Choisissez la livraison à domicile.</p>}
       {lu.liste.map((r) => (
         <label key={r.id} className="choix">
           <input type="radio" name="relais" checked={choisi?.id === r.id} onChange={() => choisir(r)} />

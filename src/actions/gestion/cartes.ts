@@ -9,7 +9,7 @@ const numero = z.number().int().positive();
 
 function carte(id: number) {
   const c = campagneParId(numero.parse(id));
-  if (!c) throw new Souci("Cette carte n'existe plus.");
+  if (!c) throw new Souci("Cette carte n’existe plus.");
   return c;
 }
 
@@ -27,7 +27,7 @@ export const garderCarte = async (id: number | null, saisie: SaisieCampagne) =>
 export const changerCarte = async (id: number, actif: boolean) =>
   gerer(() => {
     activerCampagne(carte(id).id, z.boolean().parse(actif));
-    return { ok: true, message: actif ? "La réduction marche à nouveau." : "C'est arrêté\u00a0: le code ne donne plus de réduction." };
+    return { ok: true, message: actif ? "La réduction marche à nouveau." : "C’est arrêté\u00a0: le code ne donne plus de réduction." };
   });
 
 /** Glisser cette réduction dans le mail de remerciement, ou l'en sortir. */

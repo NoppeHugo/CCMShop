@@ -21,7 +21,7 @@ export default async function PageBienvenue({ params }: PageProps<"/admin/bienve
   return (
     <>
       <h1>Bonjour {compte.nom}</h1>
-      <p>Choisissez le mot de passe de votre arrière-boutique. Vous ne le taperez qu&apos;une fois par appareil.</p>
+      <p>Choisissez le mot de passe de votre arrière-boutique. Vous ne le taperez qu’une fois par appareil.</p>
       <Bienvenue jeton={jeton} email={compte.email} />
     </>
   );

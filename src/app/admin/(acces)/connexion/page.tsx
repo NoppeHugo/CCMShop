@@ -10,7 +10,7 @@ export default async function PageConnexion() {
   if (await utilisateurConnecte()) redirect("/admin");
   return (
     <>
-      <h1>L&apos;arrière-boutique</h1>
+      <h1>L’arrière-boutique</h1>
       <Connexion />
       <Oubli />
     </>

@@ -16,7 +16,7 @@ export default async function Ecrire({ searchParams }: PageProps<"/admin/nouvell
   const inscrits = abonnesActifs().length;
   return (
     <div className="g-page large">
-      <Tete titre="Écrire un mail" retour={{ href: "/admin/nouvelles", nom: "Écrire aux clients" }} sous={inscrits > 0 ? `Il partira vers ${pluriel(inscrits, "personne")}.` : "Personne n'a encore laissé son adresse. Vous pouvez déjà préparer votre texte."} />
+      <Tete titre="Écrire un mail" retour={{ href: "/admin/nouvelles", nom: "Écrire aux clients" }} sous={inscrits > 0 ? `Il partira vers ${pluriel(inscrits, "personne")}.` : "Personne n’a encore laissé son adresse. Vous pouvez déjà préparer votre texte."} />
       <EcrireNouvelle
         sujet={sujet === "marche" && id ? `marche-${Number(id)}` : sujet}
         depart={departNouvelle(sujet, Number(id))}

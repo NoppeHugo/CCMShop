@@ -15,7 +15,7 @@ import { RangCommande } from "@/ui/gestion/Commande";
 import { Vide } from "@/ui/gestion/Tete";
 import s from "./aujourdhui.module.css";
 
-export const metadata: Metadata = { title: "Aujourd'hui" };
+export const metadata: Metadata = { title: "Aujourd’hui" };
 
 const jour = () => new Intl.DateTimeFormat("fr-BE", { timeZone: "Europe/Brussels", weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
@@ -37,8 +37,8 @@ export default async function Aujourdhui() {
     ...retractations.map(({ retractation: x, numero }) => ({ cle: `r${x.id}`, icone: "retour" as const, titre: `${x.nom} renvoie un bijou`, aide: `Commande ${numero}, à rembourser`, href: `/admin/commandes/${x.commandeId}`, rouge: true })),
     ...(nonLus ? [{ cle: "messages", icone: "message" as const, titre: pluriel(nonLus, "message à lire", "messages à lire"), aide: "Des clients attendent une réponse", href: "/admin/messages" }] : []),
     ...(bas.length ? [{ cle: "stock", icone: "bocal" as const, titre: `Il en reste peu\u00a0: ${bas.slice(0, 2).map((b) => b.nom).join(", ")}${bas.length > 2 ? `, et ${bas.length - 2} autres` : ""}`, aide: "Voir le stock", href: "/admin/stock?montrer=bas" }] : []),
-    ...(bloques ? [{ cle: "mails", icone: "enveloppe" as const, titre: pluriel(bloques, "mail n'est pas parti", "mails ne sont pas partis"), aide: "Voir pourquoi, et les renvoyer", href: "/admin/reglages/branchements", rouge: true }] : []),
-    ...(!paiementPossible() ? [{ cle: "paiement", icone: "cle" as const, titre: "Personne ne peut payer pour l'instant", aide: "Les paiements ne sont pas branchés", href: "/admin/reglages/branchements", rouge: true }] : []),
+    ...(bloques ? [{ cle: "mails", icone: "enveloppe" as const, titre: pluriel(bloques, "mail n’est pas parti", "mails ne sont pas partis"), aide: "Voir pourquoi, et les renvoyer", href: "/admin/reglages/branchements", rouge: true }] : []),
+    ...(!paiementPossible() ? [{ cle: "paiement", icone: "cle" as const, titre: "Personne ne peut payer pour l’instant", aide: "Les paiements ne sont pas branchés", href: "/admin/reglages/branchements", rouge: true }] : []),
     ...(!r.boutique.ouverte ? [{ cle: "fermee", icone: "porte" as const, titre: "La boutique est fermée", aide: "On ne peut pas commander en ligne", href: "/admin/reglages/boutique", rouge: true }] : []),
     ...(r.boutique.vacances ? [{ cle: "vacances", icone: "drapeau" as const, titre: "Vous êtes en vacances", aide: "Un mot prévient les clients en haut du site", href: "/admin/reglages/boutique" }] : []),
   ];
@@ -114,7 +114,7 @@ export default async function Aujourdhui() {
         {ventes.nombre > 0 && (
           <Link href="/admin/chiffres" className={`g-bloc ${s.ventes}`}>
             <span>
-              <strong>Vendu aujourd&apos;hui</strong>
+              <strong>Vendu aujourd’hui</strong>
               <span className="discret">
                 {[ventes.siteCents > 0 && `${prix(ventes.siteCents)} sur le site`, ventes.marcheCents > 0 && `${prix(ventes.marcheCents)} au marché`].filter(Boolean).join(", ")}
               </span>
@@ -127,7 +127,7 @@ export default async function Aujourdhui() {
           <details className={`g-plus ${s.preparatifs}`} open={faits < 6}>
             <summary>
               <span>
-                Avant d&apos;ouvrir&nbsp;: {faits} sur {liste.length}
+                Avant d’ouvrir&nbsp;: {faits} sur {liste.length}
                 <Fil faits={liste.map((p) => p.fait)} />
               </span>
             </summary>

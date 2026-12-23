@@ -40,14 +40,14 @@ export default async function Branchements() {
   const appareils = appareilsAbonnes().length;
   return (
     <div className="g-page">
-      <Tete titre="Branchements" retour={REGLAGES} sous="C'est le coin de Hugo. Les clés s'écrivent dans le fichier .env du serveur, jamais ici." />
+      <Tete titre="Branchements" retour={REGLAGES} sous="C’est le coin de Hugo. Les clés s’écrivent dans le fichier .env du serveur, jamais ici." />
       <Reglage action={garderAlertes} mot="Enregistrer les alertes">
         <Branche titre="Paiements" etat={stripeBranche() ? (stripeEnTest() ? "essai" : "oui") : modeDemonstration() ? "essai" : "non"}>
           {stripeBranche() ? (
             <>
               <p>{stripeEnTest() ? "Stripe est en mode test\u00a0: aucun argent ne bouge. Remplacez la clé sk_test_ par la clé sk_live_ pour ouvrir." : "Stripe encaisse pour de vrai."}</p>
               <p className="discret">
-                {avis ? `Stripe a donné des nouvelles ${ilYa(avis)}.` : "Stripe n'a encore jamais prévenu la boutique d'un paiement."} Son adresse d&apos;avis&nbsp;: <code>{lienAbsolu("/api/stripe")}</code>
+                {avis ? `Stripe a donné des nouvelles ${ilYa(avis)}.` : "Stripe n’a encore jamais prévenu la boutique d’un paiement."} Son adresse d’avis&nbsp;: <code>{lienAbsolu("/api/stripe")}</code>
               </p>
             </>
           ) : (
@@ -63,7 +63,7 @@ export default async function Branchements() {
             <>
               <p>Les mails partent au nom de {entreprise.nom}.</p>
               <Bouton action={essayerLesMails} className="bouton petit clair" icone="enveloppe">
-                M&apos;envoyer un mail d&apos;essai
+                M’envoyer un mail d’essai
               </Bouton>
             </>
           ) : (
@@ -74,7 +74,7 @@ export default async function Branchements() {
           {bloques.length > 0 && (
             <div className="avis alerte">
               <p>
-                <strong>{pluriel(bloques.length, "mail n'est pas parti", "mails ne sont pas partis")}</strong>
+                <strong>{pluriel(bloques.length, "mail n’est pas parti", "mails ne sont pas partis")}</strong>
               </p>
               <ul className={s.bloques}>
                 {bloques.slice(0, 6).map((c) => (
@@ -95,7 +95,7 @@ export default async function Branchements() {
 
         <Branche titre="Notifications" etat={appareils > 0 ? "oui" : "non"}>
           <p>
-            {appareils > 0 ? `${pluriel(appareils, "appareil sonne", "appareils sonnent")} à chaque commande. ` : "Aucun téléphone n'est relié. "}
+            {appareils > 0 ? `${pluriel(appareils, "appareil sonne", "appareils sonnent")} à chaque commande. ` : "Aucun téléphone n’est relié. "}
             <Link href="/admin/telephone">Relier ce téléphone</Link>
           </p>
           {appareils > 0 && (
@@ -109,7 +109,7 @@ export default async function Branchements() {
           {sendcloudBranche() ? (
             <>
               <p>
-                Les étiquettes s&apos;impriment depuis chaque commande. Les transporteurs se choisissent dans <Link href="/admin/reglages/livraison">Livraison</Link>.
+                Les étiquettes s’impriment depuis chaque commande. Les transporteurs se choisissent dans <Link href="/admin/reglages/livraison">Livraison</Link>.
               </p>
               <p className="discret">
                 Adresse à donner à Sendcloud pour le suivi&nbsp;: <code>{lienAbsolu("/api/sendcloud")}</code>

@@ -13,7 +13,7 @@ const numero = z.number().int().positive();
 
 function idee(id: number) {
   const c = modeleParId(numero.parse(id));
-  if (!c) throw new Souci("Cette idée n'existe plus.");
+  if (!c) throw new Souci("Cette idée n’existe plus.");
   return c;
 }
 
@@ -31,7 +31,7 @@ export const garderIdee = async (id: number | null, saisie: Composition, nomSais
     if (probleme) return refus(probleme);
     const r = garderModele(ancienne, composition, { nom, apercu: await creerApercu(composition, atelier) });
     if (!r.ok) return refus(r.raison);
-    return { ok: true, message: ancienne ? `${nom} est à jour.` : `${nom} est proposé dans l'atelier.`, vers: "/admin/modeles" };
+    return { ok: true, message: ancienne ? `${nom} est à jour.` : `${nom} est proposé dans l’atelier.`, vers: "/admin/modeles" };
   });
 
 export const mettreIdeeDevant = async (id: number) =>
@@ -45,14 +45,14 @@ export const enleverIdee = async (id: number) =>
   gerer(() => {
     const c = idee(id);
     retirerModele(c.id);
-    return { ok: true, message: `${c.nom} n'est plus proposé.`, vers: "/admin/modeles" };
+    return { ok: true, message: `${c.nom} n’est plus proposé.`, vers: "/admin/modeles" };
   });
 
 /* ---------- Un bijou de la boutique, en 3D ---------- */
 
 function bijou(id: number) {
   const b = bijouParId(numero.parse(id));
-  if (!b) throw new Souci("Ce bijou n'existe plus.");
+  if (!b) throw new Souci("Ce bijou n’existe plus.");
   return b;
 }
 

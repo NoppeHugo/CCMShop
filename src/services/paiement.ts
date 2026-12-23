@@ -80,7 +80,7 @@ export async function ouvrirPaiement(c: CommandeComplete): Promise<string> {
     },
     { idempotencyKey: reference },
   );
-  if (!session.url) throw new Error("Stripe n'a pas renvoyé d'adresse de paiement.");
+  if (!session.url) throw new Error("Stripe n’a pas renvoyé d’adresse de paiement.");
   bd().update(t.commandes).set({ stripeSession: session.id }).where(eq(t.commandes.id, c.id)).run();
   return session.url;
 }
@@ -149,7 +149,7 @@ export async function rembourser<T>(c: Commande, montantCents: number, noter: ()
 /** Vérifie la signature et relit l'avis. Lève une erreur si quelqu'un se fait passer pour Stripe. */
 export function lireAvis(corps: string, signature: string) {
   const secret = process.env.STRIPE_SECRET_WEBHOOK;
-  if (!secret) throw new Error("STRIPE_SECRET_WEBHOOK n'est pas réglé.");
+  if (!secret) throw new Error("STRIPE_SECRET_WEBHOOK n’est pas réglé.");
   return Stripe.webhooks.constructEvent(corps, signature, secret);
 }
 

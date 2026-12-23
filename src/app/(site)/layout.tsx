@@ -15,13 +15,13 @@ export default function MiseEnPageSite({ children }: { children: React.ReactNode
     ? r.boutique.vacancesMessage
     : r.boutique.ouverte
       ? r.boutique.annonce
-      : "On ne peut pas commander en ligne pour l'instant. Les étagères, elles, se regardent quand même.";
+      : "On ne peut pas commander en ligne pour l’instant. Les étagères, elles, se regardent quand même.";
   return (
     <>
       <a className="evitement" href="#contenu">
         Aller au contenu
       </a>
-      {modeDemonstration() && <p className={s.annonce}>Boutique de démonstration : aucune commande n'est vraiment payée ni envoyée.</p>}
+      {modeDemonstration() && <p className={s.annonce}>Boutique de démonstration : aucune commande n’est vraiment payée ni envoyée.</p>}
       {annonce && <p className={s.annonce}>{annonce}</p>}
       <EnTete composer={composer} marches={marches} />
       <main id="contenu">{children}</main>

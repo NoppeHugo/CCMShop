@@ -95,7 +95,7 @@ export function emettreNoteCredit(tx: Lien, commande: Commande, montantCents: nu
     totalCents: -montantCents,
     tauxTva: commande.tauxTva,
     tvaCents: -tvaComprise(montantCents, commande.tauxTva),
-    paiement: "Remboursé sur le moyen de paiement d'origine",
+    paiement: "Remboursé sur le moyen de paiement d’origine",
     corrige: origine?.numero,
     motif,
   };

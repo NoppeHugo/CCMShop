@@ -85,7 +85,7 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
               setEnReprise(false);
             }}
           >
-            L&apos;oublier
+            L’oublier
           </button>
         </p>
       )}
@@ -180,7 +180,7 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
           changer={(x) => poser("description", x)}
           erreur={champs.description}
           maxLength={3000}
-          aide="Deux phrases suffisent&nbsp;: ses couleurs, d'où vient l'idée, avec quoi le porter."
+          aide="Deux phrases suffisent&nbsp;: ses couleurs, d’où vient l’idée, avec quoi le porter."
         />
       </section>
 
@@ -201,21 +201,21 @@ function Formulaire({ id, statut, version, depart, rayons, deja, repris }: Propr
             ))}
             <option value={NOUVEAU}>Un nouveau rayon…</option>
           </Choix>
-          {autreRayon && <Texte libelle="Nom du nouveau rayon" valeur={v.nouveauRayon} changer={(x) => poser("nouveauRayon", x)} erreur={champs.nouveauRayon} maxLength={40} placeholder="Boucles d'oreilles" autoComplete="off" />}
+          {autreRayon && <Texte libelle="Nom du nouveau rayon" valeur={v.nouveauRayon} changer={(x) => poser("nouveauRayon", x)} erreur={champs.nouveauRayon} maxLength={40} placeholder="Boucles d’oreilles" autoComplete="off" />}
           <Texte libelle="Matières" facultatif valeur={v.matieres} changer={(x) => poser("matieres", x)} erreur={champs.matieres} maxLength={300} placeholder="Perles de verre, coton ciré, fermoir doré" list={`${listes}m`} autoComplete="off" />
           <Texte libelle="Longueur ou taille" facultatif valeur={v.dimensions} changer={(x) => poser("dimensions", x)} erreur={champs.dimensions} maxLength={200} placeholder="45&nbsp;cm, fermoir compris" list={`${listes}d`} autoComplete="off" />
-          <Texte libelle="Pour en prendre soin" facultatif long valeur={v.entretien} changer={(x) => poser("entretien", x)} erreur={champs.entretien} maxLength={600} placeholder="L'enlever avant la douche." style={{ minHeight: "4em" }} />
+          <Texte libelle="Pour en prendre soin" facultatif long valeur={v.entretien} changer={(x) => poser("entretien", x)} erreur={champs.entretien} maxLength={600} placeholder="L’enlever avant la douche." style={{ minHeight: "4em" }} />
           <Texte libelle="Poids, bien emballé" valeur={String(v.poidsGrammes || "")} changer={(x) => poser("poidsGrammes", Number(x.replace(/\D/g, "")))} erreur={champs.poidsGrammes} unite="g" inputMode="numeric" aide="Pour choisir la bonne étiquette de colis." autoComplete="off" />
           {!v.pieceUnique && (
             <div className={s.stock}>
               <span>
                 <strong>Me prévenir quand il en reste</strong>
-                <span className="discret">Zéro&nbsp;: seulement quand il n&apos;y en a plus.</span>
+                <span className="discret">Zéro&nbsp;: seulement quand il n’y en a plus.</span>
               </span>
               <Compteur valeur={v.seuilAlerte} changer={(n) => poser("seuilAlerte", n)} libelle="Me prévenir quand il en reste" max={99} />
             </div>
           )}
-          <Interrupteur mot="Le mettre en avant" aide="Il apparaît sur la page d'accueil." checked={v.vedette} onChange={(e) => poser("vedette", e.target.checked)} />
+          <Interrupteur mot="Le mettre en avant" aide="Il apparaît sur la page d’accueil." checked={v.vedette} onChange={(e) => poser("vedette", e.target.checked)} />
           <datalist id={`${listes}m`}>
             {deja.matieres.map((m) => (
               <option key={m} value={m} />

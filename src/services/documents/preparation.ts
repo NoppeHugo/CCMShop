@@ -33,7 +33,7 @@ export async function pdfPreparation(c: CommandeComplete): Promise<Buffer> {
 
   const destination =
     c.modeLivraison === "retrait"
-      ? ["Vient la chercher à l'atelier"]
+      ? ["Vient la chercher à l’atelier"]
       : c.modeLivraison === "relais"
         ? [`Point relais ${c.relais?.transporteur ?? ""}`, ...lignesRelais(c.relais)]
         : lignesAdresse(c.adresse);

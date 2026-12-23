@@ -13,7 +13,7 @@ export const POIDS_MAX = 25 * 1024 * 1024;
 
 export class PhotoIllisible extends Error {
   constructor() {
-    super("Cette image n'a pas pu être lue. Essayez avec une photo JPEG ou PNG.");
+    super("Cette image n’a pas pu être lue. Essayez avec une photo JPEG ou PNG.");
     this.name = "PhotoIllisible";
   }
 }

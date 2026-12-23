@@ -19,9 +19,9 @@ export function PenseBete() {
       )}
       <div className="rangee deux">
         <Champ nom="pourQui" libelle="Pour qui&nbsp;?" placeholder="Mamie" required erreur={champs.pourQui} defaultValue={etat?.saisie?.pourQui} />
-        <Champ nom="occasion" libelle="Quelle occasion&nbsp;?" placeholder="L'anniversaire" list={`${id}-occasions`} required erreur={champs.occasion} defaultValue={etat?.saisie?.occasion} />
+        <Champ nom="occasion" libelle="Quelle occasion&nbsp;?" placeholder="L’anniversaire" list={`${id}-occasions`} required erreur={champs.occasion} defaultValue={etat?.saisie?.occasion} />
         <datalist id={`${id}-occasions`}>
-          {["L'anniversaire", "La fête", "La fête des mères", "La Saint-Valentin", "L'anniversaire de mariage"].map((o) => (
+          {["L’anniversaire", "La fête", "La fête des mères", "La Saint-Valentin", "L’anniversaire de mariage"].map((o) => (
             <option key={o} value={o} />
           ))}
         </datalist>

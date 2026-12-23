@@ -43,7 +43,7 @@ const lien = (site: string) =>
       if (!v) return "";
       const adresse = /^https?:\/\//.test(v) ? v : `https://${v.startsWith(site) || v.startsWith("www.") ? v : `${site}/${v.replace(/^@/, "")}`}`;
       if (URL.canParse(adresse) && new URL(adresse).hostname.replace(/^(www|m|fr-fr)\./, "") === site) return adresse;
-      ctx.addIssue({ code: "custom", message: `L'adresse doit commencer par ${site}.` });
+      ctx.addIssue({ code: "custom", message: `L’adresse doit commencer par ${site}.` });
       return z.NEVER;
     });
 
@@ -52,14 +52,14 @@ export const garderBoutique = async (f: FormData) =>
     const lu = verifier(z.object({ ouverte: oui, annonce: texte(140), delaiJours: entier(0, 60), vacances: oui, vacancesMessage: texte(300) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("boutique", lu.v);
-    return { ok: true, message: !lu.v.ouverte ? "La boutique est fermée." : lu.v.vacances ? "Bonnes vacances\u00a0! Les clients sont prévenus." : "C'est enregistré." };
+    return { ok: true, message: !lu.v.ouverte ? "La boutique est fermée." : lu.v.vacances ? "Bonnes vacances\u00a0! Les clients sont prévenus." : "C’est enregistré." };
   });
 
 export const garderEntreprise = async (f: FormData) =>
   gerer(() => {
     const lu = verifier(
       z.object({
-        nom: texte(120).pipe(z.string().min(1, "Le nom de l'entreprise")),
+        nom: texte(120).pipe(z.string().min(1, "Le nom de l’entreprise")),
         gerante: texte(120).pipe(z.string().min(1, "Votre nom")),
         rue: texte(160),
         codePostal: texte(12),
@@ -105,7 +105,7 @@ export const garderLivraison = async (f: FormData) =>
     const lu = verifier(z.object({ retrait: oui, retraitTexte: texte(300), emballageGrammes: entier(0, 2000) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     if (Object.keys(champs).length > 0) return refus("Il manque un prix de livraison.", champs);
-    if (!lu.v.retrait && !zones.some((z) => z.actif)) return refus("Il faut au moins un pays, ou le retrait à l'atelier. Sinon, personne ne peut commander.");
+    if (!lu.v.retrait && !zones.some((z) => z.actif)) return refus("Il faut au moins un pays, ou le retrait à l’atelier. Sinon, personne ne peut commander.");
     ecrireReglages("livraison", { ...lu.v, zones });
     return { ok: true, message: "La livraison est à jour." };
   });
@@ -123,7 +123,7 @@ export const garderAtelier = async (f: FormData) =>
     );
     if (!lu.ok) return lu.retour;
     ecrireReglages("creation", { ...lu.v, longueurs: lu.v.longueurs.toSorted((a, b) => a - b) });
-    return { ok: true, message: lu.v.active ? "L'atelier est à jour." : "L'atelier est fermé aux clients." };
+    return { ok: true, message: lu.v.active ? "L’atelier est à jour." : "L’atelier est fermé aux clients." };
   });
 
 export const garderHistoire = async (f: FormData) =>
@@ -131,7 +131,7 @@ export const garderHistoire = async (f: FormData) =>
     const lu = verifier(z.object({ titre: texte(120).pipe(z.string().min(1, "Un titre")), texte: texte(4000).pipe(z.string().min(1, "Quelques mots sur vous")), photo: z.string().regex(/^([a-z0-9]{8,40})?$/) }), enObjet(f));
     if (!lu.ok) return lu.retour;
     ecrireReglages("histoire", lu.v);
-    return { ok: true, message: "C'est en ligne, sur la page «\u00a0L'atelier de Sylvie\u00a0»." };
+    return { ok: true, message: "C’est en ligne, sur la page «\u00a0L’atelier de Sylvie\u00a0»." };
   });
 
 export const garderAttentions = async (f: FormData) =>
@@ -149,10 +149,10 @@ export const garderAttentions = async (f: FormData) =>
     );
     if (!lu.ok) return lu.retour;
     const { cadeau, cadeauPrix, ...marketing } = lu.v;
-    if (marketing.merciCampagneId !== null && !campagneParId(marketing.merciCampagneId)) return refus("Cette carte n'existe plus.");
+    if (marketing.merciCampagneId !== null && !campagneParId(marketing.merciCampagneId)) return refus("Cette carte n’existe plus.");
     ecrireReglages("cadeau", { actif: cadeau, prixCents: cadeauPrix });
     ecrireReglages("marketing", marketing);
-    return { ok: true, message: "C'est enregistré." };
+    return { ok: true, message: "C’est enregistré." };
   });
 
 export const garderAlertes = async (f: FormData) =>
@@ -161,9 +161,9 @@ export const garderAlertes = async (f: FormData) =>
     if (!lu.ok) return lu.retour;
     const adresses = lu.v.copie.split(/[\s,;]+/).filter(Boolean);
     const fausse = adresses.find((a) => !champEmail.safeParse(a).success);
-    if (fausse) return refus(`«\u00a0${fausse}\u00a0» n'a pas l'air d'une adresse mail.`, { copie: `«\u00a0${fausse}\u00a0» n'a pas l'air d'une adresse mail.` });
+    if (fausse) return refus(`«\u00a0${fausse}\u00a0» n’a pas l’air d’une adresse mail.`, { copie: `«\u00a0${fausse}\u00a0» n’a pas l’air d’une adresse mail.` });
     ecrireReglages("alertes", { stockBas: lu.v.stockBas, copie: adresses.join(", ") });
-    return { ok: true, message: "C'est enregistré." };
+    return { ok: true, message: "C’est enregistré." };
   });
 
 /* ---------- Exemples ---------- */
@@ -171,7 +171,7 @@ export const garderAlertes = async (f: FormData) =>
 export const enleverExemples = async () =>
   gerer(async () => {
     const { gardees } = await effacerExemples();
-    return { ok: true, message: gardees > 0 ? "Les exemples sont partis, sauf les perles d'un collier que vous avez refait\u00a0: elles sont de côté." : "Les exemples sont partis. Il ne reste que ce qui est à vous." };
+    return { ok: true, message: gardees > 0 ? "Les exemples sont partis, sauf les perles d’un collier que vous avez refait\u00a0: elles sont de côté." : "Les exemples sont partis. Il ne reste que ce qui est à vous." };
   });
 
 export const remettreExemples = async () =>

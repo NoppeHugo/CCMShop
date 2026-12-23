@@ -89,13 +89,13 @@ export function PagePanier({ cadeau }: { cadeau: number | null }) {
             <section className={s.cadeau} aria-labelledby="cadeau">
               <h2 id="cadeau">
                 <Icone nom="cadeau" taille={34} />
-                C&apos;est un cadeau&nbsp;?
+                C’est un cadeau&nbsp;?
               </h2>
               {cadeau !== null && (
                 <label className="case">
                   <input type="checkbox" checked={garde.emballage} onChange={(e) => changerPanier({ emballage: e.target.checked })} />
                   <span>
-                    <strong>L&apos;emballer</strong> {cadeau > 0 ? `(${prix(cadeau)})` : "(offert)"}
+                    <strong>L’emballer</strong> {cadeau > 0 ? `(${prix(cadeau)})` : "(offert)"}
                   </span>
                 </label>
               )}
@@ -116,7 +116,7 @@ export function PagePanier({ cadeau }: { cadeau: number | null }) {
                 Passer la commande
               </Link>
             ) : (
-              <p className="erreur">Enlevez ce qui n&apos;est plus disponible pour continuer.</p>
+              <p className="erreur">Enlevez ce qui n’est plus disponible pour continuer.</p>
             )}
             <Link href="/boutique" className={s.continuer}>
               Continuer à regarder

@@ -42,7 +42,7 @@ const SECTIONS = {
     annonce: texte(140),
     delaiJours: z.number().int().min(0).max(60).default(3),
     vacances: z.boolean().default(false),
-    vacancesMessage: texte(300, "L'atelier est en pause. Les commandes repartent dès le retour de Sylvie."),
+    vacancesMessage: texte(300, "L’atelier est en pause. Les commandes repartent dès le retour de Sylvie."),
   }),
   tva: z.object({ taux: z.number().int().min(0).max(3000).default(2100) }),
   livraison: z.object({
@@ -53,7 +53,7 @@ const SECTIONS = {
         zone.parse({ pays: "FR", domicileCents: 990, relaisCents: 690, offerteDesCents: 9000 }),
       ]),
     retrait: z.boolean().default(true),
-    retraitTexte: texte(300, "À l'atelier, à Luingne, sur rendez-vous. Sylvie vous écrit dès que c'est prêt."),
+    retraitTexte: texte(300, "À l’atelier, à Luingne, sur rendez-vous. Sylvie vous écrit dès que c’est prêt."),
     emballageGrammes: z.number().int().min(0).max(2000).default(60),
   }),
   cadeau: z.object({
@@ -71,7 +71,7 @@ const SECTIONS = {
     titre: texte(120, "Du fil, des perles, deux mains"),
     texte: texte(
       4000,
-      "Colliers-Colliers, c'est Sylvie, à Luingne, près de Mouscron. Elle choisit les perles, elle les enfile, elle pose le fermoir. Tout passe par ses mains.\n\nOn la croise surtout sur les marchés de la région. Ce site, c'est son étal ouvert toute l'année.",
+      "Colliers-Colliers, c’est Sylvie, à Luingne, près de Mouscron. Elle choisit les perles, elle les enfile, elle pose le fermoir. Tout passe par ses mains.\n\nOn la croise surtout sur les marchés de la région. Ce site, c’est son étal ouvert toute l’année.",
     ),
     photo: texte(120),
   }),

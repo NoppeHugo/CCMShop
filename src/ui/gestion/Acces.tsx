@@ -24,9 +24,9 @@ function MotDePasse({ nouveau = false }: { nouveau?: boolean }) {
       <input id={id} name="motDePasse" type={visible ? "text" : "password"} autoComplete={nouveau ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} minLength={nouveau ? 10 : undefined} required />
       <label className="case">
         <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
-        Montrer ce que j&apos;écris
+        Montrer ce que j’écris
       </label>
-      {nouveau && <p className="aide">Dix caractères au moins. Trois mots au hasard, faciles à retenir pour vous, c&apos;est parfait.</p>}
+      {nouveau && <p className="aide">Dix caractères au moins. Trois mots au hasard, faciles à retenir pour vous, c’est parfait.</p>}
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function Connexion() {
         Ouvrir la boutique
       </button>
       <Link href="/admin/oubli" className="lien-simple">
-        J&apos;ai oublié mon mot de passe
+        J’ai oublié mon mot de passe
       </Link>
     </form>
   );
@@ -78,7 +78,7 @@ export function Bienvenue({ jeton, email }: { jeton: string; email: string }) {
       <MotDePasse nouveau />
       <Message etat={etat} />
       <button className="bouton" aria-busy={enCours}>
-        C&apos;est mon mot de passe
+        C’est mon mot de passe
       </button>
     </form>
   );

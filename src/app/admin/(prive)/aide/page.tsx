@@ -8,13 +8,13 @@ import { Icone } from "@/ui/icones";
 import s from "./aide.module.css";
 import { recettes } from "./recettes";
 
-export const metadata: Metadata = { title: "Mode d'emploi" };
+export const metadata: Metadata = { title: "Mode d’emploi" };
 
 export default async function Aide() {
   await exigerAdmin();
   return (
     <div className="g-page">
-      <Tete titre="Mode d'emploi" sous="Des recettes courtes. Touchez celle qu'il vous faut.">
+      <Tete titre="Mode d’emploi" sous="Des recettes courtes. Touchez celle qu’il vous faut.">
         <ImprimerRecettes />
       </Tete>
       <div className={`g-pile serree ${s.recettes}`}>
@@ -40,7 +40,7 @@ export default async function Aide() {
       </div>
       <section className="g-bloc soleil" style={{ marginTop: 26 }}>
         <h2>Quelque chose ne va pas&nbsp;?</h2>
-        <p>Faites une capture de l&apos;écran et envoyez-la à Hugo. Une copie de toute la boutique est faite chaque nuit&nbsp;: même une grosse bêtise se rattrape.</p>
+        <p>Faites une capture de l’écran et envoyez-la à Hugo. Une copie de toute la boutique est faite chaque nuit&nbsp;: même une grosse bêtise se rattrape.</p>
       </section>
     </div>
   );

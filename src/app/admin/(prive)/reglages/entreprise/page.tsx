@@ -18,7 +18,7 @@ export default async function ReglerEntreprise() {
         <section className="g-bloc">
           <Champ nom="nom" libelle="Le nom de la boutique" defaut={e.nom} />
           <Champ nom="gerante" libelle="Votre nom" defaut={e.gerante} autoComplete="name" />
-          <Champ nom="bce" libelle="Numéro d'entreprise" defaut={e.bce} inputMode="numeric" placeholder="0123.456.749" aide="Dix chiffres. C'est aussi votre numéro de TVA, sans le BE." />
+          <Champ nom="bce" libelle="Numéro d’entreprise" defaut={e.bce} inputMode="numeric" placeholder="0123.456.749" aide="Dix chiffres. C’est aussi votre numéro de TVA, sans le BE." />
         </section>
         <section className="g-bloc">
           <Champ nom="rue" libelle="Rue et numéro" defaut={e.rue} autoComplete="street-address" aide="Les colis renvoyés arrivent à cette adresse." />
@@ -28,7 +28,7 @@ export default async function ReglerEntreprise() {
           </div>
         </section>
         <section className="g-bloc">
-          <Champ nom="email" libelle="Mail pour les clients" type="email" defaut={e.email} inputMode="email" autoCapitalize="none" autoComplete="email" aide="Il s'affiche sur le site. Les réponses des clients y arrivent." />
+          <Champ nom="email" libelle="Mail pour les clients" type="email" defaut={e.email} inputMode="email" autoCapitalize="none" autoComplete="email" aide="Il s’affiche sur le site. Les réponses des clients y arrivent." />
           <Champ nom="telephone" libelle="Téléphone" facultatif type="tel" defaut={e.telephone} inputMode="tel" autoComplete="tel" />
           <Champ nom="facebook" libelle="Page Facebook" facultatif defaut={e.facebook} inputMode="url" autoCapitalize="none" />
           <Champ nom="instagram" libelle="Instagram" facultatif defaut={e.instagram} inputMode="url" autoCapitalize="none" placeholder="@collierscolliers" />

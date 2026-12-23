@@ -14,17 +14,18 @@ export default async function UnMarche({ params }: PageProps<"/admin/marches/[id
   await exigerAdmin();
   const m = marcheParId(Number((await params).id));
   if (!m) notFound();
+  const passe = m.fin < jourCivil();
   return (
     <div className="g-page">
       <Tete titre={m.nom} retour={{ href: "/admin/marches", nom: "Dates des marchés" }}>
-        {m.fin < jourCivil() && (
+        {passe && (
           <Link href={`/admin/marches/nouveau?depuis=${m.id}`} className="bouton petit">
             <Icone nom="repeter" taille={22} />
-            J&apos;y retourne
+            J’y retourne
           </Link>
         )}
       </Tete>
-      <FicheMarche id={m.id} depart={{ nom: m.nom, lieu: m.lieu, debut: m.debut, fin: m.fin, horaires: m.horaires, visible: m.visible }} />
+      <FicheMarche id={m.id} passe={passe} depart={{ nom: m.nom, lieu: m.lieu, debut: m.debut, fin: m.fin, horaires: m.horaires, visible: m.visible }} />
     </div>
   );
 }

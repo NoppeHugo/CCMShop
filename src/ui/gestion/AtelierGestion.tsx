@@ -23,7 +23,7 @@ export function AtelierIdee({ id, nom, modeles, ...p }: Commun & Pick<Proprietes
   const rapporter = useRapporter();
   return (
     <div className="g-atelier">
-      <Atelier {...p} nom={nom} modeles={modeles} source={`idee-${id ?? "nouvelle"}`} gestion={{ mot: "L'enregistrer", enregistrer: (c, n) => rapporter(() => garderIdee(id, c, n)) }} />
+      <Atelier {...p} nom={nom} modeles={modeles} source={`idee-${id ?? "nouvelle"}`} gestion={{ mot: "L’enregistrer", enregistrer: (c, n) => rapporter(() => garderIdee(id, c, n)) }} />
     </div>
   );
 }

@@ -9,12 +9,12 @@ export type EtatHorsLigne = "impossible" | "encours" | "pret";
  * `lecture` change chaque fois que la page a été relue : la copie gardée suit.
  */
 export function useHorsLigne(lecture: unknown): EtatHorsLigne {
-  const [etat, setEtat] = useState<EtatHorsLigne>("impossible");
+  const [etat, setEtat] = useState<EtatHorsLigne>("encours");
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
     let parti = false;
     const garder = async () => {
+      if (!("serviceWorker" in navigator)) return setEtat("impossible");
       const { active } = await navigator.serviceWorker.ready;
       if (parti || !active) return;
       setEtat((e) => (e === "pret" ? e : "encours"));

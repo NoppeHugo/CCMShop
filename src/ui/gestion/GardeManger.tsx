@@ -43,31 +43,33 @@ export function GardeManger({ pieces }: { pieces: PieceRangee[] }) {
       )}
       {montrees.length === 0 && <p className="avis">Rien à ce nom.</p>}
       {bocaux ? (
-        etageres.map((e) => (
-          <section key={e.nom} className={s.etagere} aria-label={e.nom || "Sans étagère"}>
-            {(etageres.length > 1 || e.nom) && (
-              <h2>
-                {e.nom || "Ailleurs"} <small className="discret">{pluriel(e.pieces.length, "perle", "perles")}</small>
-              </h2>
-            )}
-            <ul>
-              {e.pieces.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/admin/perles/${p.id}`} data-cote={!p.actif || undefined}>
-                    <span
-                      className={s.bocal}
-                      dangerouslySetInnerHTML={{ __html: dessinerBocal(p, { cle: `gm${p.id}`, photo: p.photo ? cheminPhoto(p.photo, 400) : null, niveau: niveauBocal(p.stock), couvercle: COUVERCLES[p.id % COUVERCLES.length] }) }}
-                    />
-                    <span className={s.nom}>
-                      <strong>{p.nom}</strong>
-                      <span data-bas={p.bas || undefined}>{p.actif ? reste(p) : "De côté"}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className={s.etageres}>
+          {etageres.map((e) => (
+            <section key={e.nom} className={s.etagere} style={{ "--n": e.pieces.length } as React.CSSProperties} aria-label={e.nom || "Sans étagère"}>
+              {(etageres.length > 1 || e.nom) && (
+                <h2>
+                  {e.nom || "Ailleurs"} <small className="discret">{pluriel(e.pieces.length, "perle", "perles")}</small>
+                </h2>
+              )}
+              <ul>
+                {e.pieces.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/admin/perles/${p.id}`} data-cote={!p.actif || undefined}>
+                      <span
+                        className={s.bocal}
+                        dangerouslySetInnerHTML={{ __html: dessinerBocal(p, { cle: `gm${p.id}`, photo: p.photo ? cheminPhoto(p.photo, 400) : null, niveau: niveauBocal(p.stock), couvercle: COUVERCLES[p.id % COUVERCLES.length] }) }}
+                      />
+                      <span className={s.nom}>
+                        <strong>{p.nom}</strong>
+                        <span data-bas={p.bas || undefined}>{p.actif ? reste(p) : "De côté"}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
         <ul className="g-liste">
           {montrees.map((p) => (

@@ -27,7 +27,7 @@ export default async function PagePerles({ searchParams }: PageProps<"/admin/per
   const manque = TYPES.filter((g) => g.cle !== "pendentif" && !toutes.some((f) => f.type === g.cle && f.actif && f.stock > 0));
   return (
     <div className="g-page large">
-      <Tete titre="Perles et fournitures" sous="Ce que les clients peuvent enfiler dans l'atelier en 3D.">
+      <Tete titre="Perles et fournitures" sous="Ce que les clients peuvent enfiler dans l’atelier en 3D.">
         <Link href={`/admin/perles/nouveau?type=${type}`} className="bouton">
           <Icone nom={type === "perle" || type === "pendentif" ? "photo" : "plus"} />
           Ajouter {genre.un}
@@ -37,10 +37,10 @@ export default async function PagePerles({ searchParams }: PageProps<"/admin/per
         <p className="avis soleil" style={{ marginBottom: 20 }}>
           {!lireReglages().creation.active ? (
             <>
-              L&apos;atelier est fermé pour l&apos;instant. <Link href="/admin/reglages/atelier">L&apos;ouvrir</Link>
+              L’atelier est fermé pour l’instant. <Link href="/admin/reglages/atelier">L’ouvrir</Link>
             </>
           ) : (
-            `L'atelier ouvrira aux clients dès qu'il y aura ${enumerer(manque.map((m) => m.un))} en stock.`
+            `L’atelier ouvrira aux clients dès qu’il y aura ${enumerer(manque.map((m) => m.un))} en stock.`
           )}
         </p>
       )}

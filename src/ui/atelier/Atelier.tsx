@@ -220,7 +220,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   };
   const partager = async () => {
     const g = await garder();
-    if (g) await partagerLien({ titre: nom.trim() || "J'ai composé un collier", texte: "Regarde le collier que j'ai composé.", chemin: `/creation/${g.jeton}` });
+    if (g) await partagerLien({ titre: nom.trim() || "J’ai composé un collier", texte: "Regarde le collier que j’ai composé.", chemin: `/creation/${g.jeton}` });
   };
   const enregistrerModele = async () => {
     const r = await gestion!.enregistrer(composition, nom);
@@ -241,7 +241,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   const photographier = async () => {
     const image = photographe.current?.(1400);
     const blob = image && (await new Promise<Blob | null>((fini) => image.toBlob(fini, "image/png")));
-    if (!blob) return annoncer("La photo n'a pas marché. Réessayez.");
+    if (!blob) return annoncer("La photo n’a pas marché. Réessayez.");
     const fichier = new File([blob], "mon-collier.png", { type: "image/png" });
     if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [fichier] })) return void navigator.share({ files: [fichier] }).catch(() => {});
     const lien = document.createElement("a");
@@ -279,7 +279,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
               </button>
               {modeles.length > 0 && (
                 <button type="button" className="bouton petit clair" onClick={() => ouvrir("idees")}>
-                  Partir d&apos;une idée
+                  Partir d’une idée
                 </button>
               )}
             </div>
@@ -312,7 +312,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
             <Outil icone="retour" mot="Annuler" disabled={passe.length === 0} onClick={() => jouer({ genre: "annuler" })} />
             <Outil icone="avant" mot="Refaire" disabled={futur.length === 0} onClick={() => jouer({ genre: "retablir" })} />
             <Outil icone="miroir" mot="Miroir" aria-pressed={e.miroir} onClick={() => faireEtDire(basculerMiroir(e, ctx), "Pas assez de perles pareilles pour faire le miroir.")} />
-            <Outil icone="repeter" mot="Répéter" disabled={e.rang.length === 0} onClick={() => faire(repeter(e, ctx), "Il n'y a plus de quoi refaire le motif en entier.")} />
+            <Outil icone="repeter" mot="Répéter" disabled={e.rang.length === 0} onClick={() => faire(repeter(e, ctx), "Il n’y a plus de quoi refaire le motif en entier.")} />
             <Outil icone="melanger" mot="Mélanger" disabled={e.rang.length < 2} onClick={() => faire(melanger(e), "Il faut au moins deux perles différentes.")} />
             <Outil icone="des" mot="Surprise" onClick={() => faire(surprise(e, ctx))} />
             <Outil icone="poubelle" mot="Vider" disabled={vide} onClick={() => faire({ ...e, rang: [], pendentifId: null })} />
@@ -325,7 +325,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
           <p className="avis soleil" style={{ marginBottom: 12 }}>
             Vous aviez commencé&nbsp;: revoici votre travail.{" "}
             <button type="button" className="lien-simple" onClick={oublierBrouillon}>
-              Reprendre celui d&apos;avant
+              Reprendre celui d’avant
             </button>
           </p>
         )}
@@ -393,7 +393,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
             {!gestion && (
               <button type="button" className="lien-simple" onClick={() => lancer(partager)}>
                 <Icone nom="partage" taille={22} />
-                L&apos;envoyer à quelqu&apos;un
+                L’envoyer à quelqu’un
               </button>
             )}
             <button type="button" className="lien-simple" onClick={photographier}>

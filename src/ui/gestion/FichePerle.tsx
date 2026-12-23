@@ -85,7 +85,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
       garderBrouillon(cleBrouillon(id, type), null);
       if (id !== null) return;
       // La suivante lui ressemble souvent : on garde la forme, la taille, le prix. Le reste est à refaire.
-      annoncer({ texte: `${v.nom.trim() || propose} est sur l'étagère.`, genre: "bien" });
+      annoncer({ texte: `${v.nom.trim() || propose} est sur l’étagère.`, genre: "bien" });
       setFaites((avant) => [...avant, { ...vignette, cle: avant.length }]);
       const suivante: ValeursPiece = { ...v, nom: "", photo: null, motif: v.motif === "photo" ? "uni" : v.motif, stock: depart.stock };
       setInitial(suivante);
@@ -162,7 +162,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
                 setV(depart);
               }}
             >
-              L&apos;oublier
+              L’oublier
             </button>
           </p>
         )}
@@ -177,7 +177,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
                   <div className={s.sienne}>
                     <img src={image} alt="La photo de la perle" data-part={part || undefined} />
                     <div>
-                      <strong>{part ? "La photo part…" : envoi ? "La photo n'est pas partie" : "Sa photo est prête"}</strong>
+                      <strong>{part ? "La photo part…" : envoi ? "La photo n’est pas partie" : "Sa photo est prête"}</strong>
                       {envoi?.etat === "rate" ? (
                         <>
                           <p className="erreur">{envoi.erreur}</p>
@@ -192,7 +192,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
                           disabled={part}
                           onClick={() => setV((a) => ({ ...a, photo: null, motif: a.motif === "photo" ? "uni" : a.motif }))}
                         >
-                          L&apos;enlever
+                          L’enlever
                         </button>
                       )}
                     </div>
@@ -210,7 +210,7 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
                     <input type="file" accept={FORMATS} onChange={(e) => (setSource(e.target.files?.[0] ?? null), (e.target.value = ""))} />
                   </label>
                 </div>
-                {!image && <p className="discret">{type === "perle" ? "Une perle" : "Un pendentif"} à la fois, sur une feuille blanche, près d&apos;une fenêtre. De tout près, sans flash. On trouvera sa couleur dessus.</p>}
+                {!image && <p className="discret">{type === "perle" ? "Une perle" : "Un pendentif"} à la fois, sur une feuille blanche, près d’une fenêtre. De tout près, sans flash. On trouvera sa couleur dessus.</p>}
               </>
             )}
           </section>
@@ -295,23 +295,23 @@ function Formulaire({ id, type, version, depart, familles, repris }: Proprietes 
           <div className="g-pile serree">
             {type === "perle" && (
               <>
-                <Texte libelle="Son étagère" facultatif valeur={v.famille} changer={(x) => poser("famille", x)} erreur={champs.famille} maxLength={40} placeholder="Nacres" list={`${ids}fam`} autoComplete="off" autoCapitalize="sentences" aide="Les perles d'une même étagère sont rangées ensemble." />
+                <Texte libelle="Son étagère" facultatif valeur={v.famille} changer={(x) => poser("famille", x)} erreur={champs.famille} maxLength={40} placeholder="Nacres" list={`${ids}fam`} autoComplete="off" autoCapitalize="sentences" aide="Les perles d’une même étagère sont rangées ensemble." />
                 <datalist id={`${ids}fam`}>
                   {familles.map((f) => (
                     <option key={f} value={f} />
                   ))}
                 </datalist>
-                <Texte libelle="Place sur le fil" valeur={v.longueur} changer={(x) => poser("longueur", x)} erreur={champs.longueurMm} unite="mm" inputMode="decimal" placeholder={usuelle.toLocaleString("fr-BE")} autoComplete="off" aide="La largeur de la perle, d'un trou à l'autre. C'est ce qui dit combien il en faut pour un collier." />
+                <Texte libelle="Place sur le fil" valeur={v.longueur} changer={(x) => poser("longueur", x)} erreur={champs.longueurMm} unite="mm" inputMode="decimal" placeholder={usuelle.toLocaleString("fr-BE")} autoComplete="off" aide="La largeur de la perle, d’un trou à l’autre. C’est ce qui dit combien il en faut pour un collier." />
               </>
             )}
             <div className={s.alerte}>
               <span>
                 <strong>Me prévenir quand il en reste</strong>
-                <span className="discret">Zéro&nbsp;: seulement quand il n&apos;y en a plus.</span>
+                <span className="discret">Zéro&nbsp;: seulement quand il n’y en a plus.</span>
               </span>
               <Compteur valeur={auMetre ? v.seuilAlerte / 100 : v.seuilAlerte} decimales={auMetre} unite={auMetre ? "m" : undefined} changer={(n) => poser("seuilAlerte", auMetre ? Math.round(n * 100) : n)} libelle="Me prévenir quand il en reste" />
             </div>
-            <Interrupteur mot="Proposée aux clients" aide="Éteint, elle reste ici mais disparaît de l'atelier." checked={v.actif} onChange={(e) => poser("actif", e.target.checked)} />
+            <Interrupteur mot="Proposée aux clients" aide="Éteint, elle reste ici mais disparaît de l’atelier." checked={v.actif} onChange={(e) => poser("actif", e.target.checked)} />
           </div>
         </details>
       </div>

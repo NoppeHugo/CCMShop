@@ -1,7 +1,7 @@
 import "server-only";
 import { utilisateurConnecte, type Utilisateur } from "./session";
 
-const NON = () => new Response("Il faut d'abord se connecter.", { status: 401, headers: { "Cache-Control": "no-store" } });
+const NON = () => new Response("Il faut d’abord se connecter.", { status: 401, headers: { "Cache-Control": "no-store" } });
 
 /**
  * La porte des fichiers réservés à la gestion : PDF, exports, photos envoyées.
@@ -26,4 +26,4 @@ export const fichier = (contenu: Buffer | string, nom: string, type: string, tel
     },
   });
 
-export const ABSENT = () => new Response("Ce document n'existe pas.", { status: 404 });
+export const ABSENT = () => new Response("Ce document n’existe pas.", { status: 404 });

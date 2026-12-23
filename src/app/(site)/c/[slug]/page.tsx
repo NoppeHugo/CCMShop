@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Votre carte", robots: { index: false
 const estUnRobot = (ua: string) => /bot|crawl|spider|preview|facebookexternalhit|whatsapp|slurp/i.test(ua);
 
 const ACCROCHES = {
-  marche: "Merci d'être passé au marché\u00a0!",
+  marche: "Merci d’être passé au marché\u00a0!",
   colis: "Vous avez reçu un collier de Sylvie\u00a0?",
   mail: "Contente de vous revoir\u00a0!",
   autre: "Bienvenue\u00a0!",
@@ -35,11 +35,11 @@ export default async function Carte({ params }: PageProps<"/c/[slug]">) {
           <>
             <GarderCode code={c.code} offre={remise} />
             <h1>{remise}</h1>
-            <p className={s.message}>{c.message || "C'est pour votre prochaine commande. On a déjà rangé le code dans votre panier, il n'y a rien à taper."}</p>
+            <p className={s.message}>{c.message || "C’est pour votre prochaine commande. On a déjà rangé le code dans votre panier, il n’y a rien à taper."}</p>
             <p className={s.code}>
               Code <strong>{c.code}</strong>
-              {c.minimumCents > 0 && <>, dès {prix(c.minimumCents)} d&apos;achat</>}
-              {c.finLe && <>, jusqu&apos;au {dateLongue(c.finLe)}</>}
+              {c.minimumCents > 0 && <>, dès {prix(c.minimumCents)} d’achat</>}
+              {c.finLe && <>, jusqu’au {dateLongue(c.finLe)}</>}
             </p>
           </>
         ) : (

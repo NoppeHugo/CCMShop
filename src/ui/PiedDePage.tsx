@@ -31,7 +31,7 @@ export function PiedDePage({ entreprise: e, composer, marches }: { entreprise: R
                   </li>
                 )}
                 <li>
-                  <Link href="/atelier">L'atelier de Sylvie</Link>
+                  <Link href="/atelier">L’atelier de Sylvie</Link>
                 </li>
               </ul>
             </nav>

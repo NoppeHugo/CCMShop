@@ -8,7 +8,7 @@ import { exigerAdmin } from "@/securite/session";
 import { Partager } from "@/ui/Partager";
 import s from "../../bijoux.module.css";
 
-export const metadata: Metadata = { title: "C'est en ligne" };
+export const metadata: Metadata = { title: "C’est en ligne" };
 
 /** Juste après une première mise en ligne : le bon moment pour le montrer à ses amis Facebook. */
 export default async function EnLigne({ params }: PageProps<"/admin/bijoux/[id]/en-ligne">) {
@@ -24,8 +24,8 @@ export default async function EnLigne({ params }: PageProps<"/admin/bijoux/[id]/
         <figcaption className="main">{prix(b.prixCents)}</figcaption>
       </figure>
       <div className={s.suite}>
-        <p>Un bijou qui vient d&apos;arriver se vend mieux quand on en parle. Vos amis Facebook sont les premiers à prévenir.</p>
-        <Partager titre={b.nom} texte={`${b.nom}, ${prix(b.prixCents)}. Il vient d'arriver dans la boutique\u00a0!`} chemin={`/boutique/${b.slug}`} mot="Le partager" className="bouton" />
+        <p>Un bijou qui vient d’arriver se vend mieux quand on en parle. Vos amis Facebook sont les premiers à prévenir.</p>
+        <Partager titre={b.nom} texte={`${b.nom}, ${prix(b.prixCents)}. Il vient d’arriver dans la boutique\u00a0!`} chemin={`/boutique/${b.slug}`} mot="Le partager" className="bouton" />
         <Link href="/admin/bijoux/nouveau" className="bouton soleil">
           Ajouter un autre bijou
         </Link>

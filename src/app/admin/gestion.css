@@ -148,6 +148,7 @@
 }
 
 .g-question {
+  scroll-margin-block: 90px 120px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -132,7 +132,7 @@ export function Scene({ composition, cles, parId, choisie = null, choisir, vue, 
         hidden={etat === "2d"}
         tabIndex={0}
         role="img"
-        aria-label={`${nom ? `${nom}, en trois dimensions` : `Votre collier de ${composition.longueurCm} centimètres, ${nombre === 0 ? "encore sans perle" : nombre === 1 ? "avec une perle" : `avec ${nombre} perles`}`}. Les flèches le font tourner, plus et moins l'approchent.`}
+        aria-label={`${nom ? `${nom}, en trois dimensions` : `Votre collier de ${composition.longueurCm} centimètres, ${nombre === 0 ? "encore sans perle" : nombre === 1 ? "avec une perle" : `avec ${nombre} perles`}`}. Les flèches le font tourner, plus et moins l’approchent.`}
         onKeyDown={touches}
       />
       {etat !== "3d" && <img src={dessin} alt="" className={s.dessin} data-charge={etat === "charge"} />}

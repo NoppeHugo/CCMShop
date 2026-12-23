@@ -15,12 +15,12 @@ const MINIMUM_CENTS = 50;
 /** Crée la commande, réserve les pièces et renvoie l'adresse de la page de paiement. */
 export async function POST(req: Request) {
   if (!autoriser(`commande:${await adresseIp()}`, 20, HEURE)) return TROP_DE_DEMANDES();
-  if (!paiementPossible()) return reponseJson({ erreur: "Le paiement en ligne n'est pas encore branché. Écrivez à Sylvie, elle s'en occupe avec vous." }, 503);
+  if (!paiementPossible()) return reponseJson({ erreur: "Le paiement en ligne n’est pas encore branché. Écrivez à Sylvie, elle s’en occupe avec vous." }, 503);
   const lu = schemaCommande.safeParse(await lireCorps(req));
   if (!lu.success) return reponseJson({ erreur: "Il manque quelque chose. Regardez les champs en rouge.", champs: erreursParChamp(lu.error) }, 422);
   const d = lu.data;
   if (!modesPossibles(d.adresse?.pays ?? "BE").includes(d.mode))
-    return reponseJson({ erreur: "Ce mode de livraison n'est plus proposé. Choisissez-en un autre.", champs: { mode: "Choisissez un autre mode." } }, 422);
+    return reponseJson({ erreur: "Ce mode de livraison n’est plus proposé. Choisissez-en un autre.", champs: { mode: "Choisissez un autre mode." } }, 422);
 
   let c;
   try {
@@ -51,6 +51,6 @@ export async function POST(req: Request) {
     console.error("Ouverture du paiement\u00a0:", e);
     // Les pièces reviennent tout de suite en vitrine : la personne peut réessayer sans attendre.
     annulerEnAttente(c.id);
-    return reponseJson({ erreur: "La page de paiement ne s'ouvre pas. Rien n'a été débité. Réessayez dans un instant." }, 502);
+    return reponseJson({ erreur: "La page de paiement ne s’ouvre pas. Rien n’a été débité. Réessayez dans un instant." }, 502);
   }
 }

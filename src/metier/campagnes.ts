@@ -40,11 +40,11 @@ export function verifierCampagne(
   campagne: Campagne | undefined,
   { email, sousTotalCents, lien = bd(), maintenant = new Date() }: { email?: string; sousTotalCents?: number; lien?: Lien; maintenant?: Date } = {},
 ): Verdict {
-  if (!campagne || !campagne.actif) return { ok: false, raison: "Ce code n'existe pas ou n'est plus valable." };
+  if (!campagne || !campagne.actif) return { ok: false, raison: "Ce code n’existe pas ou n’est plus valable." };
   if (campagne.debutLe && maintenant < campagne.debutLe)
     return { ok: false, raison: `Ce code sera valable à partir du ${dateLongue(campagne.debutLe)}.` };
   if (campagne.finLe && maintenant > campagne.finLe)
-    return { ok: false, raison: `Ce code n'est plus valable depuis le ${dateLongue(campagne.finLe)}.` };
+    return { ok: false, raison: `Ce code n’est plus valable depuis le ${dateLongue(campagne.finLe)}.` };
 
   if (campagne.maxUtilisations !== null) {
     const { n } = lien
@@ -71,7 +71,7 @@ export function verifierCampagne(
   }
 
   if (sousTotalCents !== undefined && sousTotalCents < campagne.minimumCents)
-    return { ok: false, raison: `Ce code s'applique dès ${prix(campagne.minimumCents)} d'achat.` };
+    return { ok: false, raison: `Ce code s’applique dès ${prix(campagne.minimumCents)} d’achat.` };
 
   return {
     ok: true,

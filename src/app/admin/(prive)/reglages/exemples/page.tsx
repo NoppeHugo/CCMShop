@@ -29,16 +29,16 @@ export default async function Exemples() {
           {presents ? (
             <>
               <p>
-                {[bijoux > 0 && pluriel(bijoux, "bijou inventé", "bijoux inventés"), perles > 0 && pluriel(perles, "fourniture inventée", "fournitures inventées")].filter(Boolean).join(" et ")}, pour voir à quoi ressemble la boutique remplie. Enlevez-les avant d&apos;ouvrir&nbsp;: ils ne sont pas à vous.
+                {[bijoux > 0 && pluriel(bijoux, "bijou inventé", "bijoux inventés"), perles > 0 && pluriel(perles, "fourniture inventée", "fournitures inventées")].filter(Boolean).join(" et ")}, pour voir à quoi ressemble la boutique remplie. Enlevez-les avant d’ouvrir&nbsp;: ils ne sont pas à vous.
               </p>
-              {vraies === 0 && <p>Sans eux, l&apos;atelier en 3D se ferme jusqu&apos;à ce que vous ayez encodé vos premières perles.</p>}
+              {vraies === 0 && <p>Sans eux, l’atelier en 3D se ferme jusqu’à ce que vous ayez encodé vos premières perles.</p>}
               <Bouton action={enleverExemples} className="bouton petit" icone="poubelle" question="Enlever tous les exemples&nbsp;? Vos propres bijoux et vos propres perles restent." oui="Oui, les enlever">
                 Enlever les exemples
               </Bouton>
             </>
           ) : (
             <>
-              <p>Il n&apos;y a plus d&apos;exemple. Tout ce qui est dans la boutique est à vous.</p>
+              <p>Il n’y a plus d’exemple. Tout ce qui est dans la boutique est à vous.</p>
               <Bouton action={remettreExemples} className="lien-simple" question="Remettre des bijoux et des perles inventés dans la boutique&nbsp;? Les clients les verront." oui="Oui, les remettre">
                 Remettre les exemples
               </Bouton>
@@ -52,7 +52,7 @@ export default async function Exemples() {
             <Icone nom="bas" taille={22} />
             Télécharger une copie
           </a>
-          <p className="discret">Ce fichier contient des adresses de clients&nbsp;: ne l&apos;envoyez à personne. Les photos sont sur le serveur, Hugo les copie à part.</p>
+          <p className="discret">Ce fichier contient des adresses de clients&nbsp;: ne l’envoyez à personne. Les photos sont sur le serveur, Hugo les copie à part.</p>
         </section>
       </div>
     </div>

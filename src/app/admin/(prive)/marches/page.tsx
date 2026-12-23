@@ -33,7 +33,7 @@ export default async function PageMarches() {
   );
   return (
     <div className="g-page">
-      <Tete titre="Dates des marchés" sous="Elles s'affichent sur le site. Le jour même, «&nbsp;Aujourd'hui&nbsp;» vous ouvre la caisse.">
+      <Tete titre="Dates des marchés" sous="Elles s’affichent sur le site. Le jour même, «&nbsp;Aujourd’hui&nbsp;» vous ouvre la caisse.">
         <Link href="/admin/marches/nouveau" className="bouton petit">
           <Icone nom="plus" taille={22} />
           Ajouter

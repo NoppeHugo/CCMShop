@@ -17,7 +17,7 @@ export default async function Modeles() {
   const pret = deQuoiMonter(lireAtelier());
   return (
     <div className="g-page">
-      <Tete titre="Idées de départ" sous="Dans l'atelier en 3D, une page blanche fait peur. Vos idées donnent un point de départ, que chacun change à son goût.">
+      <Tete titre="Idées de départ" sous="Dans l’atelier en 3D, une page blanche fait peur. Vos idées donnent un point de départ, que chacun change à son goût.">
         {pret && (
           <Link href="/admin/modeles/nouveau" className="bouton">
             <Icone nom="plus" />
@@ -26,7 +26,7 @@ export default async function Modeles() {
         )}
       </Tete>
       {idees.length === 0 ? (
-        <Vide mot={pret ? "Trois ou quatre idées suffisent\u00a0: une sage, une folle, une de saison." : "Il faut d'abord des perles, un fil et un fermoir en stock."}>
+        <Vide mot={pret ? "Trois ou quatre idées suffisent\u00a0: une sage, une folle, une de saison." : "Il faut d’abord des perles, un fil et un fermoir en stock."}>
           {!pret && (
             <Link href="/admin/perles" className="bouton">
               Mes perles et fournitures

@@ -20,9 +20,9 @@ export default async function ReglerHistoire() {
         retour={REGLAGES}
         sous={
           <>
-            Les gens achètent aussi à quelqu&apos;un. C&apos;est la page{" "}
+            Les gens achètent aussi à quelqu’un. C’est la page{" "}
             <Link href="/atelier" target="_blank">
-              L&apos;atelier de Sylvie
+              L’atelier de Sylvie
             </Link>
             .
           </>
@@ -31,7 +31,7 @@ export default async function ReglerHistoire() {
       <Reglage action={garderHistoire}>
         <section className="g-bloc pomme">
           <h2>Une photo de vous</h2>
-          <p>À votre table, en train d&apos;enfiler. Pas besoin de poser.</p>
+          <p>À votre table, en train d’enfiler. Pas besoin de poser.</p>
           <UnePhoto nom="photo" defaut={h.photo} />
         </section>
         <section className="g-bloc">

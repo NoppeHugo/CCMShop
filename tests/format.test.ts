@@ -42,6 +42,7 @@ describe("textes", () => {
     expect(enFrancais("Ouvert de 9 h à 17 h !")).toBe("Ouvert de 9\u00a0h à 17\u00a0h\u00a0!");
     expect(enFrancais("Il dit « oui » : 45 cm")).toBe("Il dit «\u00a0oui\u00a0»\u00a0: 45\u00a0cm");
     expect(enFrancais("3 hibiscus, 2 mètres et https://a.be")).toBe("3 hibiscus, 2 mètres et https://a.be");
+    expect(enFrancais("L'atelier d'Anne, c'est 'ici'")).toBe("L’atelier d’Anne, c’est 'ici'");
   });
 
   it("accorde et écrit les prix", () => {
@@ -55,8 +56,8 @@ describe("textes", () => {
   it("décrit une réduction et ses conditions", () => {
     expect(decrireRemise({ genre: "pourcentage", valeur: 20 })).toBe("20\u00a0% offerts");
     expect(decrireRemise({ genre: "livraison", valeur: 0 })).toBe("Livraison offerte");
-    expect(decrireConditions({ unParClient: true, finLe: new Date("2027-01-31T22:59:59Z"), minimumCents: 3000 })).toBe("Une fois par personne, jusqu'au 31 janvier 2027, dès 30\u00a0€ d'achat.");
-    expect(decrireConditions({ unParClient: true, finLe: "2027-01-31T22:59:59.000Z", minimumCents: 0 })).toBe("Une fois par personne, jusqu'au 31 janvier 2027.");
+    expect(decrireConditions({ unParClient: true, finLe: new Date("2027-01-31T22:59:59Z"), minimumCents: 3000 })).toBe("Une fois par personne, jusqu’au 31 janvier 2027, dès 30\u00a0€ d’achat.");
+    expect(decrireConditions({ unParClient: true, finLe: "2027-01-31T22:59:59.000Z", minimumCents: 0 })).toBe("Une fois par personne, jusqu’au 31 janvier 2027.");
     expect(decrireConditions({ unParClient: false, finLe: null, minimumCents: 0 })).toBe("");
   });
 });

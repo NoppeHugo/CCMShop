@@ -72,26 +72,26 @@ export function Caisse({ articles, jour, marche, carte }: Proprietes) {
     <>
       <Tete titre="Marché" sous={marche ?? undefined}>
         <Link href="/admin/commandes?liste=marche" className={s.jour}>
-          <span className="prix">{prix(total)}</span> aujourd&apos;hui
+          <span className="prix">{prix(total)}</span> aujourd’hui
         </Link>
       </Tete>
       {enAttente > 0 && !connexion && (
         <p className={`avis soleil ${s.avis}`}>
-          {pluriel(enAttente, "vente attend", "ventes attendent")} du réseau. {enAttente > 1 ? "Elles partiront toutes seules" : "Elle partira toute seule"}, rien n&apos;est perdu.
+          {pluriel(enAttente, "vente attend", "ventes attendent")} du réseau. {enAttente > 1 ? "Elles partiront toutes seules" : "Elle partira toute seule"}, rien n’est perdu.
         </p>
       )}
       {connexion && (
         <p className={`avis alerte ${s.avis}`}>
-          Il faut vous reconnecter pour envoyer {pluriel(enAttente, "vente")}. Rien n&apos;est perdu. <a href="/admin/connexion">Se reconnecter</a>
+          Il faut vous reconnecter pour envoyer {pluriel(enAttente, "vente")}. Rien n’est perdu. <a href="/admin/connexion">Se reconnecter</a>
         </p>
       )}
       {ventes
         .filter((v) => v.etat === "refusee")
         .map((v) => (
           <p key={v.cle} className={`avis alerte ${s.avis}`}>
-            Une vente de {prix(v.totalCents)} n&apos;a pas pu être enregistrée&nbsp;: {v.souci}{" "}
+            Une vente de {prix(v.totalCents)} n’a pas pu être enregistrée&nbsp;: {v.souci}{" "}
             <button type="button" className="lien-simple" onClick={() => retirerVente(v.cle)}>
-              L&apos;enlever d&apos;ici
+              L’enlever d’ici
             </button>
           </p>
         ))}
@@ -170,7 +170,7 @@ function Etal({ articles, sorties, ticket }: { articles: ArticleCaisse[]; sortie
           );
         })}
       </ul>
-      {montres.length === 0 && <p className="avis soleil">{articles.length ? "Rien à ce nom. Touchez «\u00a0Autre chose\u00a0» pour l'encaisser quand même." : "Pas encore de bijou dans la boutique. «\u00a0Autre chose\u00a0» permet déjà d'encaisser."}</p>}
+      {montres.length === 0 && <p className="avis soleil">{articles.length ? "Rien à ce nom. Touchez «\u00a0Autre chose\u00a0» pour l’encaisser quand même." : "Pas encore de bijou dans la boutique. «\u00a0Autre chose\u00a0» permet déjà d’encaisser."}</p>}
     </div>
   );
 }
@@ -197,7 +197,7 @@ function AutreChose({ fini }: { fini: () => void }) {
       </div>
       <button className="bouton petit" style={{ justifySelf: "start" }}>
         <Icone nom="plus" taille={22} />
-        L&apos;ajouter au ticket
+        L’ajouter au ticket
       </button>
     </form>
   );
@@ -323,7 +323,7 @@ function Payer({ ticket, retour, encaisser }: { ticket: Ticket; retour: () => vo
       <div className="g-barre">
         <button type="button" className="bouton" disabled={voulu !== null && voulu !== "" && !juste} onClick={() => encaisser(paiement, total, especes ? donne : 0)}>
           <Icone nom="coche" />
-          C&apos;est payé, {prix(total)}
+          C’est payé, {prix(total)}
         </button>
       </div>
     </>
@@ -370,7 +370,7 @@ function Vendu({ cle, totalCents, rendreCents, carte, suivante }: { cle: string;
           </>
         ) : (
           <p>
-            Vous n&apos;avez pas encore de carte avec un QR code. <Link href="/admin/cartes">En préparer une</Link>
+            Vous n’avez pas encore de carte avec un QR code. <Link href="/admin/cartes">En préparer une</Link>
           </p>
         )}
       </section>

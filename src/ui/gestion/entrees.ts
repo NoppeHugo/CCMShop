@@ -4,7 +4,7 @@ export type Entree = { href: string; nom: string; icone: NomIcone; aide: string 
 
 /** Les cinq onglets du bas de l'écran. Tout le reste est dans « Plus ». */
 export const ONGLETS: Entree[] = [
-  { href: "/admin", nom: "Aujourd'hui", icone: "maison", aide: "Ce qu'il y a à faire" },
+  { href: "/admin", nom: "Aujourd’hui", icone: "maison", aide: "Ce qu’il y a à faire" },
   { href: "/admin/commandes", nom: "Commandes", icone: "colis", aide: "À préparer, en route, terminées" },
   { href: "/admin/bijoux", nom: "Bijoux", icone: "collier", aide: "Photos, prix, couleurs" },
   { href: "/admin/marche", nom: "Marché", icone: "caisse", aide: "Encaisser sur un marché" },
@@ -17,7 +17,7 @@ export const TIROIRS: { nom: string; entrees: Entree[] }[] = [
     entrees: [
       { href: "/admin/stock", nom: "Le stock", icone: "liste", aide: "Compter, ajouter, enlever" },
       { href: "/admin/perles", nom: "Perles et fournitures", icone: "bocal", aide: "Ce que les clients peuvent enfiler" },
-      { href: "/admin/modeles", nom: "Idées de départ", icone: "des", aide: "Les modèles de l'atelier 3D" },
+      { href: "/admin/modeles", nom: "Idées de départ", icone: "des", aide: "Les modèles de l’atelier 3D" },
     ],
   },
   {
@@ -35,7 +35,7 @@ export const TIROIRS: { nom: string; entrees: Entree[] }[] = [
       { href: "/admin/chiffres", nom: "Les chiffres", icone: "graphique", aide: "Ventes et comptabilité" },
       { href: "/admin/reglages", nom: "Réglages", icone: "reglage", aide: "Livraison, vacances, textes" },
       { href: "/admin/telephone", nom: "Sur le téléphone", icone: "cloche", aide: "Application et notifications" },
-      { href: "/admin/aide", nom: "Mode d'emploi", icone: "aide", aide: "Comment faire quoi" },
+      { href: "/admin/aide", nom: "Mode d’emploi", icone: "aide", aide: "Comment faire quoi" },
     ],
   },
 ];

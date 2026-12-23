@@ -102,10 +102,10 @@ export function Photos({ photos, changer, maximum = 12, occupe }: { photos: Phot
           <button type="button" className="bouton petit clair" disabled={rang === 0} onClick={() => deplacer(0)}>
             En vitrine
           </button>
-          <button type="button" className="bouton petit clair" disabled={rang === 0} onClick={() => deplacer(rang - 1)} aria-label="Avancer d'une place">
+          <button type="button" className="bouton petit clair" disabled={rang === 0} onClick={() => deplacer(rang - 1)} aria-label="Avancer d’une place">
             <Icone nom="gauche" taille={22} />
           </button>
-          <button type="button" className="bouton petit clair" disabled={rang === photos.length - 1} onClick={() => deplacer(rang + 1)} aria-label="Reculer d'une place">
+          <button type="button" className="bouton petit clair" disabled={rang === photos.length - 1} onClick={() => deplacer(rang + 1)} aria-label="Reculer d’une place">
             <Icone nom="droite" taille={22} />
           </button>
           <button
@@ -121,7 +121,7 @@ export function Photos({ photos, changer, maximum = 12, occupe }: { photos: Phot
           </button>
         </div>
       ) : (
-        <p className="discret">{photos.length > 1 ? "Touchez une photo pour la déplacer ou l'enlever." : "Un fond uni, la lumière d'une fenêtre, et le collier bien en face. Une deuxième photo portée aide beaucoup."}</p>
+        <p className="discret">{photos.length > 1 ? "Touchez une photo pour la déplacer ou l’enlever." : "Un fond uni, la lumière d’une fenêtre, et le collier bien en face. Une deuxième photo portée aide beaucoup."}</p>
       )}
     </div>
   );

@@ -10,7 +10,7 @@ export default function Mentions() {
     ["Entreprise", e.nom],
     ["Responsable", e.gerante],
     ["Adresse", [e.rue, `${e.codePostal} ${e.ville}`, "Belgique"].filter(Boolean).join(", ")],
-    ["Numéro d'entreprise et de TVA", e.bce && `BE\u00a0${e.bce}`],
+    ["Numéro d’entreprise et de TVA", e.bce && `BE\u00a0${e.bce}`],
     ["Mail", e.email],
     ["Téléphone", e.telephone],
   ].filter(([, v]) => v);

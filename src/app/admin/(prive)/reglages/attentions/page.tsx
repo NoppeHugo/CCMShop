@@ -20,7 +20,7 @@ export default async function ReglerAttentions() {
       <Tete titre="Petites attentions" retour={REGLAGES} sous="Ce qui donne envie de revenir, sans que vous ayez à y penser." />
       <Reglage action={garderAttentions}>
         <section className="g-bloc">
-          <Bascule nom="cadeau" mot="Proposer l'emballage cadeau" aide="Avec un mot que vous recopiez à la main." defaut={cadeau.actif}>
+          <Bascule nom="cadeau" mot="Proposer l’emballage cadeau" aide="Avec un mot que vous recopiez à la main." defaut={cadeau.actif}>
             <div style={{ maxWidth: 200 }}>
               <Champ nom="cadeauPrix" libelle="Son prix" defaut={(cadeau.prixCents / 100).toFixed(cadeau.prixCents % 100 ? 2 : 0).replace(".", ",")} unite="€" inputMode="decimal" />
             </div>

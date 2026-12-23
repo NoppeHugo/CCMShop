@@ -114,9 +114,9 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
   if (rate)
     return (
       <div className="avis alerte">
-        <p>Cette image n&apos;a pas pu être lue. Essayez avec une photo prise à l&apos;instant.</p>
+        <p>Cette image n’a pas pu être lue. Essayez avec une photo prise à l’instant.</p>
         <button type="button" className="lien-simple" onClick={annuler}>
-          D&apos;accord
+          D’accord
         </button>
       </div>
     );
@@ -169,8 +169,8 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
   return (
     <div className={s.recadrage}>
       <p>
-        <strong>{photo.trouvee ? "On l'a trouvée. Elle remplit bien le cercle\u00a0?" : "Placez la perle dans le cercle."}</strong>
-        <span className="discret">Glissez la photo d&apos;un doigt. Le trait montre où passe le fil.</span>
+        <strong>{photo.trouvee ? "On l’a trouvée. Elle remplit bien le cercle\u00a0?" : "Placez la perle dans le cercle."}</strong>
+        <span className="discret">Glissez la photo d’un doigt. Le trait montre où passe le fil.</span>
       </p>
       <div
         className={s.vue}
@@ -210,7 +210,7 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
           <input type="range" min={-90} max={90} step={1} value={angle} onChange={(e) => setAngle(Number(e.target.value))} />
         </label>
       </div>
-      {jaune && <Interrupteur mot="Corriger la lumière" aide="La feuille n'est pas blanche sur la photo&nbsp;: on la remet au blanc." checked={corriger} onChange={(e) => setCorriger(e.target.checked)} />}
+      {jaune && <Interrupteur mot="Corriger la lumière" aide="La feuille n’est pas blanche sur la photo&nbsp;: on la remet au blanc." checked={corriger} onChange={(e) => setCorriger(e.target.checked)} />}
       <div className={s.vues}>
         <span>{couleurs.length > 1 ? "Ses couleurs" : "Sa couleur"}</span>
         {couleurs.map((x) => (
@@ -232,7 +232,7 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
           }}
         >
           <Icone nom="coche" />
-          C&apos;est bien elle
+          C’est bien elle
         </button>
         <button type="button" className="bouton clair" onClick={annuler}>
           Annuler

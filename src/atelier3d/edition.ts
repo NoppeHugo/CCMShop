@@ -92,7 +92,7 @@ export function empechement(e: Edition, ctx: Contexte, id: number, choisie: numb
   if (!f || f.stock <= 0) return "Plus en stock pour le moment.";
   const reste = f.stock - (compter(ids(e)).get(id) ?? 0);
   if (reste <= 0) return `Vous avez déjà pris les ${f.stock} «\u00a0${f.nom}\u00a0» du bocal.`;
-  if (reste === 1 && parPaire(e)) return `Il ne reste qu'une «\u00a0${f.nom}\u00a0». Coupez le miroir pour la placer.`;
+  if (reste === 1 && parPaire(e)) return `Il ne reste qu’une «\u00a0${f.nom}\u00a0». Coupez le miroir pour la placer.`;
   return "Le fil est plein. Enlevez une perle, ou prenez un collier plus long.";
 }
 

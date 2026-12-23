@@ -59,20 +59,24 @@ export function periode(debut: string, fin: string) {
   return `du ${dateLongue(debut)} au ${dateLongue(fin)}`;
 }
 
+/** « il y a 8 h », d'un seul tenant : rien ne passe à la ligne au milieu. */
+const depuis = (n: number, unite: string) => ["il", "y", "a", n, unite].join(INSECABLE);
+
 export function ilYa(v: Date, maintenant = new Date()) {
   const min = Math.round((maintenant.getTime() - v.getTime()) / 60000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 1) return "à l’instant";
+  if (min < 60) return depuis(min, "min");
   const h = Math.round(min / 60);
-  if (h < 24) return `il y a ${h} h`;
+  if (h < 24) return depuis(h, "h");
   const j = Math.round(h / 24);
   if (j === 1) return "hier";
-  return j < 30 ? `il y a ${j} jours` : `le ${dateLongue(v)}`;
+  return j < 30 ? depuis(j, "jours") : `le ${dateLongue(v)}`;
 }
 
-/** Les textes tapés au téléphone : un « ? » ou un « 17 h » ne se retrouve pas seul au début d'une ligne. */
+/** Les textes tapés au téléphone : un « ? » ou un « 17 h » ne se retrouve pas seul au début d'une ligne, et les apostrophes sont rondes. */
 export const enFrancais = (texte: string) =>
   texte
+    .replace(/(?<=\p{L})'(?=[\p{L}\d«])/gu, "’")
     .replace(/ (?=[?!:;»](?:\s|$|[)"”]))/g, INSECABLE)
     .replace(/« /g, `«${INSECABLE}`)
     .replace(/(?<=\d) (?=(?:h|cm|mm|m|g|€|%)(?![\p{L}\d]))/gu, INSECABLE);

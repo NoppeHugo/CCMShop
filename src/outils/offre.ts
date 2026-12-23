@@ -14,11 +14,11 @@ export function decrireRemise(c: Offre) {
 export function decrireConditions(c: { unParClient: boolean; finLe: Date | string | null; minimumCents: number }) {
   const mots = [
     c.unParClient && "une fois par personne",
-    c.finLe && `jusqu'au ${dateLongue(c.finLe)}`,
-    c.minimumCents > 0 && `dès ${prix(c.minimumCents)} d'achat`,
+    c.finLe && `jusqu’au ${dateLongue(c.finLe)}`,
+    c.minimumCents > 0 && `dès ${prix(c.minimumCents)} d’achat`,
   ].filter(Boolean);
   const phrase = mots.join(", ");
   return phrase ? `${phrase[0]!.toUpperCase()}${phrase.slice(1)}.` : "";
 }
 
-export const MESSAGE_CARTE = "Scannez, choisissez\u00a0: c'est déjà déduit.";
+export const MESSAGE_CARTE = "Scannez, choisissez\u00a0: c’est déjà déduit.";

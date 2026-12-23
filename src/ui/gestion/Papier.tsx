@@ -36,7 +36,7 @@ export function Papier({ href, nom, icone = "imprimante", taille = 22, className
       const contenu = await r.blob();
       await partager(new File([contenu], nom, { type: contenu.type }));
     } catch {
-      annoncer({ texte: "Le document n'a pas pu s'ouvrir. Réessayez.", genre: "souci" });
+      annoncer({ texte: "Le document n’a pas pu s’ouvrir. Réessayez.", genre: "souci" });
     }
     setEnCours(false);
   };

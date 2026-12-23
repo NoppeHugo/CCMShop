@@ -41,7 +41,7 @@ function resume(c: CommandeComplete) {
     case "payee":
       return "Sylvie a reçu votre commande. Elle la prépare.";
     case "prete":
-      return retrait ? "C'est prêt\u00a0! Sylvie vous a écrit pour convenir d'un moment." : "C'est emballé. Le colis part très bientôt.";
+      return retrait ? "C’est prêt\u00a0! Sylvie vous a écrit pour convenir d’un moment." : "C’est emballé. Le colis part très bientôt.";
     case "expediee":
       return retrait ? "Votre commande vous attend." : "Votre colis est en route.";
     case "livree":
@@ -71,9 +71,9 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
         <h1>{attente ? "Paiement en route" : c.statut === "annulee" ? "Commande abandonnée" : "Pas encore payée"}</h1>
         <p>
           {attente
-            ? "Votre banque nous confirme le paiement d'ici peu. Vous recevrez un mail dès que c'est fait. Cette page se met à jour toute seule."
+            ? "Votre banque nous confirme le paiement d’ici peu. Vous recevrez un mail dès que c’est fait. Cette page se met à jour toute seule."
             : c.statut === "annulee"
-              ? "Le paiement n'a pas été fait à temps. Rien n'a été débité, et les bijoux sont retournés sur les étagères."
+              ? "Le paiement n’a pas été fait à temps. Rien n’a été débité, et les bijoux sont retournés sur les étagères."
               : "Vos bijoux sont réservés pendant une demi-heure, le temps de payer."}
         </p>
         {attente && <meta httpEquiv="refresh" content="8" />}
@@ -99,7 +99,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
         <p className={s.phrase}>{resume(c)}</p>
         {merci && (
           <p>
-            C&apos;est la commande n°&nbsp;{c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.
+            C’est la commande n°&nbsp;{c.numero}. La confirmation et la facture arrivent à <strong>{c.email}</strong>.
           </p>
         )}
       </header>
@@ -147,7 +147,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
               </div>
             )}
             <div>
-              <dt>{retrait ? "Retrait à l'atelier" : "Livraison"}</dt>
+              <dt>{retrait ? "Retrait à l’atelier" : "Livraison"}</dt>
               <dd>{c.livraisonCents > 0 ? prixExact(c.livraisonCents) : "Offerte"}</dd>
             </div>
             <div className={s.total}>

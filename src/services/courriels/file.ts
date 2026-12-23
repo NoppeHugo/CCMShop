@@ -86,7 +86,7 @@ async function deposer(c: EnAttente) {
 
 async function envoyer(c: EnAttente) {
   if (!smtpRegle()) {
-    if (process.env.NODE_ENV === "production" && process.env.PAIEMENT_DEMO !== "1") throw new Error("Aucun serveur de mail n'est réglé (SMTP_HOTE).");
+    if (process.env.NODE_ENV === "production" && process.env.PAIEMENT_DEMO !== "1") throw new Error("Aucun serveur de mail n’est réglé (SMTP_HOTE).");
     return deposer(c);
   }
   await transport().sendMail({

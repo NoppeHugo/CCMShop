@@ -69,7 +69,7 @@ export const schemaRappel = z
     jour: z.coerce.number().int().min(1).max(31),
     mois: z.coerce.number().int().min(1).max(12),
   })
-  .refine((v) => v.jour <= new Date(Date.UTC(2028, v.mois, 0)).getUTCDate(), { path: ["jour"], message: "Ce jour n'existe pas." });
+  .refine((v) => v.jour <= new Date(Date.UTC(2028, v.mois, 0)).getUTCDate(), { path: ["jour"], message: "Ce jour n’existe pas." });
 
 export function ajouterRappel(v: z.output<typeof schemaRappel>) {
   const nombre = bd().select({ n: sql<number>`count(*)` }).from(t.rappels).where(eq(t.rappels.email, v.email)).get()!.n;

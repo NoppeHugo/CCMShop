@@ -42,7 +42,7 @@ export function Expedier({ id, prenom, simple }: { id: number; prenom: string; s
       )}
       <button className="bouton" aria-busy={enCours}>
         <Icone nom="camion" />
-        C&apos;est parti, prévenir {prenom}
+        C’est parti, prévenir {prenom}
       </button>
     </form>
   );
@@ -88,16 +88,16 @@ export function RendreArgent({ id, propose, maximum, lignes, retractation, enDem
       </label>
       <button className="bouton soleil" aria-busy={enCours} disabled={enCours}>
         <Icone nom="retour" />
-        Rendre l&apos;argent
+        Rendre l’argent
       </button>
-      <p className="discret">{enDemonstration ? "Commande d'essai\u00a0: rien ne bouge sur un vrai compte." : "L'argent repart tout seul sur la carte ou le compte du client, en quelques jours."}</p>
+      <p className="discret">{enDemonstration ? "Commande d’essai\u00a0: rien ne bouge sur un vrai compte." : "L’argent repart tout seul sur la carte ou le compte du client, en quelques jours."}</p>
     </form>
   );
 }
 
 export const ClasserRetractation = ({ id }: { id: number }) => (
-  <Bouton action={() => classerRetractation(id)} className="lien-simple" question="On s'est arrangé autrement, sans rendre d'argent&nbsp;?" oui="Oui, classer">
-    C&apos;est réglé autrement
+  <Bouton action={() => classerRetractation(id)} className="lien-simple" question="On s’est arrangé autrement, sans rendre d’argent&nbsp;?" oui="Oui, classer">
+    C’est réglé autrement
   </Bouton>
 );
 

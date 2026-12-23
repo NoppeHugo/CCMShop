@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/admin/cartes/[id]
 const A_IMPRIMER: { cle: string; icone: NomIcone; titre: string; aide: string }[] = [
   { cle: "feuille", icone: "imprimante", titre: "Imprimer chez vous", aide: "Dix cartes par feuille A4. Recto verso, à 100\u00a0%, puis on coupe sur les traits." },
   { cle: "imprimeur", icone: "enveloppe", titre: "Envoyer à un imprimeur", aide: "85 × 55\u00a0mm, avec 3\u00a0mm de bord à couper. Demandez un papier épais et mat." },
-  { cle: "affichette", icone: "drapeau", titre: "Une affichette pour l'étal", aide: "Une feuille A4 à glisser dans un cadre, pour ceux qui passent sans acheter." },
+  { cle: "affichette", icone: "drapeau", titre: "Une affichette pour l’étal", aide: "Une feuille A4 à glisser dans un cadre, pour ceux qui passent sans acheter." },
   { cle: "qr", icone: "qr", titre: "Le QR code seul", aide: "Une image, pour Facebook ou une affiche faite ailleurs." },
 ];
 
@@ -39,11 +39,11 @@ export default async function PageCarte({ params }: PageProps<"/admin/cartes/[id
   const { merciActif, merciCampagneId } = lireReglages().marketing;
   return (
     <div className="g-page">
-      <Tete titre={c.nom} retour={{ href: "/admin/cartes", nom: "Cartes et codes" }} sous={`${OU[c.support]}, ${c.finLe ? `jusqu'au ${dateLongue(c.finLe)}` : "sans date de fin"}.`}>
+      <Tete titre={c.nom} retour={{ href: "/admin/cartes", nom: "Cartes et codes" }} sous={`${OU[c.support]}, ${c.finLe ? `jusqu’au ${dateLongue(c.finLe)}` : "sans date de fin"}.`}>
         <span className={ETATS[etat].classe}>{ETATS[etat].mot}</span>
       </Tete>
       <div className="g-pile">
-        {etat === "active" && bientotFinie(c) && <p className="avis soleil">Cette carte s&apos;arrête bientôt. N&apos;en imprimez plus beaucoup, ou reculez sa date.</p>}
+        {etat === "active" && bientotFinie(c) && <p className="avis soleil">Cette carte s’arrête bientôt. N’en imprimez plus beaucoup, ou reculez sa date.</p>}
         <section className={s.scene} aria-label="La carte">
           <CarteVisite carte={{ ...c, finLe: c.finLe?.toISOString() ?? null }} domaine={nomDomaine()} qr={await qrSvg(c)} />
           <div className="g-boutons" style={{ justifyContent: "center" }}>
@@ -73,7 +73,7 @@ export default async function PageCarte({ params }: PageProps<"/admin/cartes/[id
         </section>
 
         <section className="g-bloc pomme" aria-labelledby="bilan">
-          <h2 id="bilan">Ce qu&apos;elle rapporte</h2>
+          <h2 id="bilan">Ce qu’elle rapporte</h2>
           <dl className={s.bilan}>
             <div>
               <dt>Scans</dt>
@@ -91,7 +91,7 @@ export default async function PageCarte({ params }: PageProps<"/admin/cartes/[id
         </section>
 
         <ReglagesCarte id={c.id} actif={c.actif} merci={merciActif && merciCampagneId === c.id} />
-        <Bouton action={effacerCarte.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="L'effacer pour de bon&nbsp;?" oui="Oui, effacer">
+        <Bouton action={effacerCarte.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="L’effacer pour de bon&nbsp;?" oui="Oui, effacer">
           Effacer cette carte
         </Bouton>
       </div>

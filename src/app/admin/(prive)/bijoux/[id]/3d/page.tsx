@@ -21,7 +21,7 @@ export default async function BijouEn3D({ params }: PageProps<"/admin/bijoux/[id
       {deQuoiMonter(reserve) ? (
         <AtelierBijou id={b.id} reserve={reserve} depart={b.composition} photo={b.photos[0]?.fichier ?? null} />
       ) : (
-        <Vide mot="Pour refaire un collier en 3D, il faut d'abord encoder ses perles, un fil et un fermoir.">
+        <Vide mot="Pour refaire un collier en 3D, il faut d’abord encoder ses perles, un fil et un fermoir.">
           <Link href="/admin/perles" className="bouton">
             Mes perles et fournitures
           </Link>

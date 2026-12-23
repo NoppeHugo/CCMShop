@@ -23,7 +23,10 @@ export function Bouton({ action, children, icone, className = "bouton", question
   const reponse = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (demande) reponse.current?.querySelector("button")?.focus();
+    if (!demande) return;
+    reponse.current?.querySelector("button")?.focus({ preventScroll: true });
+    // En bas de page, la barre d'enregistrement cacherait les réponses.
+    reponse.current?.scrollIntoView({ block: "nearest" });
   }, [demande]);
 
   if (demande)

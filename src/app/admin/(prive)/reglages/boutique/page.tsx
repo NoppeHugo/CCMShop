@@ -27,7 +27,7 @@ export default async function ReglerBoutique() {
           <div style={{ maxWidth: 260 }}>
             <Champ nom="delaiJours" libelle="Postée en combien de jours&nbsp;?" defaut={String(b.delaiJours)} unite="jours" inputMode="numeric" aide="Jours ouvrables, annoncés aux clients." />
           </div>
-          <Champ nom="annonce" libelle="Un mot tout en haut du site" facultatif defaut={b.annonce} maxLength={140} placeholder="Commandez avant le 18 pour l'avoir à Noël" />
+          <Champ nom="annonce" libelle="Un mot tout en haut du site" facultatif defaut={b.annonce} maxLength={140} placeholder="Commandez avant le 18 pour l’avoir à Noël" />
         </section>
       </Reglage>
     </div>

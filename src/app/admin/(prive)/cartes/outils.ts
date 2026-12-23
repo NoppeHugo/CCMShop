@@ -29,7 +29,7 @@ export function departCarte(modele: Modele | null, aujourdhui = jourCivil()): Sa
     };
   }
   if (modele === "colis")
-    return { ...commun, support: "colis", nom: "La carte dans les colis", code: codeLibre("MERCI15"), pourcent: 15, titre: "Il vous plaît\u00a0?", message: "Pour le prochain, ou pour en offrir un\u00a0: scannez, c'est déjà déduit." };
+    return { ...commun, support: "colis", nom: "La carte dans les colis", code: codeLibre("MERCI15"), pourcent: 15, titre: "Il vous plaît\u00a0?", message: "Pour le prochain, ou pour en offrir un\u00a0: scannez, c’est déjà déduit." };
   return { ...commun, support: "autre", nom: "", code: codeLibre("SYLVIE10"), pourcent: 10 };
 }
 

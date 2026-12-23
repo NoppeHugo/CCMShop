@@ -67,7 +67,7 @@ export const FOURNITURES = {
   noisette: perle("Noisette", "Bois", "#B9774A", 14, 100, { finition: "bois" }),
   copeau: perle("Copeau", "Bois", "#8A5332", 13, 60, { forme: "disque", finition: "bois", longueurMm: 5, stock: 120 }),
 
-  galetmenthe: perle("Galet d'eau", "Galets", "#8CCDB8", 14, 160, { forme: "galet", finition: "satine", longueurMm: 18, stock: 28 }),
+  galetmenthe: perle("Galet d’eau", "Galets", "#8CCDB8", 14, 160, { forme: "galet", finition: "satine", longueurMm: 18, stock: 28 }),
   galetsable: perle("Galet de sable", "Galets", "#E9D8BE", 14, 160, { forme: "galet", motif: "mouchete", finition: "mat", couleur2: "#8A5332", couleur3: "#FFFFFF", longueurMm: 17, stock: 28 }),
 
   doree: perle("Petite dorée", "Métal", "#E2B23C", 5, 40, { finition: "metal", stock: 200 }),
@@ -156,7 +156,7 @@ export const BIJOUX: BijouExemple[] = [
     stock: 1,
     pieceUnique: true,
     vedette: true,
-    description: "Rayures, fleurs, pois\u00a0: toutes les perles qui d'habitude restent seules dans leur bocal, enfin réunies.",
+    description: "Rayures, fleurs, pois\u00a0: toutes les perles qui d’habitude restent seules dans leur bocal, enfin réunies.",
     matieres: "Perles rayées, fleuries, à pois et mouchetées, câble acier, fermoir argenté",
     poidsGrammes: 52,
     composition: {
@@ -177,7 +177,7 @@ export const BIJOUX: BijouExemple[] = [
     prixCents: 2900,
     stock: 4,
     vedette: true,
-    description: "Un cœur framboise sur une chaîne dorée. Le genre de collier qu'on offre sans se tromper.",
+    description: "Un cœur framboise sur une chaîne dorée. Le genre de collier qu’on offre sans se tromper.",
     matieres: "Pendentif cœur laqué, chaîne et fermoir dorés",
     poidsGrammes: 24,
     composition: { longueurCm: 50, fil: "chainedoree", fermoir: "mousqueton", perles: [], pendentif: "grandcoeur" },
@@ -254,7 +254,7 @@ export const BIJOUX: BijouExemple[] = [
     categorie: "Sautoirs",
     prixCents: 3300,
     stock: 3,
-    description: "Une lune argentée sur sa chaîne, deux toupies violettes pour l'accompagner.",
+    description: "Une lune argentée sur sa chaîne, deux toupies violettes pour l’accompagner.",
     matieres: "Pendentif et chaîne argentés, perles de verre violettes, fermoir argenté",
     poidsGrammes: 27,
     composition: { longueurCm: 60, fil: "chaineargent", fermoir: "mousquetonargent", perles: ["violette", "argentee", "argentee", "violette"], pendentif: "croissant" },

@@ -38,7 +38,7 @@ export default async function PageAcces() {
                 </span>
               </span>
               {c.id !== u.id && (
-                <Bouton action={retirerAcces.bind(null, c.id)} className="lien-simple" question={`Retirer l'accès de ${c.nom}\u00a0?`} oui="Retirer">
+                <Bouton action={retirerAcces.bind(null, c.id)} className="lien-simple" question={`Retirer l’accès de ${c.nom}\u00a0?`} oui="Retirer">
                   Retirer
                 </Bouton>
               )}

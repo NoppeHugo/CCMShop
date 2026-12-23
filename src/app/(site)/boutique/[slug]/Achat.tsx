@@ -45,7 +45,7 @@ export function Achat({ nom, photo, variantes }: { nom: string; photo: string | 
           Ajouter au panier
         </button>
       </div>
-      {variante.stock <= 3 && <p className={s.reste}>{variante.stock === 1 ? "C'est le dernier." : `Plus que ${variante.stock}.`}</p>}
+      {variante.stock <= 3 && <p className={s.reste}>{variante.stock === 1 ? "C’est le dernier." : `Plus que ${variante.stock}.`}</p>}
     </div>
   );
 }

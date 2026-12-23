@@ -10,7 +10,7 @@ const schema = z.object({ composition: schemaComposition, nom: z.string().trim()
 /** Garde un collier composé. Le prix et l'image sont refaits ici : le navigateur n'envoie que la recette. */
 export async function POST(req: Request) {
   if (!autoriser(`creation:${await adresseIp()}`, 60, HEURE)) return TROP_DE_DEMANDES();
-  if (!atelierOuvert()) return reponseJson({ erreur: "L'atelier est fermé pour le moment." }, 409);
+  if (!atelierOuvert()) return reponseJson({ erreur: "L’atelier est fermé pour le moment." }, 409);
   const lu = schema.safeParse(await lireCorps(req));
   if (!lu.success) return reponseJson({ erreur: "Ce collier est illisible. Rechargez la page." }, 400);
   const { composition, nom } = lu.data;

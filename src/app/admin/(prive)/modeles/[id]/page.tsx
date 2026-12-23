@@ -26,7 +26,7 @@ export default async function UneIdee({ params }: PageProps<"/admin/modeles/[id]
       <Tete titre={c.nom || "Une idée"} retour={{ href: "/admin/modeles", nom: "Idées de départ" }} />
       {probleme && (
         <p className="avis alerte" style={{ marginBottom: 20 }}>
-          Les clients ne la voient pas en ce moment. {probleme} Ce qui manque n&apos;est plus sur le fil ci-dessous&nbsp;: <Link href="/admin/stock">remplissez le stock</Link>, ou changez l&apos;idée.
+          Les clients ne la voient pas en ce moment. {probleme} Ce qui manque n’est plus sur le fil ci-dessous&nbsp;: <Link href="/admin/stock">remplissez le stock</Link>, ou changez l’idée.
         </p>
       )}
       {deQuoiMonter(reserve) && <AtelierIdee id={c.id} reserve={reserve} depart={c.composition} nom={c.nom} modeles={modelesDisponibles().filter((m) => m.jeton !== c.jeton)} />}
@@ -36,8 +36,8 @@ export default async function UneIdee({ params }: PageProps<"/admin/modeles/[id]
             La mettre en premier
           </Bouton>
         )}
-        <Bouton action={enleverIdee.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="Ne plus la proposer&nbsp;? Les clients qui l'ont déjà choisie gardent leur collier." oui="Oui, l'enlever">
-          L&apos;enlever
+        <Bouton action={enleverIdee.bind(null, c.id)} className="bouton petit clair" icone="poubelle" question="Ne plus la proposer&nbsp;? Les clients qui l’ont déjà choisie gardent leur collier." oui="Oui, l’enlever">
+          L’enlever
         </Bouton>
       </div>
     </div>

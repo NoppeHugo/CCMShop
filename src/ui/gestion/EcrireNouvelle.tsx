@@ -69,7 +69,7 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
           </p>
         )}
         <section className="g-bloc">
-          <Texte libelle="Le titre" valeur={v.sujet} changer={(x) => poser({ sujet: x })} erreur={champs.sujet} maxLength={90} aide="C'est la première chose qu'ils lisent, avant même d'ouvrir." autoCapitalize="sentences" autoComplete="off" />
+          <Texte libelle="Le titre" valeur={v.sujet} changer={(x) => poser({ sujet: x })} erreur={champs.sujet} maxLength={90} aide="C’est la première chose qu’ils lisent, avant même d’ouvrir." autoCapitalize="sentences" autoComplete="off" />
           <Texte libelle="Votre lettre" long rows={11} valeur={v.texte} changer={(x) => poser({ texte: x })} erreur={champs.texte} aide="«&nbsp;Bonjour,&nbsp;» devient «&nbsp;Bonjour Anne,&nbsp;» quand on connaît le prénom." className={s.texte} autoCapitalize="sentences" />
         </section>
 
@@ -115,13 +115,13 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
       </div>
 
       <section className={s.apercu} aria-label="Aperçu du mail">
-        <p className="legende">Ce qu&apos;ils vont recevoir</p>
+        <p className="legende">Ce qu’ils vont recevoir</p>
         <Apercu v={v} bijoux={choisis} reduction={reduction} />
       </section>
 
       <div className="g-barre">
         {demande ? (
-          <div className="g-question" role="group" aria-label="Confirmer l'envoi">
+          <div className="g-question" role="group" aria-label="Confirmer l’envoi">
             <p>Envoyer maintenant à {pluriel(inscrits, "personne")}&nbsp;? On ne peut pas le rattraper.</p>
             <button type="button" className="bouton petit" autoFocus onClick={() => (setDemande(false), envoi.lancer(cle, v))}>
               Oui, envoyer
@@ -136,7 +136,7 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
               Essai pour moi
             </button>
             <button type="button" className="bouton" aria-busy={envoi.enCours} disabled={envoi.enCours || inscrits === 0} onClick={() => setDemande(true)}>
-              {inscrits === 0 ? "Personne n'est inscrit" : "Envoyer à tous"}
+              {inscrits === 0 ? "Personne n’est inscrit" : "Envoyer à tous"}
             </button>
           </>
         )}
@@ -148,14 +148,14 @@ function Lettre({ sujet, depart, bijoux, reductions, inscrits, repris }: Proprie
 /** Le mail tel qu'il arrive : la nappe, le pot, l'étiquette. */
 function Apercu({ v, bijoux, reduction }: { v: SaisieNouvelle; bijoux: BijouAMontrer[]; reduction: Reduction | null }) {
   const paragraphes = enFrancais(v.texte).split(/\n\s*\n/).filter((p) => p.trim());
-  const bouton = reduction ? "J'en profite" : v.bouton === "aucun" ? null : DESTINATIONS[v.bouton].mot;
+  const bouton = reduction ? "J’en profite" : v.bouton === "aucun" ? null : DESTINATIONS[v.bouton].mot;
   return (
     <div className={s.mail}>
       <div className={s.nappe} aria-hidden="true" />
       <img src="/marque/pot-decoupe.svg" alt="" width={972} height={1032} className={s.pot} />
       <div className={s.etiquette}>
         <p className={s.titre}>{enFrancais(v.sujet) || "Le titre"}</p>
-        {paragraphes.length > 0 ? paragraphes.map((p, i) => <p key={i}>{p.trim()}</p>) : <p className="discret">Votre lettre s&apos;écrit ici.</p>}
+        {paragraphes.length > 0 ? paragraphes.map((p, i) => <p key={i}>{p.trim()}</p>) : <p className="discret">Votre lettre s’écrit ici.</p>}
         {bijoux.length > 0 && (
           <ul>
             {bijoux.map((b) => (

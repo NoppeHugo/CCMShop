@@ -11,7 +11,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/boutique">)
   const categorie = listerCategories().find((c) => c.slug === rayon);
   return {
     title: categorie?.nom ?? "La boutique",
-    description: "Tous les colliers faits main par Sylvie, à Luingne. Chaque pièce est enfilée et montée à l'atelier.",
+    description: "Tous les colliers faits main par Sylvie, à Luingne. Chaque pièce est enfilée et montée à l’atelier.",
     alternates: { canonical: categorie ? `/boutique?rayon=${categorie.slug}` : "/boutique" },
   };
 }
@@ -45,13 +45,13 @@ export default async function Boutique({ searchParams }: PageProps<"/boutique">)
       {bijoux.length > 0 ? (
         <Etagere bijoux={bijoux} titre="h2" />
       ) : (
-        <p className={s.vide}>Les étagères sont vides. Sylvie est en train d&apos;enfiler la suite.</p>
+        <p className={s.vide}>Les étagères sont vides. Sylvie est en train d’enfiler la suite.</p>
       )}
 
       {atelierOuvert() && (
         <aside className={s.composer}>
           <h2>Pas tout à fait celui-là&nbsp;?</h2>
-          <p>Choisissez le fil, les perles, le fermoir. Vous voyez votre collier en 3D pendant que vous l&apos;enfilez.</p>
+          <p>Choisissez le fil, les perles, le fermoir. Vous voyez votre collier en 3D pendant que vous l’enfilez.</p>
           <Link href="/composer" className="bouton soleil">
             Composer le mien
             <Icone nom="droite" />

@@ -29,8 +29,8 @@ function periodes(aujourdhui: string): { nom: string; debut: string; fin: string
   return [
     trimestre === 0 ? de(annee - 1, 3) : de(annee, trimestre - 1),
     { ...de(annee, trimestre), encours: true },
-    { nom: `Toute l'année ${annee}`, debut: `${annee}-01-01`, fin: `${annee}-12-31`, encours: true },
-    { nom: `Toute l'année ${annee - 1}`, debut: `${annee - 1}-01-01`, fin: `${annee - 1}-12-31` },
+    { nom: `Toute l’année ${annee}`, debut: `${annee}-01-01`, fin: `${annee}-12-31`, encours: true },
+    { nom: `Toute l’année ${annee - 1}`, debut: `${annee - 1}-01-01`, fin: `${annee - 1}-12-31` },
   ];
 }
 
@@ -107,7 +107,7 @@ export default async function Chiffres() {
 
         {favorites.length > 0 && (
           <section className="g-bloc" aria-labelledby="favorites">
-            <h2 id="favorites">Les perles qu&apos;on enfile le plus</h2>
+            <h2 id="favorites">Les perles qu’on enfile le plus</h2>
             <p className="discret">Dans les colliers composés par les clients. À racheter en premier.</p>
             <ol className={s.classement}>
               {favorites.map((p) => {
@@ -175,7 +175,7 @@ export default async function Chiffres() {
             <div className={s.jauge} role="meter" aria-valuemin={0} aria-valuemax={SEUIL_OSS_CENTS / 100} aria-valuenow={Math.round(ailleurs / 100)} aria-label="Ventes hors de Belgique">
               <i style={{ width: `${Math.min(100, (ailleurs / SEUIL_OSS_CENTS) * 100)}%` }} />
             </div>
-            <p className="discret">Au-delà de {prix(SEUIL_OSS_CENTS)} par an vers d&apos;autres pays d&apos;Europe, c&apos;est la TVA du pays du client qui compte. Parlez-en à votre comptable avant d&apos;y arriver.</p>
+            <p className="discret">Au-delà de {prix(SEUIL_OSS_CENTS)} par an vers d’autres pays d’Europe, c’est la TVA du pays du client qui compte. Parlez-en à votre comptable avant d’y arriver.</p>
           </section>
         )}
       </div>
