@@ -4,6 +4,9 @@ import { atelierOuvert } from "@/metier/creations";
 import { cheminPhoto } from "@/outils/photo";
 import { lienAbsolu } from "@/outils/site";
 
+/** Relu à chaque visite : un bijou mis en ligne ce matin y est déjà. */
+export const dynamic = "force-dynamic";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["/", "/boutique", ...(atelierOuvert() ? ["/composer"] : []), "/cadeaux", "/atelier", "/marches", "/questions", "/contact", "/conditions", "/confidentialite", "/mentions-legales"];
   return [

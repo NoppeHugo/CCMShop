@@ -73,7 +73,7 @@ export function PiedDePage({ entreprise: e, composer, marches }: { entreprise: R
             <p>
               {e.nom}, {e.gerante}
               {e.ville && <>, {[e.rue, `${e.codePostal} ${e.ville}`].filter(Boolean).join(", ")}</>}
-              {e.bce && <>. TVA BE {e.bce}</>}
+              {e.bce && <>. TVA BE&nbsp;{e.bce}</>}
             </p>
             <ul>
               <li>

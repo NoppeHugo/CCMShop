@@ -18,6 +18,8 @@ export function useHorsLigne(lecture: unknown): EtatHorsLigne {
       const { active } = await navigator.serviceWorker.ready;
       if (parti || !active) return;
       setEtat((e) => (e === "pret" ? e : "encours"));
+      // L'écriture à la main ne sert qu'après une vente : on la fait venir maintenant, tant qu'il y a du réseau.
+      await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
       const adresses = [...performance.getEntriesByType("resource").map((r) => r.name), ...[...document.images].map((i) => i.src)];
       const fichiers = [...new Set(adresses)].filter((a) => a.startsWith(`${location.origin}/`) && /^\/(_next\/static|media|marque)\//.test(new URL(a).pathname));
       const canal = new MessageChannel();

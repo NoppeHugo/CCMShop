@@ -8,6 +8,7 @@
 const PAGES = "caisse-pages-1";
 const FICHIERS = "caisse-fichiers-1";
 const CAISSE = "/admin/marche";
+const POT = "/marque/pot-icone.svg";
 /** Pendant le développement, les fichiers changent sans changer de nom : on ne garde rien. */
 const EN_DEVELOPPEMENT = new URL(self.location.href).searchParams.has("dev");
 
@@ -75,7 +76,7 @@ async function garder({ page, fichiers }) {
     const reponse = await fetch(page, { credentials: "same-origin", cache: "no-store" });
     if (!reponse.ok || reponse.redirected) return false;
     const coffre = await caches.open(FICHIERS);
-    const voulus = new Set(fichiers.slice(0, 600));
+    const voulus = new Set([...fichiers.slice(0, 600), new URL(POT, self.location.origin).href]);
     const presents = await coffre.keys();
     const dejaLa = new Set(presents.map((r) => r.url));
     let complet = true;
@@ -116,9 +117,21 @@ async function naviguer(requete, url) {
 
 async function sansReseau(url) {
   // Une seule chose marche sans réseau : la caisse. On y va, plutôt que de montrer une page blanche.
-  if (url.pathname === "/admin" && (await caches.match(CAISSE, { cacheName: PAGES }))) return Response.redirect(CAISSE, 302);
+  const caisse = await caches.match(CAISSE, { cacheName: PAGES });
+  if (url.pathname === "/admin" && caisse) return Response.redirect(CAISSE, 302);
+  // Les lettres de la boutique sont peut-être déjà dans le téléphone, avec la caisse.
+  const coffre = await caches.open(FICHIERS);
+  const gardes = (await coffre.keys()).map((r) => r.url);
+  const police = (nom, dans) => {
+    const adresse = gardes.find((a) => a.includes(dans));
+    return adresse ? `@font-face{font-family:${nom};src:url("${adresse}")}` : "";
+  };
   const page = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pas de réseau</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:18px;padding:24px;text-align:center;font:18px/1.5 system-ui,sans-serif;color:#2B0F1E;background:#D3DC2B}h1{margin:0;font-size:34px;line-height:1.05}a{color:inherit;font-weight:700}</style>
-<h1>Pas de réseau</h1><p>La boutique revient dès que le téléphone capte.</p><p><a href="">Réessayer</a></p><p><a href="${CAISSE}">Ouvrir la caisse du marché</a></p></html>`;
+<style>${police("Titre", "londrina_solid")}${police("Texte", "andika_latin_400")}
+body{margin:0;min-height:100vh;min-height:100dvh;box-sizing:border-box;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font:18px/1.5 Texte,system-ui,sans-serif;color:#2B0F1E;background:#D3DC2B}
+img{width:132px}h1{margin:0;font:900 46px/1 Titre,"Arial Black",sans-serif;text-transform:uppercase}p{margin:0;max-width:19em}
+a{color:inherit;font-weight:700}.b{display:inline-block;margin-top:8px;padding:13px 26px;color:#fff;background:#C8175A;border:3px solid #2B0F1E;border-bottom-width:7px;border-radius:11px;corner-shape:bevel;text-decoration:none}</style>
+${gardes.some((a) => a.endsWith(POT)) ? `<img src="${POT}" alt="">` : ""}<h1>Pas de réseau</h1><p>Cette page revient dès que le téléphone capte.${caisse ? " La caisse du marché, elle, marche sans." : ""}</p>
+${caisse ? `<a class="b" href="${CAISSE}">Ouvrir la caisse</a>` : ""}<a href="">Réessayer</a></html>`;
   return new Response(page, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

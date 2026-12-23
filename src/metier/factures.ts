@@ -47,7 +47,7 @@ function vendeur(): DonneesFacture["vendeur"] {
     gerante: e.gerante,
     adresse: [e.rue, `${e.codePostal} ${e.ville}`, "Belgique"].filter((l) => l.trim()),
     bce: e.bce,
-    tva: e.bce ? `BE ${e.bce}` : "",
+    tva: e.bce ? `BE\u00a0${e.bce}` : "",
     email: e.email,
   };
 }

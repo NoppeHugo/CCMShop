@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { annulerVente } from "@/actions/gestion/commandes";
 import { lirePrix, pluriel, prix, slugifier } from "@/outils/format";
 import { cheminPhoto } from "@/outils/photo";
 import { annoncer } from "@/ui/Bulle";
 import { Icone } from "@/ui/icones";
 import { Quantite } from "@/ui/Quantite";
-import { billets, changerTicket, envoyerVentes, garderVente, oublierEnvoyees, retirerVente, TICKET_VIDE, useTicket, useVentes, type Paiement, type Ticket } from "./ventes";
+import { billets, changerTicket, garderVente, oublierEnvoyees, retirerVente, TICKET_VIDE, useDepart, useTicket, useVentes, type Paiement, type Ticket } from "./ventes";
 import { Texte } from "./champs";
 import { useHorsLigne } from "./horsLigne";
 import { QrPleinEcran, type CarteAMontrer } from "./QrPleinEcran";
@@ -40,30 +40,14 @@ export function Caisse({ articles, jour, marche, carte }: Proprietes) {
   const ventes = useVentes();
   const pret = useHorsLigne(jour.lu);
 
-  const envoyer = useCallback(async () => {
-    const r = await envoyerVentes();
+  useEffect(() => void oublierEnvoyees(), [jour.lu]);
+
+  const enAttente = ventes.filter((v) => v.etat === "attente").length;
+  useDepart(enAttente, (r) => {
     setConnexion(r === "connexion");
     // Le réseau vient de répondre : c'est le bon moment pour relire le stock et le total du jour.
     if (r === "parties") startTransition(() => routeur.refresh());
-  }, [routeur]);
-
-  useEffect(() => oublierEnvoyees(), [jour.lu]);
-
-  const enAttente = ventes.filter((v) => v.etat === "attente").length;
-  useEffect(() => {
-    if (!enAttente) return;
-    const auRetour = () => document.visibilityState === "visible" && void envoyer();
-    const debut = window.setTimeout(auRetour, 0);
-    window.addEventListener("online", auRetour);
-    document.addEventListener("visibilitychange", auRetour);
-    const minuterie = window.setInterval(auRetour, 25_000);
-    return () => {
-      window.clearTimeout(debut);
-      window.removeEventListener("online", auRetour);
-      document.removeEventListener("visibilitychange", auRetour);
-      window.clearInterval(minuterie);
-    };
-  }, [enAttente, envoyer]);
+  });
 
   // Les ventes gardées ici ne sont pas encore dans les comptes de la boutique : on les ajoute.
   const sorties = useMemo(() => {

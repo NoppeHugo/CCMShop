@@ -22,7 +22,7 @@ function pied(desinscription?: string): Pied {
     lignes: [
       `${e.nom}, ${e.gerante}`,
       [e.rue, `${e.codePostal} ${e.ville}`].filter((l) => l.trim()).join(", "),
-      ...(e.bce ? [`TVA BE ${e.bce}`] : []),
+      ...(e.bce ? [`TVA BE\u00a0${e.bce}`] : []),
     ],
     desinscription,
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
 /**
  * Les ventes du marché vivent d'abord dans le téléphone, puis partent vers la boutique.
@@ -76,17 +76,19 @@ export function garderVente(v: Omit<Vente, "cle" | "faiteLe" | "etat">): string 
 
 export const retirerVente = (cle: string) => ventes.ecrire(ventes.lire().filter((v) => v.cle !== cle));
 
-/** La boutique vient de tout relire : les ventes déjà parties sont dans ses comptes, plus besoin d'elles ici. */
-export function oublierEnvoyees() {
-  const reste = ventes.lire().filter((v) => v.etat !== "envoyee");
-  if (reste.length !== ventes.lire().length) ventes.ecrire(reste);
+/** La boutique vient de tout relire : les ventes déjà parties sont dans ses comptes, plus besoin d'elles ici. Rend leur nombre. */
+export function oublierEnvoyees(): number {
+  const avant = ventes.lire();
+  const reste = avant.filter((v) => v.etat !== "envoyee");
+  if (reste.length !== avant.length) ventes.ecrire(reste);
+  return avant.length - reste.length;
 }
 
 let enCours: Promise<Envoi> | null = null;
-type Envoi = "rien" | "parties" | "reseau" | "connexion";
+export type Envoi = "rien" | "parties" | "reseau" | "connexion";
 
 /** Envoie ce qui attend, dans l'ordre. Une coupure au milieu ne perd rien : on reprendra. */
-export function envoyerVentes(): Promise<Envoi> {
+function envoyerVentes(): Promise<Envoi> {
   enCours ??= partir().finally(() => (enCours = null));
   return enCours;
 }
@@ -116,6 +118,27 @@ async function partir(): Promise<Envoi> {
     } else return "reseau";
   }
   return bilan;
+}
+
+/** Tant que des ventes attendent, réessaie : tout de suite, au retour du réseau, quand on reprend le téléphone, et de temps en temps. */
+export function useDepart(enAttente: number, apres: (r: Envoi) => void) {
+  const envoyer = useEffectEvent(() => {
+    if (document.visibilityState === "visible") void envoyerVentes().then(apres);
+  });
+  useEffect(() => {
+    if (!enAttente) return;
+    const debut = window.setTimeout(() => envoyer(), 0);
+    const auRetour = () => envoyer();
+    window.addEventListener("online", auRetour);
+    document.addEventListener("visibilitychange", auRetour);
+    const minuterie = window.setInterval(auRetour, 25_000);
+    return () => {
+      window.clearTimeout(debut);
+      window.removeEventListener("online", auRetour);
+      document.removeEventListener("visibilitychange", auRetour);
+      window.clearInterval(minuterie);
+    };
+  }, [enAttente]);
 }
 
 /** Les billets qu'un client pourrait tendre pour ce montant, du plus juste au plus gros. */
