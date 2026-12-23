@@ -114,7 +114,7 @@ export function Recadrage({ source, fini, annuler }: Proprietes) {
   if (rate)
     return (
       <div className="avis alerte">
-        <p>Cette image n’a pas pu être lue. Essayez avec une photo prise à l’instant.</p>
+        <p>Cette image n’a pas pu être lue. Prenez une nouvelle photo, ou choisissez une capture d’écran de celle-ci.</p>
         <button type="button" className="lien-simple" onClick={annuler}>
           D’accord
         </button>

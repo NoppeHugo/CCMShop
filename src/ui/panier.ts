@@ -25,9 +25,12 @@ let texteLu: string | null = null;
 let garde: PanierGarde = VIDE;
 const abonnes = new Set<() => void>();
 
+/** Aussi strict que le serveur : un seul article qu'il ne sait pas lire bloquerait tout le panier. */
 function estArticle(a: unknown): a is Article {
   const x = a as Partial<Record<string, unknown>> | null;
-  return x?.genre === "bijou" ? Number.isInteger(x.varianteId) && Number.isInteger(x.quantite) : x?.genre === "creation" && typeof x.jeton === "string";
+  const entier = (v: unknown, max: number) => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
+  if (x?.genre === "bijou") return entier(x.varianteId, Number.MAX_SAFE_INTEGER) && entier(x.quantite, 50);
+  return x?.genre === "creation" && typeof x.jeton === "string" && x.jeton.length >= 8 && x.jeton.length <= 64 && x.quantite === 1;
 }
 
 export function lirePanier(): PanierGarde {

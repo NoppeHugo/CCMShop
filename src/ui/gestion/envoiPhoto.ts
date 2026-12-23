@@ -27,7 +27,7 @@ export async function envoyerPhoto(source: Blob): Promise<{ ok: true; photo: Pho
     const corps = await reduire(source);
     const r = await fetch("/api/gestion/photos", { method: "POST", headers: { "Content-Type": corps.type || "application/octet-stream" }, body: corps });
     if (r.status === 401) return { ok: false, erreur: "Il faut vous reconnecter." };
-    if (r.status === 413) return { ok: false, erreur: "Cette photo est trop lourde." };
+    if (r.status === 413) return { ok: false, erreur: "Cette photo est trop lourde. Choisissez-en une autre." };
     const lu = await r.json();
     return r.ok ? { ok: true, photo: lu } : { ok: false, erreur: lu.erreur };
   } catch {
