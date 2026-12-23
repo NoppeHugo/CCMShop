@@ -84,7 +84,15 @@ export const schemaCommande = z
   });
 export type DemandeCommande = z.output<typeof schemaCommande>;
 
-export class CommandeImpossible extends Error {}
+/** `champs` : ce que la personne peut changer sur place pour que ça passe. */
+export class CommandeImpossible extends Error {
+  constructor(
+    message: string,
+    readonly champs?: Record<string, string>,
+  ) {
+    super(message);
+  }
+}
 
 /** Crée la commande et réserve le stock, en une seule transaction. */
 export function creerCommande(d: DemandeCommande, { paiement = "en_ligne" as Commande["paiement"] } = {}): CommandeComplete {
@@ -96,10 +104,8 @@ export function creerCommande(d: DemandeCommande, { paiement = "en_ligne" as Com
       const p = calculerPanier(d.articles, { code: d.code, email: d.email, mode: d.mode, pays, emballage: d.emballage }, tx);
       const souci = p.lignes.find((l) => l.probleme);
       if (souci) throw new CommandeImpossible(`${souci.nom}\u00a0: ${souci.probleme}`);
-      if (p.lignes.length === 0 || p.lignes.length < d.articles.length)
-        throw new CommandeImpossible("Un article de votre panier n’existe plus. Vérifiez votre panier.");
       if (!p.port) throw new CommandeImpossible("Ce mode de livraison n’est pas proposé vers ce pays.");
-      if (p.code && !p.code.ok) throw new CommandeImpossible(p.code.raison);
+      if (p.code && !p.code.ok) throw new CommandeImpossible(p.code.raison, { code: p.code.raison });
 
       const maintenant = new Date();
       const commande = tx

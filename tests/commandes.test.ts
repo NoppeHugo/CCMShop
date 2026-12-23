@@ -104,6 +104,20 @@ describe("commande", () => {
     expect(() => creerCommande(demande({ articles: unBijou(v.id) }))).toThrow(CommandeImpossible);
   });
 
+  it("montre un article effacé de la boutique, pour qu'on puisse l'enlever du panier", () => {
+    const { variante } = creerBijou();
+    const articles = [...unBijou(variante.id), ...unBijou(9999), { genre: "creation" as const, jeton: "jeton-disparu", quantite: 1 as const }];
+    const p = panierPublic(articles);
+    expect(p.achetable).toBe(false);
+    expect(p.lignes.map((l) => [l.cle, l.max, l.probleme !== null])).toEqual([
+      [`v${variante.id}`, 3, false],
+      ["v9999", 0, true],
+      ["cjeton-disparu", 0, true],
+    ]);
+    expect(p.total.sousTotalCents).toBe(3500);
+    expect(() => creerCommande(demande({ articles }))).toThrow(/plus à vendre/);
+  });
+
   it("refuse un pays qui n'est pas livré et une boutique fermée", () => {
     const { variante } = creerBijou();
     const loin = { rue: "Kalverstraat", numero: "1", codePostal: "1012", ville: "Amsterdam", pays: "NL" as const };
@@ -142,7 +156,8 @@ describe("codes promo", () => {
     const c = creerCommande(demande({ articles, code: " noel20 " }));
     expect(c).toMatchObject({ remiseCents: 700, livraisonCents: 590, totalCents: 3390, code: "NOEL20" });
     marquerPayee(c.id);
-    expect(() => creerCommande(demande({ articles, code: "NOEL20" }))).toThrow(/déjà profité/);
+    // Le champ en cause : la page propose de continuer sans le code.
+    expect(() => creerCommande(demande({ articles, code: "NOEL20" }))).toThrow(expect.objectContaining({ champs: { code: "Vous avez déjà profité de ce code." } }));
     expect(creerCommande(demande({ articles, code: "NOEL20", email: "autre@exemple.be" })).remiseCents).toBe(700);
   });
 

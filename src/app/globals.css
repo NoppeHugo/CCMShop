@@ -429,8 +429,9 @@ button:disabled {
   gap: 1.1rem;
 }
 
+/* « Boîte (facultatif) » tient sur une ligne, même sur le plus petit téléphone. */
 .rangee.rue {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 5fr 7fr;
 }
 
 .rangee.rue > :first-child {

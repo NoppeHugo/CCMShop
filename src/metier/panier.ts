@@ -43,6 +43,22 @@ export type LignePanier = {
 
 type LigneComplete = LignePanier & { besoins: Besoin[]; details: DetailsCreation | null };
 
+/** Effacé de la boutique depuis. Sa ligne reste : sans elle, la personne ne pourrait pas l'enlever de son panier. */
+const disparu = (a: Article): LigneComplete => ({
+  ...(a.genre === "bijou"
+    ? { cle: `v${a.varianteId}`, genre: a.genre, nom: "Un bijou", lien: "/boutique", probleme: "Il n’est plus à vendre." }
+    : { cle: `c${a.jeton}`, genre: a.genre, nom: "Un collier composé", lien: "/composer", probleme: "On ne l’a plus en mémoire. Composez-le de nouveau." }),
+  varianteId: null,
+  creationId: null,
+  detail: "",
+  photo: null,
+  prixCents: 0,
+  quantite: 1,
+  max: 0,
+  besoins: [],
+  details: null,
+});
+
 /** Relit chaque article en base : nom, prix et stock du moment. Rien de ce que dit le navigateur n'est cru. */
 export function relireArticles(articles: Article[], lien: Lien = bd()): LigneComplete[] {
   const lignes: LigneComplete[] = [];
@@ -55,7 +71,10 @@ export function relireArticles(articles: Article[], lien: Lien = bd()): LigneCom
         .innerJoin(t.bijoux, eq(t.bijoux.id, t.variantes.bijouId))
         .where(eq(t.variantes.id, a.varianteId))
         .get();
-      if (!v) continue;
+      if (!v) {
+        lignes.push(disparu(a));
+        continue;
+      }
       const photo = lien
         .select({ f: t.photos.fichier })
         .from(t.photos)
@@ -87,7 +106,10 @@ export function relireArticles(articles: Article[], lien: Lien = bd()): LigneCom
       });
     } else {
       const creation = creationParJeton(a.jeton);
-      if (!creation) continue;
+      if (!creation) {
+        lignes.push(disparu(a));
+        continue;
+      }
       atelier ??= lireAtelier();
       const etat = etatCreation(creation, atelier);
       const details = detaillerComposition(creation.composition, index(atelier.fournitures));

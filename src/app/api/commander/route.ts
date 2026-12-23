@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   try {
     c = creerCommande(d, { paiement: boutiqueEnEssai() ? "demonstration" : "en_ligne" });
   } catch (e) {
-    if (e instanceof CommandeImpossible) return reponseJson({ erreur: e.message }, 409);
+    if (e instanceof CommandeImpossible) return reponseJson({ erreur: e.message, champs: e.champs }, 409);
     throw e;
   }
 

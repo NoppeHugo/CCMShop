@@ -71,8 +71,8 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
     const demenage = (valeurs.codePostal ?? f.codePostal) !== f.codePostal || (valeurs.pays ?? f.pays) !== f.pays;
     const suite = { ...f, ...(demenage ? { relais: null } : {}), ...valeurs };
     setF(suite);
-    // En changeant de livraison, on n'attend plus la même chose du téléphone ni du point relais.
-    oublierErreurs(valeurs.mode ? ["mode", "telephone", "relais"] : Object.keys(valeurs));
+    // En changeant de livraison, on n'attend plus la même chose du téléphone ni du point relais. Un code, lui, sert une fois par adresse mail.
+    oublierErreurs(valeurs.mode ? ["mode", "telephone", "relais"] : "email" in valeurs ? ["email", "code"] : Object.keys(valeurs));
     try {
       sessionStorage.setItem(CLE, JSON.stringify(suite));
     } catch {
@@ -106,6 +106,19 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
   const champs = souci?.champs ?? {};
   const champ = (nom: Texte, libelle: string, reste: Partial<ProprietesChamp> = {}) => (
     <Champ libelle={libelle} valeur={f[nom]} changer={(v) => changer({ [nom]: v })} erreur={champs[nom] ?? champs[`adresse.${nom}`]} {...reste} />
+  );
+
+  const sansCode = (
+    <button
+      type="button"
+      className="lien-simple"
+      onClick={() => {
+        changerPanier({ code: "", offre: "" });
+        oublierErreurs(["code"]);
+      }}
+    >
+      Continuer sans ce code
+    </button>
   );
 
   const commander = async (e: React.FormEvent) => {
@@ -255,12 +268,9 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
             <>
               <Articles panier={panier} />
               <Totaux panier={panier} livraison={f.mode === "retrait" ? "Retrait à l’atelier" : `Livraison ${f.mode === "relais" ? "en point relais" : "à domicile"}`} occupe={!aJour} />
-              {panier.code && !panier.code.ok && (
+              {panier.code && !panier.code.ok && !champs.code && (
                 <p className="erreur">
-                  {panier.code.raison}{" "}
-                  <button type="button" className="lien-simple" onClick={() => changerPanier({ code: "", offre: "" })}>
-                    Continuer sans ce code
-                  </button>
+                  {panier.code.raison} {sansCode}
                 </p>
               )}
               {!panier.achetable && (
@@ -290,7 +300,7 @@ function Formulaire({ pays, retraitTexte, vacances, ouverte, abandon }: Options)
 
           {souci && (
             <p className="erreur" role="alert">
-              {souci.erreur}
+              {souci.erreur} {champs.code && sansCode}
             </p>
           )}
           <button className="bouton" aria-busy={envoi} disabled={!ouverte || !panier?.achetable}>
