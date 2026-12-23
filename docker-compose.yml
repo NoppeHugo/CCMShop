@@ -1,0 +1,28 @@
+name: colliers
+
+services:
+  boutique:
+    build: .
+    image: colliers-colliers-maison
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    # Joignable depuis le serveur seulement : c'est nginx qui parle au reste du monde.
+    ports:
+      - "127.0.0.1:${PORT_LOCAL:-3010}:3000"
+    volumes:
+      - donnees:/donnees
+    # Un conteneur sans pouvoir : il ne peut rien modifier d'autre que ses données.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  donnees:
+    name: colliers-donnees
