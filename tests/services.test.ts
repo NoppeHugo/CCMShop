@@ -207,6 +207,10 @@ describe("Sendcloud", () => {
     expect((await lireEtiquette(faite))!.subarray(0, 4).toString()).toBe("%PDF");
     await annulerEtiquette(faite);
     expect(commandeParId(c.id)).toMatchObject({ etiquette: null, numeroSuivi: null });
+    // Annulée, puis refaite : Sendcloud veut une nouvelle référence.
+    expect((await creerEtiquette(c.id)).etiquette).not.toBeNull();
+    const [premiere, seconde] = sendcloud.annonces.slice(-2).map((a) => a.external_reference_id);
+    expect(seconde).toBe(`${premiere}-1`);
   });
 
   it("explique un refus du transporteur au lieu de faire semblant", async () => {
@@ -216,6 +220,9 @@ describe("Sendcloud", () => {
     sendcloud.refuserAvec("House number is missing");
     await expect(creerEtiquette(c.id)).rejects.toThrow("House number is missing");
     expect(commandeParId(c.id)!.etiquette).toBeNull();
+    // L'adresse corrigée, la demande suivante passe.
+    sendcloud.refuserAvec("");
+    expect((await creerEtiquette(c.id)).etiquette).not.toBeNull();
   });
 
   it("suit le colis et prévient le client même si on oublie de cliquer", async () => {

@@ -275,6 +275,8 @@ export const commandes = sqliteTable(
     numeroSuivi: text("numero_suivi"),
     lienSuivi: text("lien_suivi"),
     etiquette: text("etiquette"),
+    /** Combien de fois l'étiquette a été annulée ou refusée : chaque demande porte une référence neuve. */
+    essaiEnvoi: integer("essai_envoi").notNull().default(0),
 
     creeLe: date("cree_le").notNull().default(maintenant),
     expireLe: date("expire_le"),

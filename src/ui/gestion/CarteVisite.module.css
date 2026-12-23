@@ -59,16 +59,18 @@
 .mots {
   position: absolute;
   left: calc(9.2 * var(--mm));
-  top: calc(8.2 * var(--mm));
+  top: calc(6 * var(--mm));
   width: calc(36 * var(--mm));
-  height: calc(27.4 * var(--mm));
+  height: calc(29.6 * var(--mm));
+  padding-top: calc(2.6 * var(--mm));
   overflow: hidden;
 }
 
+/* L'écriture d'écolier monte et descend loin : elle a besoin de deux lignes de haut. */
 .titre {
-  margin: 0 0 calc(0.6 * var(--mm)) !important;
-  font-size: calc(2.75 * var(--mm)) !important;
-  line-height: 1.7;
+  margin: calc(-0.6 * var(--mm)) 0 calc(0.7 * var(--mm)) !important;
+  font-size: calc(2.85 * var(--mm)) !important;
+  line-height: 2.1;
   white-space: nowrap;
 }
 

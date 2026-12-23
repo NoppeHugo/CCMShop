@@ -3,7 +3,7 @@ import { and, count, desc, eq, inArray, ne, sql, sum } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t, type Lien } from "@/db";
 import { GENRES_CODE, SUPPORTS } from "@/db/schema";
-import { dateLongue, finDuJour, jourCivil, lirePrix, minuit, prix } from "@/outils/format";
+import { dateLongue, enFrancais, finDuJour, jourCivil, lirePrix, minuit, prix } from "@/outils/format";
 import { texte } from "./bijoux";
 import type { Remise } from "./prix";
 
@@ -140,8 +140,8 @@ export const schemaCampagne = z
     code: z.string().transform(normaliserCode).pipe(z.string().min(3, "Au moins trois lettres.").max(14, "Quatorze signes au maximum.").regex(/^[A-Z0-9]+$/, "Des lettres et des chiffres seulement.")),
     debut: jourOuRien,
     fin: jourOuRien,
-    titre: texte(40),
-    message: texte(110),
+    titre: texte(40).transform(enFrancais),
+    message: texte(110).transform(enFrancais),
     minimum: z.string(),
     maxUtilisations: z.number().int().min(1, "Au moins une fois.").max(100_000).nullable(),
     unParClient: z.boolean(),

@@ -23,6 +23,8 @@ type Annonce = Record<string, unknown> & { external_reference_id: string };
 export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number; webhook?: string } = {}) {
   const annonces: Annonce[] = [];
   const annulations: string[] = [];
+  /** Une référence sert une seule fois, même si l'envoi est refusé ou annulé ensuite. */
+  const references = new Set<string>();
   let refuser = "";
   let suite = 500;
 
@@ -62,9 +64,10 @@ export async function fauxSendcloud({ port = 0, webhook = "" }: { port?: number;
           },
         });
       if (url.pathname.endsWith("/shipments/announce")) {
-        if (refuser) return json({ data: { id: "x", errors: [{ detail: refuser }], parcels: [{ id: 1, status: { code: "ANNOUNCEMENT_FAILED" } }] } }, 201);
         const annonce = JSON.parse(corps) as Annonce;
-        if (annonces.some((a) => a.external_reference_id === annonce.external_reference_id)) return json({ errors: [{ detail: "Duplicate reference" }] }, 409);
+        if (references.has(annonce.external_reference_id)) return json({ errors: [{ detail: "Duplicate reference" }] }, 409);
+        references.add(annonce.external_reference_id);
+        if (refuser) return json({ data: { id: "x", errors: [{ detail: refuser }], parcels: [{ id: 1, status: { code: "ANNOUNCEMENT_FAILED" } }] } }, 201);
         annonces.push(annonce);
         const id = ++suite;
         return json({

@@ -15,7 +15,8 @@ export type EtatRetractation =
   | null
   | { etape: "recherche"; erreur: string; numero: string; email: string }
   | { etape: "choix"; jeton: string; numero: number; nom: string; email: string; lignes: LigneRendable[]; erreur?: string }
-  | { etape: "faite"; numero: number; quand: string; email: string };
+  /** `parti` : le colis a quitté l'atelier. `tout` : la commande entière est rendue, donc la livraison aussi. */
+  | { etape: "faite"; numero: number; quand: string; email: string; parti: boolean; tout: boolean };
 
 type Choix = Extract<EtatRetractation, { etape: "choix" }>;
 
@@ -91,5 +92,5 @@ export async function seRetracter(avant: EtatRetractation, f: FormData): Promise
   if (lignes.length === 0) return { ...avant, lignes: lu.lignes, erreur: "Cochez au moins un article." };
   const r = enregistrerRetractation({ commandeId: c.id, nom: lu.nom, email: c.email, lignes, motif: String(f.get("motif") ?? "").trim().slice(0, 1000) });
   annoncerRetractation(r);
-  return { etape: "faite", numero: c.numero!, quand: dateHeure(r.recueLe), email: c.email };
+  return { etape: "faite", numero: c.numero!, quand: dateHeure(r.recueLe), email: c.email, parti: !["payee", "prete"].includes(c.statut), tout: lignes.length === c.lignes.length };
 }

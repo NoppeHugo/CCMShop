@@ -350,7 +350,8 @@ function Contenu({ c, aCocher }: { c: CommandeComplete; aCocher: boolean }) {
                       <span className={s.perle}>
                         {perle(x.id, `s${l.id}-${i}`)}
                         <span>
-                          <strong>{x.nombre}&nbsp;×</strong>&nbsp;{x.nom}
+                          {x.nombre > 1 && <strong>{x.nombre}&nbsp;×&nbsp;</strong>}
+                          {x.nom}
                         </span>
                       </span>
                     );

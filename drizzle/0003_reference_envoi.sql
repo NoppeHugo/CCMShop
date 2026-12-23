@@ -1,0 +1,1 @@
+ALTER TABLE `commandes` ADD `essai_envoi` integer DEFAULT 0 NOT NULL;

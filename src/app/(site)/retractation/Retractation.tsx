@@ -17,7 +17,13 @@ export function Retractation({ depart, retour }: { depart: EtatRetractation; ret
         <p>
           Votre rétractation pour la commande n°&nbsp;{etat.numero} est reçue ce {etat.quand}. L’accusé de réception est parti vers <strong>{etat.email}</strong>.
         </p>
-        <p>Renvoyez les bijoux dans les 14 jours, bien protégés, à&nbsp;: {retour}. Sylvie vous rembourse dès qu’ils sont là, livraison de départ comprise.</p>
+        {etat.parti ? (
+          <p>
+            Renvoyez les bijoux dans les 14 jours, bien protégés, à&nbsp;: {retour}. Sylvie vous rembourse dès qu’ils sont là{etat.tout && ", livraison de départ comprise"}.
+          </p>
+        ) : (
+          <p>Le colis n’est pas encore parti&nbsp;: vous n’avez rien à renvoyer. Sylvie vous rembourse dans les 14 jours.</p>
+        )}
       </div>
     );
 

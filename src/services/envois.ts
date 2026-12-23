@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { bd, t } from "@/db";
 import { commandeParId, type Commande, type CommandeComplete } from "@/metier/commandes";
 import { nomSurColis } from "@/metier/factures";
@@ -37,6 +37,8 @@ function expliquer(corps: unknown, statut: number) {
   const c = corps as { errors?: Souci[]; error?: { message?: string }; detail?: string } | null;
   const details = [...(c?.errors ?? []).map((e) => e.detail ?? e.message ?? e.title), c?.error?.message, c?.detail].filter(Boolean);
   if (statut === 401 || statut === 403) return "Sendcloud refuse les clés d’accès. Vérifiez-les dans le fichier de configuration du serveur.";
+  if (statut === 409 || /duplicate|already exists/i.test(details.join(" ")))
+    return "Sendcloud a déjà une étiquette pour cette commande. Imprimez-la depuis votre compte Sendcloud, puis notez ici le numéro de suivi.";
   if (statut === 402) return "Sendcloud demande de régler le paiement de votre compte avant de créer des étiquettes.";
   return details.length > 0 ? `Sendcloud répond\u00a0: ${details.join(" ")}` : `Sendcloud a répondu une erreur (${statut}).`;
 }
@@ -219,10 +221,12 @@ async function telechargerEtiquette(colis: ColisBrut) {
 }
 
 const enCours = new Set<number>();
+const unDePlus = sql`${t.commandes.essaiEnvoi} + 1`;
 
 /**
- * Achète l'étiquette et l'enregistre. Un double clic n'en achète pas deux : la référence de la
- * commande est unique chez Sendcloud, et on ne relance jamais la demande tout seul.
+ * Achète l'étiquette et l'enregistre. Un double clic n'en achète pas deux : la référence est unique
+ * chez Sendcloud, et on ne relance jamais la demande tout seul. Elle ne change que si l'étiquette
+ * précédente est annulée ou refusée pour de bon ; après une coupure de réseau, elle reste la même.
  */
 export async function creerEtiquette(commandeId: number): Promise<CommandeComplete> {
   const c = commandeParId(commandeId);
@@ -269,7 +273,7 @@ export async function creerEtiquette(commandeId: number): Promise<CommandeComple
         ship_with: { type: "shipping_option_code", properties: { shipping_option_code: option } },
         parcels: [{ weight: enKilos(poidsColis(c)) }],
         order_number: String(c.numero),
-        external_reference_id: `ccm-${c.jeton.slice(0, 20)}`,
+        external_reference_id: `ccm-${c.jeton.slice(0, 20)}${c.essaiEnvoi ? `-${c.essaiEnvoi}` : ""}`,
         total_order_price: { value: (c.totalCents / 100).toFixed(2), currency: "EUR" },
         label_details: { mime_type: "application/pdf", dpi: 72 },
         ...(c.modeLivraison === "relais" && c.relais ? { to_service_point: { id: c.relais.id } } : {}),
@@ -278,8 +282,10 @@ export async function creerEtiquette(commandeId: number): Promise<CommandeComple
 
     const colis = data.parcels?.[0];
     // Sendcloud peut répondre « créé » alors que le transporteur a refusé : l'étiquette n'existe pas.
-    if (!colis || data.errors?.length || colis.status?.code === "ANNOUNCEMENT_FAILED")
+    if (!colis || data.errors?.length || colis.status?.code === "ANNOUNCEMENT_FAILED") {
+      bd().update(t.commandes).set({ essaiEnvoi: unDePlus }).where(eq(t.commandes.id, c.id)).run();
       throw new EnvoiRefuse(expliquer({ errors: data.errors }, 422));
+    }
 
     // On note l'envoi avant de télécharger : si le PDF tarde, l'achat n'est pas perdu.
     bd()
@@ -323,7 +329,7 @@ export async function annulerEtiquette(c: Pick<Commande, "id" | "envoiId">) {
   await fs.rm(path.join(dossierEtiquettes(), fichierEtiquette(c)), { force: true });
   bd()
     .update(t.commandes)
-    .set({ envoiId: null, colisId: null, transporteur: null, numeroSuivi: null, lienSuivi: null, etiquette: null })
+    .set({ envoiId: null, colisId: null, transporteur: null, numeroSuivi: null, lienSuivi: null, etiquette: null, essaiEnvoi: unDePlus })
     .where(eq(t.commandes.id, c.id))
     .run();
 }
