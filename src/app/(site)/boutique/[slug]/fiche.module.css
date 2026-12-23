@@ -243,6 +243,29 @@
   }
 }
 
+/* Téléphone couché : la photo tient dans l'écran, et le prix à côté. */
+@media (min-width: 600px) and (max-height: 540px) {
+  .fiche {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .galerie {
+    position: static;
+  }
+
+  .bande {
+    width: 100%;
+    height: calc(100dvh - var(--nappe) - 36px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .bande img {
+    object-fit: contain;
+  }
+}
+
 /* ---------- L'étiquette du pot ---------- */
 
 .etiquette {

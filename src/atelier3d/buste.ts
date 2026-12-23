@@ -120,7 +120,25 @@ export function modelerBuste(tranches = 220, tours = 120): BufferGeometry {
   return g;
 }
 
+/** Où est la peau, au milieu du corps, à cette hauteur. */
+export function peauDevant(y: number) {
+  let z = 18;
+  for (let i = 0; i < 40 && z > -6; i++) z -= Math.max(0.02, distanceBuste(0, y, z));
+  return z;
+}
+
 /* ---------- Le tombé du collier ---------- */
+
+/** Où arrive le devant selon la longueur, relevé sur des colliers une fois posés : un test le remesure. */
+const DEVANTS = [[35, 4.6], [40, 1.4], [45, -1.9], [50, -4.9], [60, -10.5], [80, -21], [120, -41.5]] as const;
+
+/** Hauteur du devant d'un collier posé, sans attendre qu'il tombe. Un pendentif le tire un peu vers le bas. */
+export function hauteurDevant(longueurCm: number, avecPendentif = false) {
+  const l = Math.min(120, longueurCm);
+  const i = Math.max(1, DEVANTS.findIndex(([x]) => x >= l));
+  const [[x0, y0], [x1, y1]] = [DEVANTS[i - 1]!, DEVANTS[i]!];
+  return y0 + ((y1 - y0) * (l - x0)) / (x1 - x0) - (avecPendentif ? 0.8 : 0);
+}
 
 const NOEUDS = 96;
 /** La chute dure ce nombre de tours, dont la fin en douceur. */

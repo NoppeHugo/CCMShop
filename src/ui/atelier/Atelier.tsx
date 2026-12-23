@@ -20,7 +20,7 @@ import {
   surprise,
   type Edition,
 } from "@/atelier3d/edition";
-import type { Vue } from "@/atelier3d/vitrine";
+import type { Regard, Vue } from "@/atelier3d/vitrine";
 import { CHUTE_CM, compter, prixComposition, problemeComposition, type Atelier as Reserve } from "@/metier/composition";
 import { PARFUMS as P } from "@/outils/couleur";
 import { pluriel, prix, prixExact } from "@/outils/format";
@@ -67,6 +67,8 @@ const TIROIRS = [
   { cle: "idees", mot: "Des idées" },
 ] as const;
 type Tiroir = (typeof TIROIRS)[number]["cle"];
+/** Un fermoir fait un centimètre : la caméra va le voir de près. */
+const REGARDS: Partial<Record<Tiroir, Regard>> = { pendentif: "devant", fermoir: "fermoir" };
 
 /* ---------- Brouillon ---------- */
 
@@ -256,6 +258,8 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   const ouvrir = (t: Tiroir) => {
     setTiroir(t);
     if (t !== "perles") setChoisie(null);
+    // Porté, le fermoir est dans la nuque.
+    if (t === "fermoir") setVue("plat");
   };
   const changerTiroirAuClavier = (ev: React.KeyboardEvent) => {
     const pas = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
@@ -269,7 +273,7 @@ function Table({ reserve, modeles, depart, source, nom: nomDepart = "", remplace
   return (
     <div className={s.atelier} onKeyDown={auClavier}>
       <section className={s.table} aria-label="Votre collier">
-        <Scene composition={composition} cles={cles} parId={parId} choisie={ici} choisir={setChoisie} vue={vue} changerVue={setVue} fond={fond} photographe={photographe}>
+        <Scene composition={composition} cles={cles} parId={parId} choisie={ici} choisir={setChoisie} vue={vue} changerVue={setVue} regard={REGARDS[tiroir]} fond={fond} photographe={photographe}>
           {gestion?.bijou?.photo && <Temoin photo={gestion.bijou.photo} />}
           {vide && !gestion?.bijou && (
             <div className={s.depart}>

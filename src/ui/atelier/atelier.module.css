@@ -5,6 +5,10 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.atelier {
+  --scene: clamp(186px, 30dvh, 420px);
+}
+
 .attente {
   min-height: 90dvh;
 }
@@ -21,16 +25,12 @@
 
 /* ---------- La scène ---------- */
 
+/* Hors de l'atelier, sur une fiche, elle prend tout son cadre. */
 .scene {
   position: relative;
-  height: clamp(186px, 30dvh, 420px);
+  height: var(--scene, 100%);
   overflow: hidden;
   transition: background-color 0.5s;
-}
-
-/* Sur une fiche, la scène prend tout son cadre. */
-.scene[data-seule] {
-  height: 100%;
 }
 
 .toile {
@@ -806,6 +806,7 @@
 
 @media (min-width: 1000px) {
   .atelier {
+    --scene: clamp(280px, calc(100dvh - 422px), 640px);
     grid-template-columns: minmax(0, 1.42fr) minmax(400px, 1fr);
     gap: 34px;
     align-items: start;
@@ -817,10 +818,6 @@
     border: var(--bord);
     border-radius: 16px;
     overflow: hidden;
-  }
-
-  .scene {
-    height: clamp(280px, calc(100dvh - 422px), 640px);
   }
 
   .fil {
@@ -901,5 +898,36 @@
 @media (max-width: 999px) {
   :global(header):has(~ main .atelier) {
     position: relative;
+  }
+
+  /* Ce qu'on atteint au clavier ou à la voix ne doit pas arriver caché sous la table. */
+  .meuble :is(button, input, label, summary) {
+    scroll-margin-block: calc(var(--scene) + 160px) 90px;
+  }
+}
+
+/* Téléphone couché : le collier à gauche, le meuble à côté. L'un sous l'autre, il ne reste pas de place pour les tiroirs. */
+@media (max-width: 999px) and (max-height: 540px) and (orientation: landscape) {
+  .atelier {
+    --scene: max(150px, calc(100dvh - 152px));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .table {
+    margin-right: 0;
+    border-right: var(--bord);
+  }
+
+  .tiroirs,
+  .familles,
+  .caisse {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .meuble :is(button, input, label, summary) {
+    scroll-margin-block: 12px 90px;
   }
 }

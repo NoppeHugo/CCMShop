@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { hauteurDevant, Tombe } from "@/atelier3d/buste";
 import { bd, t } from "@/db";
 import { changerVue3d } from "@/metier/bijoux";
 import { bijouParId } from "@/metier/catalogue";
@@ -92,6 +93,20 @@ describe("un bijou en 3D", () => {
     expect(deQuoiMonter(lireAtelier())).toBe(true);
     changer(a.fermoir.id, { stock: 0 });
     expect(deQuoiMonter(lireAtelier())).toBe(false);
+  });
+});
+
+describe("cadrage du collier porté", () => {
+  it("sait d'avance jusqu'où le collier tombera", () => {
+    for (const longueur of [38, 42, 45, 50, 60, 80])
+      for (const pendentif of [false, true]) {
+        const collier = new Tombe();
+        const milieu = (part: number) => Math.abs(part - 0.5) < 0.09;
+        collier.poser(longueur, (part) => (milieu(part) ? 0.6 : 0.1), (part) => (pendentif ? 2.5 : 0.4) * Math.exp(-Math.pow((part - 0.5) * 14, 2)));
+        collier.avancer(1000);
+        const bas = Math.min(...collier.points.map((p) => p.y));
+        expect(Math.abs(bas - hauteurDevant(longueur, pendentif)), `${longueur} cm, ${pendentif ? "avec" : "sans"} pendentif`).toBeLessThan(0.7);
+      }
   });
 });
 

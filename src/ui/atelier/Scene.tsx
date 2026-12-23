@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dessinerCollier, enAdresse } from "@/atelier3d/dessin";
-import type { Vitrine, Vue } from "@/atelier3d/vitrine";
+import type { Regard, Vitrine, Vue } from "@/atelier3d/vitrine";
 import type { Fourniture } from "@/metier/composition";
 import { cheminPhoto } from "@/outils/photo";
 import type { Composition } from "@/outils/types";
@@ -28,6 +28,8 @@ type Proprietes = {
   choisir?: (i: number | null) => void;
   vue: Vue;
   changerVue: (v: Vue) => void;
+  /** Ce qu'on choisit en ce moment, à regarder de près. */
+  regard?: Regard;
   fond: string;
   /** Donne à la page de quoi garder une photo de la scène. */
   photographe?: React.RefObject<PriseDeVue | null>;
@@ -38,7 +40,7 @@ type Proprietes = {
 };
 
 /** Le collier en trois dimensions. Tant que la 3D charge, ou si l'appareil n'en veut pas, un dessin la remplace. */
-export function Scene({ composition, cles, parId, choisie = null, choisir, vue, changerVue, fond, photographe, nom, image, children }: Proprietes) {
+export function Scene({ composition, cles, parId, choisie = null, choisir, vue, changerVue, regard = "tout", fond, photographe, nom, image, children }: Proprietes) {
   const toile = useRef<HTMLCanvasElement>(null);
   const vitrine = useRef<Vitrine | null>(null);
   const clic = useRef(choisir);
@@ -92,6 +94,10 @@ export function Scene({ composition, cles, parId, choisie = null, choisir, vue, 
   }, [etat, vue]);
 
   useEffect(() => {
+    if (etat === "3d") vitrine.current?.regarder(regard);
+  }, [etat, regard]);
+
+  useEffect(() => {
     if (etat === "3d") vitrine.current?.surligner(choisie);
   }, [etat, choisie, composition]);
 
@@ -125,7 +131,7 @@ export function Scene({ composition, cles, parId, choisie = null, choisir, vue, 
 
   const nombre = composition.perles.length;
   return (
-    <div className={s.scene} data-seule={aRegarder || undefined} style={{ backgroundColor: fond }}>
+    <div className={s.scene} style={{ backgroundColor: fond }}>
       <canvas
         ref={toile}
         className={s.toile}

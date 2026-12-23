@@ -36,14 +36,21 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Fourniture } from "@/metier/composition";
 import type { Composition } from "@/outils/types";
-import { distanceBuste, modelerBuste, normaleBuste, Tombe } from "./buste";
+import { distanceBuste, hauteurDevant, modelerBuste, normaleBuste, peauDevant, Tombe } from "./buste";
 import { courbePlate, repartir, Trace } from "./courbes";
 import { hasard } from "./dessin";
 import { beliere, CM, embout, maillon, pasMaillon, volume, volumeFermoir, volumePhoto } from "./formes";
 import { matiere, torsade } from "./matieres";
 
 export type Vue = "plat" | "porte";
+/** Tout le collier, ou de près ce qu'on est en train de choisir. */
+export type Regard = "tout" | "devant" | "fermoir";
 type Piece = Fourniture;
+/** La caméra en chemin d'un point de vue à l'autre, et les bornes à lui rendre à l'arrivée. */
+type Vol = { debut: number; de: Vector3; deCible: Vector3; vers: Vector3; versCible: Vector3; bornes: [number, number, number, number] };
+
+/** Où se tient la caméra, ce qu'elle regarde, et de combien elle recule. */
+type Cadre = { d: number; cible: Vector3; place: Vector3 };
 
 type Repere = { p: Vector3; t: Vector3; n: Vector3; b: Vector3 };
 const nouveauRepere = (): Repere => ({ p: new Vector3(), t: new Vector3(), n: new Vector3(), b: new Vector3() });
@@ -110,6 +117,11 @@ export class Vitrine {
   private hauteur = 0;
   /** Le petit tour de présentation : quand il a commencé, et l'angle qu'il lui reste à faire. */
   private elan: { debut: number; reste: number } | null = null;
+  /** `baisse` : de combien le sujet descend dans l'image, en part de sa demi-hauteur, pour passer sous les boutons. */
+  private detail: { quoi: Exclude<Regard, "tout">; largeurCm: number; baisse?: number } | null = null;
+  private vol: Vol | null = null;
+  /** Le recul du dernier cadrage : ce que la personne a rapproché ou éloigné se compte à partir de lui. */
+  private recul = 1;
 
   constructor(
     private readonly toile: HTMLCanvasElement,
@@ -157,7 +169,10 @@ export class Vitrine {
       c.rotateSpeed = 0.7;
       c.zoomSpeed = 0.7;
       c.addEventListener("change", () => this.demander());
-      c.addEventListener("start", () => (this.elan = null));
+      c.addEventListener("start", () => {
+        this.elan = null;
+        this.atterrir();
+      });
       if (defilement) toile.style.touchAction = "pan-y";
       this.commandes = c;
       this.ecouterClics();
@@ -248,19 +263,25 @@ export class Vitrine {
     this.demander();
   }
 
-  /** Remet la caméra devant le collier. */
+  /** Remet la caméra devant le collier entier. */
   recentrer() {
-    this.recadrer(false);
-    this.demander();
+    this.detail = null;
+    this.glisser();
   }
 
-  /** Regarde de tout près le devant du collier, ou son fermoir. Sans rien : tout le collier. */
-  detailler(detail: { quoi: "devant" | "fermoir"; largeurCm: number } | null) {
+  /** Va voir de près le devant ou le fermoir, ou recule pour montrer tout le collier. */
+  regarder(quoi: Regard) {
+    if (quoi === (this.detail?.quoi ?? "tout")) return;
+    this.detail = quoi === "tout" ? null : { quoi, largeurCm: quoi === "fermoir" ? 6.5 : 10, baisse: this.auTelephone ? 0.24 : 0 };
+    this.glisser();
+  }
+
+  /** Une pièce de tout près, sans mouvement : pour l'encoder. */
+  detailler(detail: { quoi: Exclude<Regard, "tout">; largeurCm: number }) {
     this.detail = detail;
     this.cadrer();
     this.demander();
   }
-  private detail: { quoi: "devant" | "fermoir"; largeurCm: number } | null = null;
 
   /** Fait tourner la scène d'un angle, pour les flèches du clavier. */
   pivoter(angle: number) {
@@ -281,12 +302,16 @@ export class Vitrine {
   dimensionner() {
     const { clientWidth: l, clientHeight: h } = this.toile;
     if (!l || !h || (l === this.largeur && h === this.hauteur)) return;
+    const premiere = this.largeur === 0;
+    const zoom = this.commandes && !this.vol ? this.camera.position.distanceTo(this.commandes.target) / this.recul : 1;
     this.largeur = l;
     this.hauteur = h;
     this.rendu.setSize(l, h, false);
     this.camera.aspect = l / h;
     this.camera.updateProjectionMatrix();
-    this.recadrer(false);
+    // Au téléphone, la barre d'adresse qui se replie change la hauteur : la vue choisie doit y survivre.
+    this.recadrer(!premiere);
+    if (!premiere) this.approcher(zoom);
     this.demander();
   }
 
@@ -294,9 +319,13 @@ export class Vitrine {
   photographier(cote: number, fond?: string, format = 1): HTMLCanvasElement {
     const [l, h] = [cote, Math.round(cote / format)];
     const nettete = this.rendu.getPixelRatio();
+    const { fov, aspect } = this.camera;
+    // Plus étroite que l'écran, la photo recule juste assez pour ne pas couper le collier, et lui laisse un peu d'air.
+    const recul = 1.06 * Math.min(Math.max(1, aspect / format), Math.max(1, this.etendue() / (0.94 * format)));
     this.rendu.setPixelRatio(1);
     this.rendu.setSize(l, h, false);
     this.camera.aspect = l / h;
+    this.camera.fov = (Math.atan(Math.tan((fov * Math.PI) / 360) * recul) * 360) / Math.PI;
     this.camera.updateProjectionMatrix();
     this.dessiner();
     const sortie = document.createElement("canvas");
@@ -309,23 +338,19 @@ export class Vitrine {
     }
     c.drawImage(this.toile, 0, 0, l, h);
     this.rendu.setPixelRatio(nettete);
-    this.largeur = 0;
-    this.dimensionner();
+    this.rendu.setSize(this.largeur, this.hauteur, false);
+    Object.assign(this.camera, { fov, aspect });
+    this.camera.updateProjectionMatrix();
+    this.demander();
     return sortie;
   }
 
-  /** Réglages de prise de vue, pour les photos de démonstration. */
-  regler({ azimut, hauteur, distance, cible, lampe }: { azimut?: number; hauteur?: number; distance?: number; cible?: [number, number, number]; lampe?: [number, number, number] }) {
-    const but = cible ? new Vector3(...cible) : (this.commandes?.target.clone() ?? new Vector3());
-    this.commandes?.target.copy(but);
-    const actuel = this.camera.position.clone().sub(but);
-    const d = distance ?? actuel.length();
-    const h = hauteur ?? Math.asin(actuel.y / actuel.length());
-    const a = azimut ?? Math.atan2(actuel.x, actuel.z);
-    this.camera.position.set(but.x + Math.sin(a) * Math.cos(h) * d, but.y + Math.sin(h) * d, but.z + Math.cos(a) * Math.cos(h) * d);
-    this.camera.lookAt(but);
-    if (lampe) this.lampe.position.set(...lampe);
-    this.demander();
+  /** Jusqu'où va le collier de part et d'autre du milieu, compté en demi-hauteurs d'image. */
+  private etendue() {
+    if (!this.composition) return 0;
+    this.camera.updateMatrixWorld();
+    const v = new Vector3();
+    return this.camera.aspect * this.laCourbe().points.reduce((large, p) => Math.max(large, Math.abs(v.copy(p).project(this.camera).x)), 0);
   }
 
   detruire() {
@@ -395,51 +420,143 @@ export class Vitrine {
     return this.buste;
   }
 
+  /** Demi-hauteur de l'image à un centimètre de la caméra. */
+  private get ouverture() {
+    return Math.tan((this.camera.fov * Math.PI) / 360);
+  }
+
+  private get auTelephone() {
+    return this.largeur > 0 && this.largeur < 480;
+  }
+
   private distancePour(l: number, h: number) {
-    const v = Math.tan((this.camera.fov * Math.PI) / 360);
-    return Math.max(h / 2 / v, l / 2 / (v * this.camera.aspect));
+    return Math.max(h, l / this.camera.aspect) / 2 / this.ouverture;
+  }
+
+  /** Un bord de l'image, de -1 en bas à 1 en haut, une fois mise de côté la place des boutons. */
+  private bord(ou: 1 | -1, pixels: number) {
+    return ou * (1 - (2 * pixels) / (this.hauteur || 400));
+  }
+
+  /**
+   * Tout le collier posé sur la table, aussi grand que possible. Plus l'image est large, plus on se penche :
+   * vu de biais, le collier s'aplatit et la caméra s'approche des perles.
+   */
+  private surLaTable(longueur: number, pend: number): Cadre {
+    const { points } = courbePlate(longueur * 10);
+    const v = this.ouverture;
+    const pente = 0.39 + 0.36 * Math.min(1, Math.max(0, (this.camera.aspect - 1) / 0.55));
+    const [cos, sin] = [Math.cos(pente), Math.sin(pente)];
+    // Au téléphone, les boutons prennent le haut de l'image : le fermoir passe dessous.
+    const [haut, bas] = [this.bord(1, this.auTelephone ? 66 : 28), this.bord(-1, 14)];
+    const [fermoir, devant] = [Math.min(...points.map((p) => p.y)) * CM - 0.3, Math.max(...points.map((p) => p.y)) * CM + 0.8 + pend];
+    // Un point de la table tombe sur l'image à -cos·a / ((d - sin·a)·v), où `a` est sa distance à la cible.
+    const part = (bord: number) => (bord * v) / (bord * v * sin - cos);
+    let d = (devant - fermoir) / (part(bas) - part(haut));
+    let z = fermoir - part(haut) * d;
+    const cote = v * this.camera.aspect * (1 - (2 * 14) / (this.largeur || 400));
+    const large = Math.max(...points.map((p) => (Math.abs(p.x) * CM + 0.8) / cote + sin * (p.y * CM - z)));
+    if (large > d) {
+      d = large;
+      z = (fermoir + devant) / 2 + ((haut + bas) * d * v) / (2 * cos);
+    }
+    return { d, cible: new Vector3(0, 0, z), place: new Vector3(0, d * cos, z + d * sin) };
+  }
+
+  /** Le collier porté, du cou jusqu'au bas du pendentif. */
+  private auCou(longueur: number, pend: number): Cadre {
+    const v = this.ouverture;
+    const devant = hauteurDevant(longueur, pend > 0);
+    // Plus près de la caméra que le cou, le bas du collier descend plus bas dans l'image.
+    const avance = peauDevant(devant - pend) - 0.5;
+    const [cou, fin] = [6.6, devant - pend - 1.1 - avance * 0.06];
+    // À l'ordinateur, les couleurs de peau prennent le bas de l'image.
+    const bas = -this.bord(-1, this.auTelephone ? 12 : 66);
+    const d = Math.max(this.distancePour(Math.min(24, 19 + pend), 0), ((cou - fin) / v + bas * avance) / (1 + bas));
+    const cible = new Vector3(0, (cou - d * v + fin + bas * (d - avance) * v) / 2, 1.5);
+    return { d, cible, place: new Vector3(0, cible.y + d * 0.06, cible.z + d) };
+  }
+
+  /** Le devant ou le fermoir de près. Porté, le fermoir est dans la nuque : on garde tout le collier. */
+  private dePres(longueur: number, pend: number): Cadre | null {
+    if (!this.detail) return null;
+    const { quoi, largeurCm, baisse = 0 } = this.detail;
+    if (this.mode === "porte") {
+      if (quoi === "fermoir") return null;
+      const devant = hauteurDevant(longueur, pend > 0);
+      const d = this.distancePour(largeurCm * 1.3, largeurCm * 0.7 + pend);
+      const cible = new Vector3(0, devant - pend * 0.55 + baisse * d * this.ouverture, peauDevant(devant));
+      return { d, cible, place: new Vector3(d * 0.2, d * 0.1, d * 0.97).add(cible) };
+    }
+    const ys = courbePlate(longueur * 10).points.map((p) => p.y * CM);
+    const d = this.distancePour(largeurCm, largeurCm * 0.5 + pend);
+    const z = quoi === "devant" ? Math.max(...ys) + pend * 0.62 : Math.min(...ys);
+    const cible = new Vector3(0, largeurCm * 0.08, z - (baisse * d * this.ouverture) / 0.8);
+    return { d, cible, place: new Vector3(d * 0.2, d * 0.8, d * 0.57).add(cible) };
+  }
+
+  /** Change de point de vue en glissant : un saut ferait perdre le collier des yeux. */
+  private glisser() {
+    const c = this.commandes;
+    const [de, deCible] = [this.camera.position.clone(), c?.target.clone()];
+    this.cadrer();
+    if (c && deCible && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      this.vol = {
+        debut: performance.now(),
+        de: de.sub(deCible),
+        deCible,
+        vers: this.camera.position.clone().sub(c.target),
+        versCible: c.target.clone(),
+        bornes: [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance],
+      };
+      [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = [0, Math.PI, 0, Infinity];
+    }
+    this.demander();
+  }
+
+  private voler() {
+    const { debut, de, deCible, vers, versCible } = this.vol!;
+    const part = Math.min(1, (performance.now() - debut) / 800);
+    const t = part * part * (3 - 2 * part);
+    const cible = this.commandes!.target.lerpVectors(deCible, versCible, t);
+    const ecart = new Vector3().lerpVectors(de, vers, t).setLength(de.length() ** (1 - t) * vers.length() ** t);
+    this.camera.position.copy(cible).add(ecart);
+    this.camera.lookAt(cible);
+    if (part === 1) this.atterrir();
+  }
+
+  private atterrir() {
+    if (!this.vol) return;
+    const c = this.commandes!;
+    [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = this.vol.bornes;
+    this.vol = null;
   }
 
   private cadrer() {
+    this.vol = null;
     const porte = this.mode === "porte";
     const longueur = this.composition?.longueurCm ?? 45;
     const pendentif = this.composition?.pendentifId ? this.pieces.get(this.composition.pendentifId) : undefined;
     const pend = pendentif ? pendentif.tailleMm * CM + HAUT_BELIERE : 0;
-    const c = this.commandes;
     if (porte) {
       this.leBuste();
-      // Hauteur du devant selon la longueur, relevée sur le collier une fois posé.
-      const bas = enLigneBrisee([[35, 5.5], [40, 2.7], [45, 0.1], [50, -3.4], [60, -9.3], [80, -19.9], [120, -40]], longueur) - pend - 3.6;
-      const haut = 6.6;
-      const cible = new Vector3(0, (haut + bas) / 2, 1.5);
-      const d = this.distancePour(Math.min(24, 19 + pend), haut - bas + 1.5);
-      this.camera.position.set(0, cible.y + d * 0.06, d);
       this.lampe.position.set(-16, 26, 30);
       this.lampe.target.position.set(0, -4, 2);
-      if (c) {
-        c.target.copy(cible);
-        [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = [1.05, 1.75, d * 0.42, d * 1.25];
-      }
-      this.camera.lookAt(cible);
     } else {
-      const courbe = courbePlate(longueur * 10);
-      const [dx, dy] = [Math.max(...courbe.points.map((p) => p.x)) * CM, Math.max(...courbe.points.map((p) => p.y)) * CM];
-      const cible = new Vector3(0, 0, 0.4 + pend / 2);
-      let d = this.distancePour(dx * 2 + 4, dy * 1.9 + 3.4 + pend);
-      this.camera.position.set(0, d * 0.93, d * 0.38);
-      if (this.detail) {
-        const { quoi, largeurCm } = this.detail;
-        cible.set(0, largeurCm * 0.08, quoi === "devant" ? dy + pend * 0.62 : Math.min(...courbe.points.map((p) => p.y)) * CM);
-        d = this.distancePour(largeurCm, largeurCm * 0.5 + pend);
-        this.camera.position.set(cible.x + d * 0.2, cible.y + d * 0.8, cible.z + d * 0.57);
-      }
       this.lampe.position.set(-15, 30, -9);
       this.lampe.target.position.set(0, 0, 0);
-      if (c) {
-        c.target.copy(cible);
-        [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = [0.02, 1.35, Math.max(3, d * 0.28), d * 1.2];
-      }
-      this.camera.lookAt(cible);
+    }
+    const tout = porte ? this.auCou(longueur, pend) : this.surLaTable(longueur, pend);
+    const { d, cible, place } = this.dePres(longueur, pend) ?? tout;
+    this.recul = place.distanceTo(cible);
+    this.camera.position.copy(place);
+    this.camera.lookAt(cible);
+    const c = this.commandes;
+    if (c) {
+      c.target.copy(cible);
+      // De près aussi, on peut reculer jusqu'à revoir tout le collier.
+      const loin = Math.max(d, tout.d) * 1.25;
+      [c.minPolarAngle, c.maxPolarAngle, c.minDistance, c.maxDistance] = porte ? [1.05, 1.75, d * 0.42, loin] : [0.02, 1.35, Math.max(3, d * 0.28), loin];
     }
     const ombre = this.lampe.shadow.camera;
     const portee = porte ? 24 : Math.max(12, longueur * 0.24);
@@ -453,7 +570,8 @@ export class Vitrine {
 
   private recadrer(garderAngle: boolean) {
     const c = this.commandes;
-    if (!garderAngle || !c) {
+    // En plein mouvement, il n'y a pas encore d'angle à garder : on va tout droit au but.
+    if (!garderAngle || !c || this.vol) {
       this.cadrer();
       return;
     }
@@ -849,9 +967,10 @@ export class Vitrine {
       this.pivoter(this.elan.reste - reste);
       this.elan = part < 1 ? { ...this.elan, reste } : null;
     }
+    if (this.vol) this.voler();
     const glisse = this.commandes?.update() ?? false;
     const bouge = this.dessiner();
-    if (glisse || bouge || this.perime) this.demander();
+    if (glisse || bouge || this.perime || this.vol) this.demander();
   };
 
   private dessiner() {
@@ -867,14 +986,6 @@ export class Vitrine {
     bouge = this.poserPieces(performance.now()) || bouge;
     this.rendu.render(this.scene, this.camera);
     return bouge;
-  }
-
-  /** Attend que le collier soit posé et les photos chargées, pour une image fixe. */
-  poserTout() {
-    this.tombe.avancer(900);
-    this.courbe = null;
-    for (const p of this.places) Object.assign(p, { s: p.vers, de: p.vers, ne: 0 });
-    this.dessiner();
   }
 
   /* ---------- Toucher une perle ---------- */
@@ -902,13 +1013,6 @@ export class Vitrine {
     }
     return trouve?.index ?? null;
   }
-}
-
-/** Valeur lue sur une courbe donnée par quelques points. */
-function enLigneBrisee(points: [number, number][], x: number) {
-  const i = Math.min(points.length - 1, Math.max(1, points.findIndex(([px]) => px >= x)));
-  const [[x0, y0], [x1, y1]] = [points[i - 1]!, points[i]!];
-  return y0 + ((y1 - y0) * (Math.min(points.at(-1)![0], x) - x0)) / (x1 - x0);
 }
 
 /** Fait rouler une pièce autour du fil. */
