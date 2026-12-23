@@ -7,17 +7,21 @@ import {
   CommandeImpossible,
   commandesExpirees,
   creerCommande,
+  effacerEssais,
   enregistrerRemboursement,
   listerCommandes,
   marquerExpediee,
   marquerLivree,
   marquerPayee,
+  nombreEssais,
   schemaCommande,
   vendreAuMarche,
 } from "@/metier/commandes";
 import { enregistrerCreation } from "@/metier/creations";
 import { panierPublic } from "@/metier/panier";
 import { ecrireReglages } from "@/metier/reglages";
+import { exporterCsv } from "@/metier/statistiques";
+import { fixerStock } from "@/metier/stock";
 import { composition, creerAtelier, creerBijou, demande } from "./fabrique";
 
 const stockDe = (id: number) => bd().select().from(t.variantes).where(eq(t.variantes.id, id)).get()!.stock;
@@ -224,6 +228,60 @@ describe("remboursement", () => {
     expect(reste.commande.factures[0]!.donnees.totalCents).toBe(4090);
     expect(stockDe(variante.id)).toBe(1);
     expect(enregistrerRemboursement(c.id, 100)).toBeNull();
+  });
+});
+
+describe("commandes d'essai", () => {
+  const essayer = (articles: Parameters<typeof demande>[0]["articles"]) => creerCommande(demande({ articles }), { paiement: "demonstration" });
+
+  it("ont leur propre suite : la première vraie facture porte le numéro 0001", () => {
+    const { variante } = creerBijou({ stock: 9 });
+    const essai = marquerPayee(essayer(unBijou(variante.id)).id)!.commande;
+    expect(essai.factures[0]!.numero).toBe("ESSAI-0001");
+    expect(enregistrerRemboursement(essai.id, 500)!.note!.numero).toBe("NC-ESSAI-0001");
+
+    const vraie = marquerPayee(creerCommande(demande({ articles: unBijou(variante.id) })).id)!.commande;
+    expect(vraie.factures[0]!.numero).toMatch(/^20\d\d-0001$/);
+    expect(marquerPayee(essayer(unBijou(variante.id)).id)!.commande.factures[0]!.numero).toBe("ESSAI-0002");
+
+    const csv = exporterCsv("2000-01-01", "2099-12-31");
+    expect(csv).toContain(vraie.factures[0]!.numero);
+    expect(csv).not.toContain("ESSAI");
+  });
+
+  it("s'effacent d'un geste, rendent leurs pièces et laissent les vraies ventes", () => {
+    const a = creerAtelier();
+    const { variante } = creerBijou({ stock: 9 });
+    const collier = enregistrerCreation(composition(a));
+    if (!collier.ok) throw new Error(collier.raison);
+    marquerPayee(essayer([...unBijou(variante.id, 2), { genre: "creation", jeton: collier.creation.jeton, quantite: 1 }]).id);
+    annulerEnAttente(essayer(unBijou(variante.id)).id);
+    essayer(unBijou(variante.id));
+    const rendue = marquerPayee(essayer(unBijou(variante.id)).id)!.commande;
+    enregistrerRemboursement(rendue.id, 999_999, { remettreEnStock: true });
+    const vraie = marquerPayee(creerCommande(demande({ articles: unBijou(variante.id) })).id)!.commande;
+    const auMarche = vendreAuMarche({ articles: [{ varianteId: variante.id, quantite: 1 }], libres: [], paiement: "especes", remiseCents: 0 });
+    expect(nombreEssais()).toBe(2);
+    expect(stockDe(variante.id)).toBe(4);
+    expect(fournitureDe(a.rouge.id)).toBe(47);
+
+    expect(effacerEssais()).toHaveLength(4);
+    expect(nombreEssais()).toBe(0);
+    expect(stockDe(variante.id)).toBe(7);
+    expect(fournitureDe(a.rouge.id)).toBe(50);
+    expect(fournitureDe(a.fermoir.id)).toBe(4);
+    expect(bd().select().from(t.commandes).all().map((c) => c.id)).toEqual([vraie.id, auMarche.id]);
+    expect(bd().select().from(t.factures).all().map((f) => f.commandeId)).toEqual([vraie.id]);
+    expect(effacerEssais()).toHaveLength(0);
+    expect(stockDe(variante.id)).toBe(7);
+  });
+
+  it("ne touchent pas à une pièce recomptée depuis", () => {
+    const { variante } = creerBijou({ stock: 5 });
+    marquerPayee(essayer(unBijou(variante.id)).id);
+    fixerStock(bd(), { varianteId: variante.id }, 5);
+    effacerEssais();
+    expect(stockDe(variante.id)).toBe(5);
   });
 });
 

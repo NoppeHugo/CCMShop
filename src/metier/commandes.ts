@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, lt, max, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, lt, max, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { bd, t, type Transaction } from "@/db";
 import { champEmail } from "@/outils/champs";
@@ -382,6 +382,47 @@ export function annulerVenteMarche(id: number) {
     const sortis = tx.select().from(t.mouvements).where(and(eq(t.mouvements.commandeId, id), eq(t.mouvements.raison, "vente_marche"))).all();
     remettre(tx, sortis.flatMap((m) => (m.varianteId ? [{ varianteId: m.varianteId, quantite: -m.delta }] : [])), "annulation", id);
     return true;
+  });
+}
+
+/* ---------- Commandes d'essai ---------- */
+
+const essais = eq(t.commandes.paiement, "demonstration");
+
+/** Combien de commandes d'essai sont allées jusqu'au paiement. */
+export const nombreEssais = () => bd().select({ n: count() }).from(t.commandes).where(and(essais, sql`${t.commandes.numero} is not null`)).get()!.n;
+
+/**
+ * Ce que la commande a pris au stock et n'a pas rendu. Une pièce recomptée depuis porte déjà
+ * le bon chiffre : on n'y touche pas.
+ */
+function resteSorti(tx: Transaction, commandeId: number): Besoin[] {
+  const mouvements = tx.select().from(t.mouvements).where(eq(t.mouvements.commandeId, commandeId)).all();
+  return [...Map.groupBy(mouvements, (m) => `${m.varianteId}/${m.fournitureId}`).values()].flatMap((liste): Besoin[] => {
+    const { varianteId, fournitureId } = liste[0]!;
+    const quantite = -liste.reduce((s, m) => s + m.delta, 0);
+    const piece = varianteId !== null ? eq(t.mouvements.varianteId, varianteId) : eq(t.mouvements.fournitureId, fournitureId ?? 0);
+    const recomptee = tx
+      .select({ id: t.mouvements.id })
+      .from(t.mouvements)
+      .where(and(piece, eq(t.mouvements.raison, "ajustement"), gt(t.mouvements.id, Math.max(...liste.map((m) => m.id)))))
+      .get();
+    if (quantite <= 0 || recomptee) return [];
+    if (varianteId !== null) return [{ varianteId, quantite }];
+    return fournitureId !== null ? [{ fournitureId, quantite }] : [];
+  });
+}
+
+/** Efface les commandes d'essai et leurs factures, et rend leurs pièces au stock. Renvoie les commandes parties. */
+export function effacerEssais() {
+  return bd().transaction((tx) => {
+    const parties = tx.select({ id: t.commandes.id, numero: t.commandes.numero }).from(t.commandes).where(essais).all();
+    for (const { id } of parties) {
+      remettre(tx, resteSorti(tx, id), "annulation", id);
+      tx.delete(t.factures).where(eq(t.factures.commandeId, id)).run();
+      tx.delete(t.commandes).where(eq(t.commandes.id, id)).run();
+    }
+    return parties;
   });
 }
 

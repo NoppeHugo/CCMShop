@@ -45,7 +45,7 @@ export default async function Branchements() {
         <Branche titre="Paiements" etat={stripeBranche() ? (stripeEnTest() ? "essai" : "oui") : modeDemonstration() ? "essai" : "non"}>
           {stripeBranche() ? (
             <>
-              <p>{stripeEnTest() ? "Stripe est en mode test\u00a0: aucun argent ne bouge. Remplacez la clé sk_test_ par la clé sk_live_ pour ouvrir." : "Stripe encaisse pour de vrai."}</p>
+              <p>{stripeEnTest() ? "Stripe est en mode test\u00a0: aucun argent ne bouge. Pour ouvrir, remplacez la clé sk_test_ par la clé sk_live_, et le secret des avis par celui du mode réel." : "Stripe encaisse pour de vrai."}</p>
               <p className="discret">
                 {avis ? `Stripe a donné des nouvelles ${ilYa(avis)}.` : "Stripe n’a encore jamais prévenu la boutique d’un paiement."} Son adresse d’avis&nbsp;: <code>{lienAbsolu("/api/stripe")}</code>
               </p>

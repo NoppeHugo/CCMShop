@@ -10,6 +10,9 @@ export type Facture = typeof t.factures.$inferSelect;
 type Commande = typeof t.commandes.$inferSelect;
 type Ligne = typeof t.lignes.$inferSelect;
 
+/** Une commande passée pendant que les paiements étaient imités, ou avec la clé de test de Stripe. */
+export const estEssai = (c: Pick<Commande, "paiement">) => c.paiement === "demonstration";
+
 export const lignesAdresse = (a: Adresse | null) =>
   a
     ? [`${a.rue} ${a.numero}${a.boite ? ` bte ${a.boite}` : ""}`, `${a.codePostal} ${a.ville}`, NOMS_PAYS[a.pays] ?? a.pays]
@@ -21,17 +24,20 @@ export const nomSurColis = (c: Pick<Commande, "prenom" | "nom" | "adresse">) => 
 export const lignesRelais = (r: PointRelais | null) =>
   r ? [r.nom, `${r.rue} ${r.numero}`.trim(), `${r.codePostal} ${r.ville}`, NOMS_PAYS[r.pays] ?? r.pays] : [];
 
-/** Numéro suivant dans l'année. L'appel se fait dans une transaction : la suite n'a ni trou ni doublon. */
-function numeroSuivant(tx: Lien, type: Facture["type"], date: Date) {
-  const annee = Number(jourCivil(date).slice(0, 4));
+/**
+ * Numéro suivant dans l'année. L'appel se fait dans une transaction : la suite n'a ni trou ni doublon.
+ * Les commandes d'essai ont leur propre suite, rangée à l'année 0 : la première vraie vente porte bien le numéro 0001.
+ */
+function numeroSuivant(tx: Lien, type: Facture["type"], date: Date, essai: boolean) {
+  const annee = essai ? 0 : Number(jourCivil(date).slice(0, 4));
   const dernier = tx
     .select({ rang: max(t.factures.rang) })
     .from(t.factures)
     .where(and(eq(t.factures.type, type), eq(t.factures.annee, annee)))
     .get();
   const rang = (dernier?.rang ?? 0) + 1;
-  const suite = String(rang).padStart(4, "0");
-  return { annee, rang, numero: type === "facture" ? `${annee}-${suite}` : `NC-${annee}-${suite}` };
+  const numero = `${essai ? "ESSAI" : annee}-${String(rang).padStart(4, "0")}`;
+  return { annee, rang, numero: type === "facture" ? numero : `NC-${numero}` };
 }
 
 const client = (c: Commande): DonneesFacture["client"] => ({
@@ -70,7 +76,7 @@ export function emettreFacture(tx: Lien, commande: Commande, lignes: Ligne[], da
   };
   return tx
     .insert(t.factures)
-    .values({ type: "facture", ...numeroSuivant(tx, "facture", date), commandeId: commande.id, donnees, emiseLe: date })
+    .values({ type: "facture", ...numeroSuivant(tx, "facture", date, estEssai(commande)), commandeId: commande.id, donnees, emiseLe: date })
     .returning()
     .get();
 }
@@ -101,7 +107,7 @@ export function emettreNoteCredit(tx: Lien, commande: Commande, montantCents: nu
   };
   return tx
     .insert(t.factures)
-    .values({ type: "note_credit", ...numeroSuivant(tx, "note_credit", date), commandeId: commande.id, donnees, emiseLe: date })
+    .values({ type: "note_credit", ...numeroSuivant(tx, "note_credit", date, estEssai(commande)), commandeId: commande.id, donnees, emiseLe: date })
     .returning()
     .get();
 }

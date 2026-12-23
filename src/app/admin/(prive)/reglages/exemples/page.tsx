@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { and, count, eq } from "drizzle-orm";
-import { enleverExemples, remettreExemples } from "@/actions/gestion/reglages";
+import { enleverEssais, enleverExemples, remettreExemples } from "@/actions/gestion/reglages";
 import { bd, t } from "@/db";
+import { nombreEssais } from "@/metier/commandes";
 import { dateLongue, pluriel } from "@/outils/format";
 import { exigerAdmin } from "@/securite/session";
 import { exemplesPresents } from "@/services/exemples/installer";
@@ -19,6 +20,7 @@ export default async function Exemples() {
   const bijoux = bd().select({ n: count() }).from(t.bijoux).where(eq(t.bijoux.exemple, true)).get()!.n;
   const perles = bd().select({ n: count() }).from(t.fournitures).where(eq(t.fournitures.exemple, true)).get()!.n;
   const vraies = bd().select({ n: count() }).from(t.fournitures).where(and(eq(t.fournitures.exemple, false), eq(t.fournitures.type, "perle"))).get()!.n;
+  const essais = nombreEssais();
   const copies = await listerSauvegardes();
   return (
     <div className="g-page">
@@ -45,6 +47,17 @@ export default async function Exemples() {
             </>
           )}
         </section>
+        {essais > 0 && (
+          <section className="g-bloc soleil" id="essais">
+            <h2>Les commandes d’essai</h2>
+            <p>
+              {pluriel(essais, "commande passée", "commandes passées")} sans vrai paiement, pour essayer. Tant {essais > 1 ? "qu’elles sont" : "qu’elle est"} là, {essais > 1 ? "elles comptent" : "elle compte"} dans vos chiffres.
+            </p>
+            <Bouton action={enleverEssais} className="bouton petit" icone="poubelle" question="Effacer les commandes d’essai&nbsp;? Leurs bijoux reviennent en stock. Les vraies commandes et vos ventes au marché restent." oui="Oui, les effacer">
+              Effacer les commandes d’essai
+            </Bouton>
+          </section>
+        )}
         <section className="g-bloc">
           <h2>Les copies de sécurité</h2>
           <p>{copies.length > 0 ? `Une copie des commandes, des clients et du stock est faite chaque nuit. La dernière date du ${dateLongue(copies[0]!)}.` : "Une copie des commandes, des clients et du stock sera faite cette nuit."}</p>

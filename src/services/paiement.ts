@@ -15,6 +15,8 @@ export const modeDemonstration = () => process.env.PAIEMENT_DEMO === "1" && !str
 export const paiementPossible = () => stripeBranche() || modeDemonstration();
 /** Une clé « sk_test_ » ou « rk_test_ » n'encaisse rien. */
 export const stripeEnTest = () => /^(sk|rk)_test_/.test(process.env.STRIPE_CLE_SECRETE ?? "");
+/** Rien n'est payé pour de vrai : un bandeau le dit partout, et les commandes passées ainsi s'effacent avant d'ouvrir. */
+export const boutiqueEnEssai = () => modeDemonstration() || stripeEnTest();
 
 function stripe() {
   if (!memoire.__stripe) {
@@ -92,8 +94,13 @@ export type EtatPaiement = { etat: "paye"; paiement: string | null; montantCents
  * n'importe qui peut l'ouvrir.
  */
 export async function etatPaiement(c: Pick<Commande, "stripeSession">): Promise<EtatPaiement> {
-  if (!c.stripeSession || !stripeBranche()) return { etat: "ferme" };
+  if (!joignable(c)) return { etat: "ferme" };
   return lireSession(await stripe().checkout.sessions.retrieve(c.stripeSession));
+}
+
+/** Une page de paiement ouverte avec la clé de test n'existe pas pour la vraie clé, et l'inverse. */
+function joignable(c: Pick<Commande, "stripeSession">): c is { stripeSession: string } {
+  return stripeBranche() && c.stripeSession !== null && c.stripeSession.startsWith("cs_test_") === stripeEnTest();
 }
 
 export function lireSession(s: Stripe.Checkout.Session): EtatPaiement {
@@ -110,12 +117,12 @@ export function lireSession(s: Stripe.Checkout.Session): EtatPaiement {
 
 /** Ferme la page de paiement d'une commande abandonnée : on ne paie pas pour une pièce remise en vente. */
 export async function fermerPaiement(c: Pick<Commande, "stripeSession">) {
-  if (!c.stripeSession || !stripeBranche()) return;
+  if (!joignable(c)) return;
   await stripe().checkout.sessions.expire(c.stripeSession);
 }
 
 export async function adressePaiement(c: Pick<Commande, "stripeSession">) {
-  if (!c.stripeSession || !stripeBranche()) return null;
+  if (!joignable(c)) return null;
   const s = await stripe().checkout.sessions.retrieve(c.stripeSession);
   return s.status === "open" ? s.url : null;
 }

@@ -7,7 +7,7 @@ import { adresseIp, autoriser, HEURE } from "@/securite/limites";
 import { mailBienvenueAbonne } from "@/services/courriels/messages";
 import { modesPossibles } from "@/services/envois";
 import { confirmerCommande } from "@/services/evenements";
-import { modeDemonstration, ouvrirPaiement, paiementPossible } from "@/services/paiement";
+import { boutiqueEnEssai, modeDemonstration, ouvrirPaiement, paiementPossible } from "@/services/paiement";
 
 /** Stripe refuse un paiement par carte de moins de 50 centimes. */
 const MINIMUM_CENTS = 50;
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   let c;
   try {
-    c = creerCommande(d, { paiement: modeDemonstration() ? "demonstration" : "en_ligne" });
+    c = creerCommande(d, { paiement: boutiqueEnEssai() ? "demonstration" : "en_ligne" });
   } catch (e) {
     if (e instanceof CommandeImpossible) return reponseJson({ erreur: e.message }, 409);
     throw e;

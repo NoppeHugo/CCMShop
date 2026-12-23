@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { bd, t } from "@/db";
 import { jourCivil } from "@/outils/format";
 import { tvaComprise } from "./prix";
@@ -148,7 +148,7 @@ const montant = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
 const LIBELLE_PAIEMENT = { en_ligne: "En ligne", especes: "Espèces", carte: "Carte", autre: "Autre", demonstration: "Démonstration" };
 
-/** Un fichier que le tableur belge ouvre d'un clic : point-virgule, virgule décimale, accents intacts. */
+/** Un fichier que le tableur belge ouvre d'un clic : point-virgule, virgule décimale, accents intacts. Sans les commandes d'essai. */
 export function exporterCsv(debut: string, fin: string) {
   const lignes: (string | number)[][] = [
     ["Date", "Document", "Commande", "Canal", "Client", "Pays", "Hors TVA", "TVA", "Taux TVA", "Total TVAC", "Paiement"],
@@ -157,6 +157,7 @@ export function exporterCsv(debut: string, fin: string) {
     .select({ facture: t.factures, commande: t.commandes })
     .from(t.factures)
     .innerJoin(t.commandes, eq(t.commandes.id, t.factures.commandeId))
+    .where(ne(t.commandes.paiement, "demonstration"))
     .orderBy(asc(t.factures.emiseLe), asc(t.factures.id))
     .all();
   const ventes = bd()

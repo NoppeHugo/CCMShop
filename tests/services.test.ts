@@ -118,6 +118,21 @@ describe("paiement Stripe", () => {
     expect([stockDe(payee.variante.id), stockDe(abandonnee.variante.id)]).toEqual([0, 1]);
   });
 
+  it("ne demande pas à la vraie clé où en est une page ouverte avec la clé d'essai", async () => {
+    const { variante, c } = commander(1);
+    await ouvrirPaiement(c);
+    process.env.STRIPE_CLE_SECRETE = "sk_live_local";
+    stripe.panne(true);
+    try {
+      // Sans cela, Stripe répondrait « introuvable » à chaque minute et la pièce resterait bloquée.
+      await trierPaiementsExpires(dans(1));
+    } finally {
+      process.env.STRIPE_CLE_SECRETE = "sk_test_local";
+    }
+    expect(commandeParId(c.id)!.statut).toBe("annulee");
+    expect(stockDe(variante.id)).toBe(1);
+  });
+
   it("note une seule fois un remboursement fait depuis la gestion, et suit ceux faits chez Stripe", async () => {
     const { c } = commander();
     const { commande } = marquerPayee(c.id, { stripePaiement: "pi_42" })!;

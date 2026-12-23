@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { bilans } from "@/metier/campagnes";
 import { tousLesBijoux } from "@/metier/catalogue";
+import { nombreEssais } from "@/metier/commandes";
 import { lireAtelier } from "@/metier/creations";
 import { bilanAnnee, meilleuresVentes, perlesFavorites, SEUIL_OSS_CENTS, ventesHorsBelgique, ventesParMois } from "@/metier/statistiques";
 import { decalerJour, jourCivil, periode, pluriel, prix } from "@/outils/format";
@@ -53,6 +54,11 @@ export default async function Chiffres() {
     <div className="g-page">
       <Tete titre="Les chiffres" sous="TVA comprise, remboursements déduits." />
       <div className="g-pile">
+        {nombreEssais() > 0 && (
+          <p className="avis">
+            Vos commandes d’essai comptent encore ici. <Link href="/admin/reglages/exemples#essais">Les effacer</Link>
+          </p>
+        )}
         {mois.every((m) => m.nombre === 0) ? <Vide mot="Le premier collier vendu fera la première barre du graphique." /> : <VentesParMois mois={mois} />}
 
         <section className="g-bloc pomme" aria-labelledby="annee">

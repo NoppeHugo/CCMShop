@@ -27,6 +27,7 @@ export async function pdfFacture(f: Facture): Promise<Buffer> {
     `Date\u00a0: ${dateLongue(f.emiseLe)}`,
     `Commande n°\u00a0${d.commande}`,
     ...(d.corrige ? [`Corrige la facture ${d.corrige}`] : []),
+    ...(f.annee === 0 ? ["Document d’essai, sans valeur"] : []),
   ];
   doc.text(details.join("\n"), GAUCHE, mm(36), { width: LARGEUR, align: "right", lineGap: 1 });
 

@@ -5,7 +5,7 @@ import { listerCommandes } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
 import { marcheDuJour, nombreNonLus, retractationsATraiter } from "@/metier/relations";
 import { ventesDuJour } from "@/metier/statistiques";
-import { pluriel, prix } from "@/outils/format";
+import { enumerer, pluriel, prix } from "@/outils/format";
 import { exigerAdmin } from "@/securite/session";
 import { mailsBloques, smtpRegle } from "@/services/courriels/file";
 import { paiementPossible } from "@/services/paiement";
@@ -36,7 +36,7 @@ export default async function Aujourdhui() {
   const aRegarder: { cle: string; icone: NomIcone; titre: string; aide: string; href: string; rouge?: boolean }[] = [
     ...retractations.map(({ retractation: x, numero }) => ({ cle: `r${x.id}`, icone: "retour" as const, titre: `${x.nom} renvoie un bijou`, aide: `Commande ${numero}, à rembourser`, href: `/admin/commandes/${x.commandeId}`, rouge: true })),
     ...(nonLus ? [{ cle: "messages", icone: "message" as const, titre: pluriel(nonLus, "message à lire", "messages à lire"), aide: "Des clients attendent une réponse", href: "/admin/messages" }] : []),
-    ...(bas.length ? [{ cle: "stock", icone: "bocal" as const, titre: `Il en reste peu\u00a0: ${bas.slice(0, 2).map((b) => b.nom).join(", ")}${bas.length > 2 ? `, et ${bas.length - 2} autres` : ""}`, aide: "Voir le stock", href: "/admin/stock?montrer=bas" }] : []),
+    ...(bas.length ? [{ cle: "stock", icone: "bocal" as const, titre: `Il en reste peu\u00a0: ${enumerer(bas.length > 3 ? [bas[0]!.nom, bas[1]!.nom, `${bas.length - 2} autres`] : bas.map((b) => b.nom))}`, aide: "Voir le stock", href: "/admin/stock?montrer=bas" }] : []),
     ...(bloques ? [{ cle: "mails", icone: "enveloppe" as const, titre: pluriel(bloques, "mail n’est pas parti", "mails ne sont pas partis"), aide: "Voir pourquoi, et les renvoyer", href: "/admin/reglages/branchements", rouge: true }] : []),
     ...(!paiementPossible() ? [{ cle: "paiement", icone: "cle" as const, titre: "Personne ne peut payer pour l’instant", aide: "Les paiements ne sont pas branchés", href: "/admin/reglages/branchements", rouge: true }] : []),
     ...(!r.boutique.ouverte ? [{ cle: "fermee", icone: "porte" as const, titre: "La boutique est fermée", aide: "On ne peut pas commander en ligne", href: "/admin/reglages/boutique", rouge: true }] : []),

@@ -2,9 +2,11 @@
 
 import { z } from "zod";
 import { campagneParId } from "@/metier/campagnes";
+import { effacerEssais } from "@/metier/commandes";
 import { ecrireReglages, lireReglages, PAYS } from "@/metier/reglages";
 import { champEmail, numeroEntreprise } from "@/outils/champs";
 import { enFrancais, lirePrix } from "@/outils/format";
+import { jeterEtiquette } from "@/services/envois";
 import { installerExemples, effacerExemples, exemplesPresents } from "@/services/exemples/installer";
 import { gerer, refus, verifier } from "./commun";
 
@@ -168,7 +170,14 @@ export const garderAlertes = async (f: FormData) =>
     return { ok: true, message: "C’est enregistré." };
   });
 
-/* ---------- Exemples ---------- */
+/* ---------- Commandes d'essai et exemples ---------- */
+
+export const enleverEssais = async () =>
+  gerer(async () => {
+    const parties = effacerEssais();
+    await Promise.all(parties.map(jeterEtiquette));
+    return { ok: true, message: "Les commandes d’essai sont parties, et leurs bijoux sont revenus en stock." };
+  });
 
 export const enleverExemples = async () =>
   gerer(async () => {

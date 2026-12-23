@@ -1,6 +1,7 @@
 import "server-only";
 import { and, count, eq } from "drizzle-orm";
 import { bd, t } from "@/db";
+import { nombreEssais } from "@/metier/commandes";
 import { lireReglages } from "@/metier/reglages";
 import { smtpRegle } from "./courriels/file";
 import { sendcloudBranche } from "./envois";
@@ -50,6 +51,7 @@ export function preparatifs(utilisateurId: number): Preparatif[] {
     { cle: "livraison", fait: vusUneFois.has("livraison"), titre: "Vérifier les prix de livraison", aide: "Ceux du départ sont des exemples.", lien: "/admin/reglages/livraison" },
     { cle: "cartes", fait: cartes > 0, titre: "Préparer la carte à glisser dans les colis", aide: "Un QR code et une réduction pour la prochaine fois.", lien: "/admin/cartes" },
     { cle: "exemples", fait: !exemplesPresents(), titre: "Effacer les exemples", aide: "Les bijoux et les perles qui ne sont pas à vous.", lien: "/admin/reglages/exemples" },
+    { cle: "essais", fait: nombreEssais() === 0, titre: "Effacer les commandes d’essai", aide: "Passées pour essayer, elles comptent encore dans vos chiffres.", lien: "/admin/reglages/exemples#essais" },
     {
       cle: "paiement",
       fait: stripeBranche() && !stripeEnTest(),
