@@ -49,23 +49,22 @@ export function mettreEnFile(
 const memoire = globalThis as unknown as { __mail?: { transport: Transporter | null; enCours: Promise<number> | null } };
 const etat = (memoire.__mail ??= { transport: null, enCours: null });
 
-function transport() {
+export function optionsSmtp() {
   const port = Number(process.env.SMTP_PORT ?? 587);
-  etat.transport ??= nodemailer.createTransport({
+  return {
     host: process.env.SMTP_HOTE,
     port,
     secure: port === 465,
     // Hors chiffrement direct, on exige le passage en TLS, sauf vers un serveur de test local.
     requireTLS: port !== 465 && process.env.SMTP_SANS_TLS !== "1",
     ignoreTLS: process.env.SMTP_SANS_TLS === "1",
-    auth: process.env.SMTP_UTILISATEUR
-      ? { user: process.env.SMTP_UTILISATEUR, pass: process.env.SMTP_MOT_DE_PASSE ?? "" }
-      : undefined,
+    auth: process.env.SMTP_UTILISATEUR ? { user: process.env.SMTP_UTILISATEUR, pass: process.env.SMTP_MOT_DE_PASSE ?? "" } : undefined,
     connectionTimeout: 15_000,
     socketTimeout: 30_000,
-  });
-  return etat.transport;
+  };
 }
+
+const transport = () => (etat.transport ??= nodemailer.createTransport(optionsSmtp()));
 
 async function pieceJointe(factureId: number | null) {
   if (!factureId) return [];

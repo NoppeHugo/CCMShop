@@ -1,15 +1,25 @@
 import "server-only";
 import { and, count, desc, eq, inArray, ne, sql, sum } from "drizzle-orm";
+import { z } from "zod";
 import { bd, t, type Lien } from "@/db";
-import { dateLongue, jourCivil, prix } from "@/outils/format";
+import { GENRES_CODE, SUPPORTS } from "@/db/schema";
+import { dateLongue, finDuJour, jourCivil, lirePrix, minuit, prix } from "@/outils/format";
+import { texte } from "./bijoux";
 import type { Remise } from "./prix";
+
+export { decrireRemise } from "@/outils/offre";
 
 export type Campagne = typeof t.campagnes.$inferSelect;
 
 /** Une commande en attente de paiement réserve son code, comme elle réserve son stock. */
 const STATUTS_QUI_COMPTENT = ["en_attente", "payee", "prete", "expediee", "livree"] as const;
 
-export const normaliserCode = (code: string) => code.trim().toUpperCase().replace(/\s+/g, "");
+/** « noël 20 » et « NOEL20 » sont le même code. */
+export const normaliserCode = (code: string) =>
+  code
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\s]/g, "")
+    .toUpperCase();
 
 export function campagneParCode(code: string) {
   const propre = normaliserCode(code);
@@ -76,12 +86,6 @@ export function campagneAMontrer(): Campagne | undefined {
   return valables.find((c) => c.support === "marche") ?? valables.find((c) => c.support === "colis");
 }
 
-/** « 20 % offerts », « 5 € offerts », « Livraison offerte » */
-export function decrireRemise(c: Pick<Campagne, "genre" | "valeur">) {
-  if (c.genre === "livraison") return "Livraison offerte";
-  return c.genre === "pourcentage" ? `${c.valeur}\u00a0% offerts` : `${prix(c.valeur)} offerts`;
-}
-
 /** Compte un passage par le QR code. Aucun cookie, aucune donnée personnelle : juste un total par jour. */
 export function noterVisite(campagneId: number) {
   bd()
@@ -120,4 +124,90 @@ export function bilans(): Map<number, BilanCampagne> {
     l.ventesCents = c.total;
   }
   return sortie;
+}
+
+/* ---------- Préparer une carte ---------- */
+
+const jourOuRien = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Choisissez une date.");
+
+export const schemaCampagne = z
+  .object({
+    nom: texte(60).min(1, "Donnez-lui un nom, pour vous y retrouver."),
+    support: z.enum(SUPPORTS),
+    genre: z.enum(GENRES_CODE),
+    pourcent: z.number().int().min(0).max(100),
+    montant: z.string(),
+    code: z.string().transform(normaliserCode).pipe(z.string().min(3, "Au moins trois lettres.").max(14, "Quatorze signes au maximum.").regex(/^[A-Z0-9]+$/, "Des lettres et des chiffres seulement.")),
+    debut: jourOuRien,
+    fin: jourOuRien,
+    titre: texte(40),
+    message: texte(110),
+    minimum: z.string(),
+    maxUtilisations: z.number().int().min(1, "Au moins une fois.").max(100_000).nullable(),
+    unParClient: z.boolean(),
+    actif: z.boolean(),
+  })
+  .transform(({ pourcent, montant, minimum, debut, fin, ...v }, ctx) => {
+    const souci = (champ: string, message: string) => ctx.addIssue({ code: "custom", path: [champ], message });
+    const enCents = montant.trim() ? lirePrix(montant) : null;
+    const minimumCents = minimum.trim() ? lirePrix(minimum) : 0;
+    if (v.genre === "pourcentage" && pourcent < 1) souci("pourcent", "Combien offrez-vous ?");
+    if (v.genre === "montant" && !enCents) souci("montant", "Écrivez un montant, par exemple 5.");
+    if (minimumCents === null) souci("minimum", "Écrivez un montant, par exemple 30.");
+    if (debut && fin && fin < debut) souci("fin", "La fin est avant le début.");
+    return {
+      ...v,
+      valeur: v.genre === "pourcentage" ? pourcent : v.genre === "montant" ? (enCents ?? 0) : 0,
+      minimumCents: minimumCents ?? 0,
+      debutLe: debut ? minuit(debut) : null,
+      finLe: fin ? finDuJour(fin) : null,
+    };
+  });
+
+export type SaisieCampagne = z.input<typeof schemaCampagne>;
+
+export const toutesLesCampagnes = () => bd().select().from(t.campagnes).orderBy(desc(t.campagnes.actif), desc(t.campagnes.id)).all();
+export const campagneParId = (id: number) => bd().select().from(t.campagnes).where(eq(t.campagnes.id, id)).get();
+
+/** NOEL20, sinon NOEL20B, NOEL20C : un chiffre de plus ferait croire à une autre réduction. */
+export function codeLibre(prefere: string) {
+  const pris = new Set(toutesLesCampagnes().map((c) => c.code));
+  let code = prefere;
+  for (let lettre = 66; pris.has(code) && lettre <= 90; lettre++) code = `${prefere}${String.fromCharCode(lettre)}`;
+  return code;
+}
+
+/**
+ * Le QR code d'une carte imprimée ne change plus jamais : son adresse est choisie une fois, à la création.
+ * Elle est courte, pour que les petits carrés restent gros.
+ */
+function adresseLibre(code: string) {
+  const base = code.toLowerCase().slice(0, 12);
+  const prises = new Set(toutesLesCampagnes().map((c) => c.slug));
+  let slug = base;
+  for (let n = 2; prises.has(slug); n++) slug = `${base}${n}`;
+  return slug;
+}
+
+export function enregistrerCampagne(id: number | null, v: z.output<typeof schemaCampagne>) {
+  return id === null
+    ? bd().insert(t.campagnes).values({ ...v, slug: adresseLibre(v.code) }).returning().get()
+    : bd().update(t.campagnes).set(v).where(eq(t.campagnes.id, id)).returning().get();
+}
+
+export const activerCampagne = (id: number, actif: boolean) => bd().update(t.campagnes).set({ actif }).where(eq(t.campagnes.id, id)).run();
+
+/** Une carte déjà scannée ou déjà utilisée est dans des sacs et des boîtes : on l'arrête, on ne l'efface pas. */
+export function supprimerCampagne(id: number) {
+  const utilisee = bd().select({ id: t.commandes.id }).from(t.commandes).where(eq(t.commandes.campagneId, id)).get() ?? bd().select({ id: t.visites.campagneId }).from(t.visites).where(eq(t.visites.campagneId, id)).get();
+  if (utilisee) return false;
+  bd().delete(t.campagnes).where(eq(t.campagnes.id, id)).run();
+  return true;
+}
+
+export type EtatCampagne = "active" | "a_venir" | "finie" | "arretee";
+export function etatCampagne(c: Campagne, maintenant = new Date()): EtatCampagne {
+  if (!c.actif) return "arretee";
+  if (c.debutLe && maintenant < c.debutLe) return "a_venir";
+  return c.finLe && maintenant > c.finLe ? "finie" : "active";
 }

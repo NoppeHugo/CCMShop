@@ -2,7 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import webpush from "web-push";
+import { generateVAPIDKeys, sendNotification } from "web-push";
 import { z } from "zod";
 import { bd, t } from "@/db";
 import { lireReglages } from "@/metier/reglages";
@@ -23,7 +23,7 @@ function cles(): Cles {
     memoire.__vapid = JSON.parse(fs.readFileSync(fichier, "utf8")) as Cles;
   } catch {
     fs.mkdirSync(dossierDonnees(), { recursive: true });
-    memoire.__vapid = webpush.generateVAPIDKeys();
+    memoire.__vapid = generateVAPIDKeys();
     fs.writeFileSync(fichier, JSON.stringify(memoire.__vapid), { mode: 0o600 });
   }
   return memoire.__vapid;
@@ -77,7 +77,7 @@ export async function notifier(n: Notification, { utilisateurId }: { utilisateur
   await Promise.all(
     appareils.map(async (a) => {
       try {
-        await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, JSON.stringify(n), {
+        await sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, JSON.stringify(n), {
           vapidDetails: { subject: sujet, publicKey, privateKey },
           TTL: 3 * 86_400,
           urgency: "high",

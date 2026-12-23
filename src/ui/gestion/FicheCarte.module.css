@@ -1,0 +1,45 @@
+.fiche {
+  display: grid;
+  gap: 24px;
+}
+
+.fiche > * {
+  min-width: 0;
+}
+
+.combien {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.court {
+  max-width: 180px;
+}
+
+input.code {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 720px) {
+  .apercu {
+    justify-self: center;
+    width: min(100%, 460px);
+  }
+}
+
+@media (min-width: 1240px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) 460px;
+    gap: 34px;
+    align-items: start;
+  }
+
+  .apercu {
+    position: sticky;
+    top: 34px;
+    order: 2;
+  }
+}

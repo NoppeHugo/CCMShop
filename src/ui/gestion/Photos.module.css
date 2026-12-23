@@ -127,3 +127,24 @@
   flex-wrap: wrap;
   gap: 12px 10px;
 }
+
+/* Une seule photo, à côté de ses deux boutons. */
+.une {
+  display: grid;
+  gap: 12px;
+}
+
+.une > .photo {
+  max-width: 170px;
+}
+
+@media (min-width: 480px) {
+  .une:has(> .photo) {
+    grid-template-columns: 170px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .une > .ajouts {
+    grid-column: auto;
+  }
+}

@@ -63,6 +63,29 @@ export function Choix({ libelle, aide, erreur, facultatif, valeur, changer, chil
   );
 }
 
+/** Une seule réponse parmi quelques-unes, toutes visibles : plus rapide à lire qu'un menu. */
+export function Options<T extends string | number>({ libelle, aide, erreur, options, valeur, changer }: Base & { options: { cle: T; nom: React.ReactNode }[]; valeur: T | null; changer: (v: T) => void }) {
+  const id = useId();
+  return (
+    <fieldset className="champ" role="radiogroup" aria-invalid={Boolean(erreur) || undefined} aria-describedby={aide || erreur ? `${id}-a` : undefined} tabIndex={erreur ? -1 : undefined}>
+      <legend className="legende">{libelle}</legend>
+      <div className="g-options">
+        {options.map((o) => (
+          <label key={o.cle}>
+            <input type="radio" name={id} checked={valeur === o.cle} onChange={() => changer(o.cle)} />
+            <span>{o.nom}</span>
+          </label>
+        ))}
+      </div>
+      {(erreur || aide) && (
+        <p className={erreur ? "erreur" : "aide"} id={`${id}-a`}>
+          {erreur || aide}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 /** Oui ou non, avec une perle qui glisse. */
 export const Interrupteur = ({ mot, aide, ...reste }: { mot: string; aide?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) => (
   <label className="g-interrupteur">

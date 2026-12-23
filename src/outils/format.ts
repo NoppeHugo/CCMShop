@@ -36,6 +36,18 @@ export function jourCivil(v: Date = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: FUSEAU }).format(v);
 }
 
+/** L'instant où ce jour commence, à Bruxelles : l'heure d'été ou d'hiver se règle toute seule. */
+export function minuit(jour: string) {
+  const ete = new Date(`${jour}T00:00:00+02:00`);
+  return jourCivil(ete) === jour ? ete : new Date(`${jour}T00:00:00+01:00`);
+}
+
+/** Le même jour, plus ou moins quelques jours. */
+export const decalerJour = (jour: string, combien: number) => new Date(Date.parse(`${jour}T12:00:00Z`) + combien * 86_400_000).toISOString().slice(0, 10);
+
+/** La dernière seconde d'un jour, à Bruxelles : « jusqu'au 31 » comprend le 31. */
+export const finDuJour = (jour: string) => new Date(minuit(decalerJour(jour, 1)).getTime() - 1000);
+
 /** « du 5 au 7 décembre 2026 » */
 export function periode(debut: string, fin: string) {
   if (debut === fin) return dateLongue(debut);

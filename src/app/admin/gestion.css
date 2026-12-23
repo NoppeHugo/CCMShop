@@ -376,6 +376,11 @@ body:has(.g-corps) {
   line-height: 1.35;
 }
 
+/* Sans explication, le mot se cale au milieu de l'interrupteur. */
+.g-interrupteur strong:has(+ input) {
+  grid-row: 1 / span 2;
+}
+
 .g-interrupteur .discret {
   grid-column: 1;
   line-height: 1.45;
@@ -417,6 +422,51 @@ body:has(.g-corps) {
 .g-interrupteur input:checked::after {
   background: radial-gradient(circle at 34% 30%, #fff 0 16%, transparent 19%), var(--framboise);
   transform: translateX(26px);
+}
+
+/** Quelques réponses côte à côte, une seule à la fois. */
+.g-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.g-options label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.g-options input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.g-options span {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 4px 14px;
+  background: var(--papier);
+  border: var(--bord);
+  border-radius: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.g-options input:checked + span {
+  background: var(--mirabelle);
+}
+
+.g-options input:focus-visible + span {
+  outline: 3px solid var(--myrtille);
+  outline-offset: 2px;
 }
 
 .g-unite {

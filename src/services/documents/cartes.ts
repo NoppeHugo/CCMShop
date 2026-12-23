@@ -2,9 +2,8 @@ import "server-only";
 import QRCode from "qrcode";
 import { dessinerPerle, type Apparence } from "@/atelier3d/dessin";
 import type { Campagne } from "@/metier/campagnes";
-import { decrireRemise } from "@/metier/campagnes";
 import { PARFUMS as P } from "@/outils/couleur";
-import { dateLongue } from "@/outils/format";
+import { decrireConditions, decrireRemise, MESSAGE_CARTE } from "@/outils/offre";
 import { lienAbsolu, nomDomaine } from "@/outils/site";
 import { dessinMarque, enImage, mm, nouveauDocument, terminer, type Pdf } from "./commun";
 
@@ -26,6 +25,11 @@ const PERLES: [Apparence, number, number, number][] = [
   [perle("#F6EFE8", 7.6, { finition: "nacre" }), 84.4, 58.4, 0],
   [perle(P.fraise, 6.4), 71.6, 52.6, 0],
 ];
+
+const enSvg = (contenu: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L + DEBORD * 2} ${H + DEBORD * 2}">${contenu}</svg>`;
+
+/** Le fond d'un côté de la carte, pour la montrer à l'écran pendant qu'on la prépare. */
+export const fondDeCarte = (cote: string) => (cote === "recto" ? enSvg(dessinRecto()) : cote === "verso" ? enSvg(dessinVerso()) : null);
 
 function dessinRecto() {
   const [nappe, pot] = [dessinMarque("nappe"), dessinMarque("pot-decoupe")];
@@ -104,24 +108,41 @@ function poserRecto(doc: Pdf, dessins: Dessins, x: number, y: number, debord: bo
 function poserVerso(doc: Pdf, dessins: Dessins, c: Campagne, x: number, y: number, debord: boolean) {
   poserFond(doc, dessins.verso, x, y, debord);
   const [gauche, largeur] = [x + mm(9.2), mm(35)];
-  const titre = (c.titre || decrireRemise(c)).toUpperCase();
-  doc.font("titre").fillColor(P.framboise);
-  ajuster(doc, titre, largeur, mm(16), [21, 19, 17, 15, 13], { lineGap: -4 });
-  doc.text(titre, gauche, y + mm(9), { width: largeur, lineGap: -4 });
-
-  const bas = y + mm(36.4);
-  const message = c.message || "Scannez, choisissez : c'est déjà déduit.";
-  const hautMessage = doc.y + mm(1.8);
-  doc.font("texte").fillColor(P.mure);
-  ajuster(doc, message, largeur, bas - hautMessage - mm(1), [8.2, 7.6, 7, 6.4, 5.8], { lineGap: 0.4 });
-  doc.text(message, gauche, hautMessage, { width: largeur, lineGap: 0.4, height: bas - hautMessage, ellipsis: true });
+  let haut = y + mm(9);
+  if (c.titre) {
+    doc.font("main").fillColor(P.myrtille);
+    ajuster(doc, c.titre, largeur, mm(5.4), [8.6, 7.8, 7, 6.2, 5.6]);
+    doc.text(c.titre, gauche, y + mm(7.7), { width: largeur + mm(3), height: mm(5.6), ellipsis: true });
+    haut = y + mm(13.4);
+  }
+  // La remise aussi grande que possible, tant que le petit mot tient en dessous.
+  const remise = decrireRemise(c).toUpperCase();
+  const message = c.message || MESSAGE_CARTE;
+  const [bas, ecart] = [y + mm(36), mm(1.6)];
+  let [gros, petit] = [13, 5.4];
+  for (const taille of [21, 19, 17, 15, 13]) {
+    doc.font("titre").fontSize(taille);
+    const reste = bas - haut - ecart * 2 - doc.heightOfString(remise, { width: largeur, lineGap: -4 });
+    const lisible = [8.2, 7.6, 7, 6.6].find((t) => doc.font("texte").fontSize(t).heightOfString(message, { width: largeur, lineGap: 0.4 }) <= reste);
+    if (!lisible) continue;
+    [gros, petit] = [taille, lisible];
+    break;
+  }
+  doc.font("titre").fontSize(gros).fillColor(P.framboise).text(remise, gauche, haut, { width: largeur, lineGap: -4 });
+  const hautMessage = doc.y + ecart;
+  doc.font("texte").fontSize(petit).fillColor(P.mure).text(message, gauche, hautMessage, { width: largeur, lineGap: 0.4, height: bas - hautMessage, ellipsis: true });
 
   doc.font("gras").fontSize(9);
   const code = `Code ${c.code}`;
   const large = doc.widthOfString(code) + mm(5);
   doc.roundedRect(gauche, bas, large, mm(5.6), 2.4).lineWidth(0.9).dash(2, { space: 1.6 }).strokeColor(P.mure).stroke().undash();
   doc.fillColor(P.mure).text(code, gauche + mm(2.5), bas + mm(0.95), { lineBreak: false });
-  if (c.finLe) doc.font("texte").fontSize(5.8).text(`Jusqu'au ${dateLongue(c.finLe)}`, gauche, bas + mm(6.7), { width: largeur });
+  const conditions = decrireConditions(c);
+  if (conditions) {
+    doc.font("texte");
+    ajuster(doc, conditions, mm(66), mm(3.4), [5.8, 5.4, 5]);
+    doc.text(conditions, gauche, bas + mm(6.6), { width: mm(66), height: mm(3.6), ellipsis: true });
+  }
 
   const cote = 26;
   poserQr(doc, lienAbsolu(`/c/${c.slug}`), x + mm(L - 9.4 - cote), y + mm(9.6), mm(cote));
@@ -179,8 +200,42 @@ export async function pdfCartesA4(c: Campagne): Promise<Buffer> {
   return terminer(doc);
 }
 
-/** Le QR code seul, pour une affiche ou une étiquette faite ailleurs. */
-export const qrSvg = (c: Campagne) => QRCode.toString(lienAbsolu(`/c/${c.slug}`), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: P.mure, light: "#ffffff" } });
+/** Un QR code net à toutes les tailles, vers une page de la boutique. */
+export const qrVers = (chemin: string) => QRCode.toString(lienAbsolu(chemin), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: P.mure, light: "#ffffff" } });
+export const qrSvg = (c: Campagne) => qrVers(`/c/${c.slug}`);
+
+/** Le même en image, pour le glisser dans une publication ou une affiche faite ailleurs. */
+export const qrPng = (c: Campagne) => QRCode.toBuffer(lienAbsolu(`/c/${c.slug}`), { type: "png", errorCorrectionLevel: "M", margin: 2, width: 1400, color: { dark: P.mure, light: "#ffffff" } });
+
+/** Une feuille A4 à poser sur l'étal, pour ceux qui passent sans acheter. */
+export async function pdfAffichette(c: Campagne): Promise<Buffer> {
+  const doc = nouveauDocument(`Affichette ${c.nom}`);
+  doc.addPage({ size: "A4", margin: 0 });
+  const [nappe, pot] = [dessinMarque("nappe"), dessinMarque("pot-decoupe")];
+  const perles = PERLES.map(([a, x, y, r], i) => `<g transform="translate(${(x - 50) * 5.6 + 12} ${292 + (y - 57) * 4}) rotate(${r}) scale(3.6)">${dessinerPerle(a, { cle: `a${i}` })}</g>`).join("");
+  const fond =
+    `<rect width="210" height="297" fill="${P.reineclaude}"/>` +
+    [0, 1].map((i) => nappe.poser(i * 128, -10, 128)).join("") +
+    `<path d="M66 118H194L204 128V251L194 261H66L56 251V128Z" fill="${P.mure}" transform="translate(1.6 2.4)"/>` +
+    `<path d="M66 118H194L204 128V251L194 261H66L56 251V128Z" fill="#fff" stroke="${P.framboise}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    perles +
+    pot.poser(8, 34, 66);
+  doc.image(await enImage(fond, 210, 297, 200), 0, 0, { width: mm(210) });
+
+  doc.font("titre").fontSize(58).fillColor(P.mure).text("LA BOUTIQUE\nEST AUSSI\nEN LIGNE", mm(82), mm(42), { width: mm(122), lineGap: -12 });
+  const [gauche, largeur] = [mm(76), mm(114)];
+  doc.font("titre").fontSize(50).fillColor(P.framboise);
+  const remise = decrireRemise(c).toUpperCase();
+  ajuster(doc, remise, largeur, mm(20), [50, 44, 38, 32]);
+  doc.text(remise, mm(66), mm(126), { width: mm(128), align: "center" });
+  doc.font("texte").fontSize(17).fillColor(P.mure).text("sur votre prochaine commande", gauche, doc.y - mm(1), { width: largeur, align: "center" });
+  const cote = 78;
+  poserQr(doc, lienAbsolu(`/c/${c.slug}`), mm(130 - cote / 2), mm(158), mm(cote));
+  doc.font("gras").fontSize(15).text(`${nomDomaine()}, code ${c.code}`, mm(60), mm(241), { width: mm(140), align: "center" });
+  const conditions = decrireConditions(c);
+  if (conditions) doc.font("texte").fontSize(10.5).text(conditions, mm(60), mm(249), { width: mm(140), align: "center" });
+  return terminer(doc);
+}
 
 /** De quoi montrer le QR code sur l'écran du téléphone, à un client du marché. */
 export const aMontrer = async (c: Campagne) => ({ svg: await qrSvg(c), promesse: `${decrireRemise(c)} sur votre prochaine commande`, code: c.code });

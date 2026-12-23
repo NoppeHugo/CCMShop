@@ -1,6 +1,6 @@
 import "server-only";
 import Stripe from "stripe";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, like } from "drizzle-orm";
 import { bd, t } from "@/db";
 import { DUREE_PAIEMENT_MIN, type Commande, type CommandeComplete } from "@/metier/commandes";
 import { PARFUMS } from "@/outils/couleur";
@@ -158,6 +158,8 @@ export const commandeDuPaiement = (paiement: string) =>
 
 /** Un avis peut arriver deux fois. Renvoie faux s'il a déjà été traité. */
 export const avisDejaVu = (id: string) => Boolean(bd().select().from(t.evenements).where(eq(t.evenements.id, id)).get());
+/** La dernière fois que Stripe a prévenu la boutique d'un paiement. Jamais, si l'adresse des avis n'est pas bonne. */
+export const dernierAvis = () => bd().select({ le: t.evenements.creeLe }).from(t.evenements).where(like(t.evenements.id, "evt_%")).orderBy(desc(t.evenements.creeLe)).limit(1).get()?.le ?? null;
 export const noterAvis = (id: string) => bd().insert(t.evenements).values({ id }).onConflictDoNothing().run();
 
 /** La commande attend un paiement différé : on garde ses pièces plus longtemps. */

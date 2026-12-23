@@ -121,6 +121,21 @@ export async function sauvegarder(maintenant = new Date()) {
   return cible;
 }
 
+/** Les jours pour lesquels une copie existe, la plus récente d'abord. */
+export async function listerSauvegardes() {
+  const fichiers = await fs.readdir(dossierSauvegardes()).catch(() => [] as string[]);
+  return fichiers.flatMap((f) => /^boutique-(\d{4}-\d{2}-\d{2})\.db$/.exec(f)?.[1] ?? []).toSorted().toReversed();
+}
+
+/** Une copie faite tout de suite, à effacer après usage. */
+export async function copieDuMoment() {
+  const dossier = dossierSauvegardes();
+  await fs.mkdir(dossier, { recursive: true });
+  const chemin = path.join(dossier, `a-telecharger-${crypto.randomUUID()}.db`);
+  copierBase(chemin);
+  return chemin;
+}
+
 /** Ce qui ne sert plus et qui contient des données personnelles, ou de la place perdue. */
 export async function menage(maintenant = new Date()) {
   const ilYA = (jours: number) => new Date(maintenant.getTime() - jours * JOUR);
